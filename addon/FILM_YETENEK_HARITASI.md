@@ -154,6 +154,11 @@ her blok "başka sürümle çizilmiş" uyarısı verirdi). Eski ve yeni kod
     - creeper ve örümcek oyunun bacak formülleriyle ve oyundaki yürüme sayacıyla yürüyor;
     - olaylar: zombi `saldirgan` (kollar −120°) ve `saldir` (0,3 sn kol savurma); iskelet `nisan: sn` (oyunun yay duruşu, kollar başı izler; `ok` olayında bırakmadan 1 sn önce kendiliğinden gerer); creeper `tisla: sn` (oyunun şişmesi, `_tislama.png` oyunun yanıp sönme ritmiyle) ve `patla` ("Hamle", creeper patlaması);
   - sol elde kitap (v7.99.16): `"esya": "kitap"` kapalı (raftan alırken, koyarken), `"kitap_acik"` sırttan V açık, sayfalar okuyana dönük (`blender_film.kitap_ormesi`);
+  - **Zisa'nın büyü işareti (2026-11-28, `arac/alin.py`, kilit `test/alin.mjs`; 4. madde):** aktörde `"alin": true` (yalnız `zisa.png`; perçem ve alın onun skininden ölçüldü):
+    - Perçem şapka katmanının önündeki 1–6. sütun: altı ayrı tel, menteşe taç bandının altında. Dinlenmede skinin bire bir aynısı (gövdeye perçemi silinmiş skin kopyası giydirilir; kullanıcının dosyası değişmez).
+    - Alının 6 × 3 pikselinde Tanrıça sembolü `)(`: 48 × 24, mor (açık çekirdek, mor gövde, koyu kenar).
+    - `{"t", "aktor": "z", "buyu": sn}` koruma büyüsü: sembol parlar, alnın önünde mor ışık yüze vurur, teller ~21° öne-yukarı kalkar ve yanlara açılır (içteki çift 26°, sonraki 19°, dıştaki 11°), titrer; giriş 0,25 sn, iniş 0,35 sn. `"percem": false` Ender bıçakları: perçem kalkmaz, teller sembolün renginde hafifçe ışır (ortadakiler en çok). Ses: yumuşak vızıltı. Alınsız aktöre `buyu` HATA.
+    - Doku ağzı zaten vardı (Zisa'da 7. satır, gözleri 6. satırda); değişmedi.
   - aktörün başlangıç `"bak"`ı bir nokta da olabilir (v7.99.16; eskiden sessizce yok sayılıyordu);
   - `diz: true` (v7.99.15): bacak uyluk + baldır, diz açısı Epic Fight'ın (`wom_cevir.py --diz`; dövüş setlerinin bütün duruş ve vuruşlarında). Yazılmazsa eski düz bacak; oyundaki model değişmez.
   - İnce kol (v7.99.15, Alex tipi, 3 px): skin ince kolluysa model `aktor_ince.geo.json`, kollar kendi pivotlarında (y 21,5) döner. Yazılmazsa skinden oyundaki ölçüyle anlaşılır (`kol_uret.aktor_ince_mi`: sağ kolun 4. sütunu boş); `ince: true`/`false` elle, `form` ile birlikte hata. Bugün ince olan tek skin Zisa'nınki; 1. bölümün skinleri geniş, çizimleri değişmedi.
@@ -363,6 +368,10 @@ film bire bir eskisi (1. bölüm ve Part 1 bayraksız, testler kilitliyor).
   3. Gök gürültüsünün gecikmesi hanedanın ortasından ölçülüyor (kamera her çekimde başka yerde; 40 blokluk fark ~0,1 sn).
   4. Gök parlaması oyunun formülüyle değil (ClientLevel okunmadı): süresi oyunun (çakış tikleri), gücü filmin.
   5. Karlı arazi yok: kar yerde birikmiyor.
+- **Zisa'nın büyü işareti — BAĞLANDI (2026-11-28, `arac/alin.py`, kilit `test/alin.mjs`):** ayarlar yukarıda, "Karakter". Kalan ve bilinenler:
+  1. Önizleme (2026-11-28, düşük kalite, 3 kare, aşırı yakın plan): dinlenmede skinle aynı; büyüde teller açılıp kalkıyor, `)(` parlıyor; bıçak türünde teller yerinde, hafif mor ışıma. Normal çekim ölçeğinde (yüz ~100 px) bakılmadı.
+  2. "Işığın saçın arasından sızması" yaklaşık: ışık alnın 1,5 px önünde, sızma tellerin kendi ışımasıyla. Işık perçemle alın arasına konunca 0,25 px uzaktan alnı beyaza patlatıyordu.
+  3. Koruma büyüsünün Barış'taki etkisi (ok çarpınca dış çizginin mor parlaması, okun sekmesi) ve Ender bıçaklarının kendisi film aracında yok.
 - **Gökyüzü türü (v7.99.16'da ölçüldü):** Blender 5.2'de `NISHITA` yok (`SINGLE_SCATTERING`, `MULTIPLE_SCATTERING`, `PREETHAM`, `HOSEK_WILKIE`). `blender_film.py` türü ayarlarken hata alıyor ve aynı `try` içindeki `gunes_yukseklik`'i atlıyor: gökyüzü fiilen varsayılan `MULTIPLE_SCATTERING`, `isik` anahtarı olmayan senaryoda `gunes_yukseklik` uygulanmıyor. `isik` anahtarları yüksekliği ayrı bir `try` içinde yazdığı için 1. bölümün orman çizimi etkilenmedi. Film aracında düzeltilmedi (1. bölümün görünüşü bu); önizleme betikleri (`hanedan_onizle`, `kulube_onizle`) yüksekliği artık ayrı yazıyor.
 - **Takılan yürüyüş:** kök düzeltmesi yapılmadı (SERI_SEZON1, "bilinen hata"). Kalabalık sahneler bunu sık tetikler.
 - **Skin aynası — KAPANDI (kullanıcı, 2026-11-02: "aynı kalsın"):** düzeltilmiyor. Thomas planıyla bizim plan arasında yüz aynalanır; skinin iki yanı farklıysa (Barış'ın kolları) filmde taraflar ters görünür.

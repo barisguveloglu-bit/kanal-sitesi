@@ -658,8 +658,11 @@ mikrofonla anlattı, özeti onayladı):**
       sembol saçın altında kalıyor, ışığı saçın arasından sızıyor. Taslakta
       teller sembolün renginde hafifçe ışıyor (ortadakiler en çok) ve perçemle
       alın arasındaki küçük bir ışık yüze vuruyor.
-    - Film aracında bugün yok: perçem telleri, alın katmanı ve
-      parlamayı başlatan bir olay yazılacak.
+    - **Film aracına bağlandı (2026-11-28, kullanıcı: *"4. Maddeyi hallet"*):**
+      `arac/alin.py`. Aktörde `"alin": true`; `"buyu": sn` koruma büyüsü (perçem
+      kalkar, sembol parlar), `"percem": false` Ender bıçakları. Açılar onaylanan
+      taslağınkiler (26/19/11, ~21°), sembol `)(` mor. Taslağın kendi betiği bu
+      oturumda yoktu; sayılar bu kayıttan kuruldu.
   - **Irkı: yarı insan yarı Endra (kullanıcı, 2026-10-19):** önce *"Zisa ve
     onun ailesi aslında dünyalı değil, yani insan değil; The End'de bir
     Endra"* dedi, aynı gün düzeltti: *"bu tam bir Endra değil, yarı insan

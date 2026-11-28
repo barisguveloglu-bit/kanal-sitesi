@@ -787,6 +787,14 @@ Kurallar, Gem talimatları ve Argon'u kullanma dersleri:
 **`addon/GEMINI_ISCI.md`**. Gemini videoyu saniyede bir kare görüyor; tek
 kare için `addon/arac/denetim_pafta.py` (`test/denetim_pafta.mjs`).
 
+**Zisa'nın büyü işareti — `addon/arac/alin.py` (2026-11-28, 4. madde).** Aktörde
+`"alin": true` (yalnız `zisa.png`): perçem şapka katmanının 1–6. sütunundan altı
+ayrı tel, alında Tanrıça sembolü `)(` (mor, 8 kat çözünürlük). `"buyu": sn` olayı
+sembolü parlatır, telleri kaldırıp açar (`"percem": false`: Ender bıçakları, teller
+kalkmaz). Dinlenmede görünüş skinle bire bir (gövdeye perçemi silinmiş kopya
+giydirilir, kullanıcının dosyası değişmez). Sayılar SERI_SEZON1.md "Büyü işareti"
+kaydından; kilit `test/alin.mjs`.
+
 **Barış'ın formu — `addon/arac/form_model.py` (v7.99.14).** Senaryoda
 aktöre `"form": "alt"` (ya da `"omuz"`): ana aktör modeli + iki ek kol,
 bütün beden 1,5 kat. Ek kollar ana kolun **alt kemiği** (depodaki Ben 10

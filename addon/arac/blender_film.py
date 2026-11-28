@@ -67,6 +67,7 @@ import yaratik_film as YF  # noqa: E402
 import ok_film as OK  # noqa: E402
 import gedik as GD  # noqa: E402
 import firtina as FR  # noqa: E402
+import alin as AL  # noqa: E402
 
 KOK = B.KOK
 ANIM_WOM = "Simsek_Kol_Kaynak/animations/wom_kilic.animation.json"
@@ -740,6 +741,8 @@ def zaman_cizelgesi(senaryo, setler, anims, suz=True, harita=None, oklar=None):
     akici = akici_mi(senaryo)
     pozlar = film_pozlari(akici)
     aktorler = {ad: Aktor(ad, v, setler) for ad, v in senaryo["aktorler"].items()}
+    for a_ in aktorler.values():
+        AL.alinli_mi(a_.v)                     # "alin" yalniz Zisa'nin skininde (HATA)
     for a in aktorler.values():
         a.akici = akici
         if akici and "diz" not in a.v and not a.form:
@@ -928,6 +931,8 @@ def zaman_cizelgesi(senaryo, setler, anims, suz=True, harita=None, oklar=None):
                 a.gorunur = True
             if o.get("patla") is not None:
                 patla_isle(o, a, t)
+            if o.get("buyu") is not None and not AL.alinli_mi(a.v):
+                raise ValueError("buyu: %s'in alin isareti yok (aktorde \"alin\": true, Zisa)" % a.ad)
             if "isinlan" in o:
                 # mor flas eski yerde, yeni yerde belirme (gucun gostergesi)
                 efektler.append({"t": t, "tur": "isik", "nokta": [a.poz[0], a.poz[1], a.z + 1.0]})
@@ -2015,7 +2020,8 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
             yv = yaratik_varlik[ad]
             parcalar = [(model_a, yv["doku"], 0.0, yv["isik"], yv["tislama"])]
         else:
-            parcalar = [(model_a, a.v["skin"], 0.0, None, None)]
+            # Zisa'nin alin isareti: percem telleri ayri nesne, govdenin skininden silinir
+            parcalar = [(model_a, alin_govde_skini(bpy, a, klasor), 0.0, None, None)]
         sil = silah_yollari(YF.silah_adi(a.v, a.yaratik), klasor)
         if sil:
             parcalar.append((B.Model(B.oku(sil[0])), sil[1], 0.0, sil[2], None))
@@ -2171,6 +2177,9 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
             ob = bpy.data.objects.new("boynuz_%s_%d" % (ad, i), me)
             sc.collection.objects.link(ob)
             ob.parent = kemik_nesne[ad]["head"]
+
+    # ---- Zisa'nin alin isareti (alin.py): percem telleri, sembol, isik ----
+    alin_kur(bpy, senaryo, harita, aktorler, aktor_model, kemik_nesne, klasor, blender_nokta)
 
     # ---- kareler: kok + kemik anahtarlari ----
     kemikler = list(govde_model.kemik.keys())
@@ -3201,6 +3210,147 @@ def kar_gizli_kareler(kar, harita, kam_konum, i, yakin=KAR_YAKIN):
     """i. tanenin kameraya `yakin`dan yakin oldugu kareler (0 tabanli)."""
     return [f for f, t in enumerate(harita)
             if f < len(kam_konum) and math.dist(kar_yolu(kar, i, t), kam_konum[f]) < yakin]
+
+
+def alin_govde_skini(bpy, a, klasor):
+    """Aktorun govdesine giden skin: "alin" (Zisa) ise percemin pikselleri
+    saydam bir kopya (teller ayri nesne olarak ciziliyor, alin_kur), degilse
+    skinin kendisi. Kullanicinin skin dosyasi degismez."""
+    yol = a.v["skin"]
+    if not AL.alinli_mi(a.v):
+        return yol
+    hedef_k = os.path.join(klasor, "_doku")
+    os.makedirs(hedef_k, exist_ok=True)
+    hedef = os.path.join(hedef_k, "%s_percemsiz.png" % os.path.splitext(os.path.basename(yol))[0])
+    im = bpy.data.images.load(B.yol(yol))
+    w, h = im.size
+    k_ = w // 64 or 1
+    px = list(im.pixels[:])
+    for (x, y) in AL.sapkadan_silinecek():
+        for dy in range(k_):
+            for dx in range(k_):
+                i = ((h - 1 - (y * k_ + dy)) * w + (x * k_ + dx)) * 4     # Blender resmi alttan yukari
+                px[i + 3] = 0.0
+    yeni = bpy.data.images.new("percemsiz_" + a.ad, w, h, alpha=True)
+    yeni.pixels = px
+    yeni.filepath_raw = hedef
+    yeni.file_format = "PNG"
+    yeni.save()
+    bpy.data.images.remove(im)
+    return hedef
+
+
+def alin_kur(bpy, senaryo, harita, aktorler, aktor_model, kemik_nesne, klasor, blender_nokta):
+    """Zisa'nin buyu isareti (alin.py): sapka katmaninin percemi alti ayri tel
+    (mentese tac bandinin altinda), alnin 6x3 pikselinde Tanrica sembolu (8
+    kat cozunurluk), alnin onunde mor isik. "buyu" olayinda sembol parlar,
+    teller kalkip acilir ve titrer; "percem": false (Ender Armblades) iken
+    teller kalkmaz, sembolun renginde isir. "alin" yazilmazsa hicbir sey
+    eklenmez."""
+    sc = bpy.context.scene
+    olaylar = senaryo.get("olaylar", [])
+    for ad, a in aktorler.items():
+        if not AL.alinli_mi(a.v):
+            continue
+        model_a = aktor_model[ad]
+        ust_kem = "hat" if "hat" in kemik_nesne[ad] else "head"
+        # ---- sembol: 48 x 24, kenari koyu mor, cekirdegi acik ----
+        desen = AL.sembol_deseni()
+        G, Y = len(desen[0]), len(desen)
+        im = bpy.data.images.new("tanrica_" + ad, G, Y, alpha=True)
+        duz = []
+        for satir_px in reversed(desen):
+            for rgba in satir_px:
+                duz += [v / 255.0 for v in rgba]
+        im.pixels = duz
+        hedef_k = os.path.join(klasor, "_doku")
+        os.makedirs(hedef_k, exist_ok=True)
+        im.filepath_raw = os.path.join(hedef_k, "tanrica_%s.png" % ad)
+        im.file_format = "PNG"
+        im.save()
+        m = bpy.data.materials.new("tanrica_" + ad)
+        m.use_nodes = True
+        mt = m.node_tree
+        bs = mt.nodes["Principled BSDF"]
+        tx = mt.nodes.new("ShaderNodeTexImage")
+        tx.image = im
+        tx.interpolation = "Closest"
+        mt.links.new(tx.outputs["Color"], bs.inputs["Base Color"])
+        mt.links.new(tx.outputs["Color"], bs.inputs["Emission Color"])
+        gor = mt.nodes.new("ShaderNodeMath")                 # gorunurluk = desenin alfasi x parlama
+        gor.operation = "MULTIPLY"
+        mt.links.new(tx.outputs["Alpha"], gor.inputs[0])
+        mt.links.new(gor.outputs[0], bs.inputs["Alpha"])
+        kos = AL.sembol_dortgeni(model_a.kemik["head"])
+        me = bpy.data.meshes.new("tanrica_" + ad)
+        me.from_pydata([blender_nokta(p) for p in kos], [], [(0, 1, 2, 3)])
+        lay = me.uv_layers.new()
+        for j, uv_ in enumerate(((0.0, 1.0), (1.0, 1.0), (1.0, 0.0), (0.0, 0.0))):
+            lay.data[j].uv = uv_
+        me.materials.append(m)
+        sembol = bpy.data.objects.new("tanrica_" + ad, me)
+        sembol.visible_shadow = False
+        sc.collection.objects.link(sembol)
+        sembol.parent = kemik_nesne[ad]["head"]
+        # ---- alnin onunde mor isik (yuze vurur, sacin arasindan sizar) ----
+        isik = bpy.data.objects.new("alin_isik_" + ad, bpy.data.lights.new("alin_isik_" + ad, "POINT"))
+        isik.data.color = AL.MOR
+        isik.data.shadow_soft_size = 0.02
+        isik.location = blender_nokta((0.0, 28.5, -5.5))           # alnin 1,5 px onu
+        sc.collection.objects.link(isik)
+        isik.parent = kemik_nesne[ad]["head"]
+        # ---- teller: dinlenmede sapka katmaninin bire bir aynisi ----
+        tel_ob = []
+        for tel in AL.teller(model_a.kemik["hat"]):
+            mo = blender_nokta(tel["mentese"])
+            me = bpy.data.meshes.new("percem_%s_%d" % (ad, tel["sutun"]))
+            me.from_pydata([tuple(blender_nokta(p)[k] - mo[k] for k in range(3)) for p in tel["koseler"]], [],
+                           [(0, 1, 2, 3)])
+            lay = me.uv_layers.new()
+            for j, uv_ in enumerate(tel["uv"]):
+                lay.data[j].uv = uv_
+            tm = bpy.data.materials.new("percem_%s_%d" % (ad, tel["sutun"]))
+            tm.use_nodes = True
+            tt = tm.node_tree
+            tb = tt.nodes["Principled BSDF"]
+            ti = tt.nodes.new("ShaderNodeTexImage")
+            ti.image = bpy.data.images.load(B.yol(a.v["skin"]), check_existing=True)
+            ti.interpolation = "Closest"
+            tt.links.new(ti.outputs["Color"], tb.inputs["Base Color"])
+            tt.links.new(ti.outputs["Alpha"], tb.inputs["Alpha"])
+            tb.inputs["Roughness"].default_value = 0.95
+            tb.inputs["Emission Color"].default_value = tuple(AL.MOR) + (1.0,)
+            tb.inputs["Emission Strength"].default_value = 0.0
+            me.materials.append(tm)
+            ob = bpy.data.objects.new("percem_%s_%d" % (ad, tel["sutun"]), me)
+            ob.rotation_mode = "XYZ"
+            sc.collection.objects.link(ob)
+            ob.parent = kemik_nesne[ad][ust_kem]
+            ob.location = mo
+            tel_ob.append((tel, ob, tb))
+        # ---- anahtarlar: hikaye zamaninda (agir cekimde buyu de yavaslar) ----
+        # Yalniz buyulu karelere ve onlarin iki yanina: buyusuz aralikta anahtar
+        # yok, ama sinirdaki sifir anahtari sart (yoksa onceki sifirdan ilk
+        # buyu karesine kadar dogrusal ara deger parlamayi erkene yayar)
+        durumlar = [AL.durum(olaylar, ad, t) for t in harita]
+        etkin = [any(v > 0.0 for v in d_) for d_ in durumlar]
+        for f, t in enumerate(harita):
+            if not (f == 0 or etkin[f] or (f > 0 and etkin[f - 1]) or (f + 1 < len(etkin) and etkin[f + 1])):
+                continue
+            parlama, kalkma, sizma = durumlar[f]
+            fk = f + 1
+            gor.inputs[1].default_value = parlama
+            gor.inputs[1].keyframe_insert("default_value", frame=fk)
+            bs.inputs["Emission Strength"].default_value = 6.0 * parlama
+            bs.inputs["Emission Strength"].keyframe_insert("default_value", frame=fk)
+            isik.data.energy = 0.4 * parlama
+            isik.data.keyframe_insert("energy", frame=fk)
+            for tel, ob, tb in tel_ob:
+                k_d, a_d = AL.tel_acisi(tel, kalkma, t)
+                ob.rotation_euler = (math.radians(k_d), math.radians(-a_d * tel["dis"]), 0.0)
+                ob.keyframe_insert("rotation_euler", frame=fk)
+                tb.inputs["Emission Strength"].default_value = 1.6 * sizma * AL.SIZMA_TEL[tel["sira"]]
+                tb.inputs["Emission Strength"].keyframe_insert("default_value", frame=fk)
 
 
 def firtina_gok_kur(bpy, senaryo, harita, fps, nt, gok, gunes):

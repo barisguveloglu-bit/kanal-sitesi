@@ -190,6 +190,9 @@ def ses_kur(senaryo, katmanlar=False):
             ef.ekle(oku("cloth%d.ogg" % (1 + int(t * 10) % 2)), film_t(t), 0.55, 1.6)
         if "vur" in o and not vurgu:
             ef.ekle(oku("cloth%d.ogg" % (1 + int(t * 10) % 2)), film_t(t + 0.15), 0.7, 0.8)   # savurma
+        if o.get("buyu") is not None:
+            # Zisa'nin buyusu (alin.py): alnindaki sembol parlar -- yumusak vizilti
+            ef.ekle(oku("forceField_000.ogg"), film_t(t), 0.45, 1.3)
         if "isinlan" in o:
             ef.ekle(oku("forceField_00%d.ogg" % (int(t) % 2)), film_t(t), 0.9, 0.75)
         if o.get("esya") == "kagit":
