@@ -388,7 +388,11 @@ def kutular(t, s, komsu=None):
     if sk == "hali":
         return [(0, 0, 0, 1, PX, 1)]
     if sk == "kar":
-        # SnowLayerBlock: katman basina 2 px (Bedrock "height" 0..7 = katman - 1)
+        # SnowLayerBlock: katman basina 2 px (Bedrock "height" 0..7 = katman - 1).
+        # "kutular": filmin kurali (kar_ortusu.py) -- basamak, yarim basamak ve
+        # yolun acik ust yuzlerine, ustteki gozun icinde asagi kaydirilmis kutular
+        if s.get("kutular"):
+            return [tuple(k) for k in s["kutular"]]
         return [(0, 0, 0, 1, 2 * PX * (int(s.get("height", 0)) + 1), 1)]
     if sk == "mesale":
         yon = s.get("torch_facing_direction", "top")

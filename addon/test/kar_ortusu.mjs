@@ -6,12 +6,14 @@
 
    1. sabitler ve ayar: katman 2 px; buz/bariyer tutmaz, bal/ruh kumu/camur
       tutar; isik siniri 10; fener 15, duvar mesalesi 14; yalniz katman 1
-   2. kurallar kucuk dunyada: cimen karlanir ve SNOWY olur; basamak, alt
-      yarim basamak, yol, su, fener tutmaz; ust yarim basamak ve yaprak
-      tutar; cicekli sutuna kar yok; fenerin 5 blok icinde kar yok, 6.
-      blokta var; duvar isigi keser
-   3. hanedan: cimenin cogu karli; yollar, cati basamaklari ve su ustu
-      karsiz; fener cevresi karsiz
+   2. kurallar kucuk dunyada: cimen karlanir ve SNOWY olur; su, buz ve
+      fener tutmaz; ust yarim basamak ve yaprak tutar; cicekli sutuna kar
+      yok; fenerin 5 blok icinde kar yok, 6. blokta var; duvar isigi keser.
+      FILMIN KURALI (kullanici: "Yollar, Catilar"): basamak, alt yarim
+      basamak ve yol da karlanir, kar acik ust yuzlere oturur (basamakta
+      alt basamak 0,5'te, ust basamak 1'de; yol 15/16; havada kar yok)
+   3. hanedan: cimenin cogu karli; yollar ve cati basamaklari karli, su
+      ustu karsiz; fener cevresi karsiz
    4. blok_kur: kar katmani 2 px kutu; karli cimenin yani grass_block_snow
    5. cizim: kar katmani altindaki blokla ayni gruba giriyor (patlamada o
       blok kalkinca kar da kalkiyor); yanlis ayar zaman cizelgesinde HATA
@@ -71,6 +73,13 @@ h = dunya(ek)
 def kar_var(kar, p):
     return any(tuple(k["_alt"]) == p for k in kar)
 kar, karli, bilgi = KO.ortu(h, 1)
+def kutu(p):
+    for k in kar:
+        if tuple(k["_alt"]) == p:
+            return blok_kur.kutular("snow_layer", k["s"])
+    return None
+out["film"] = {"basamak": kutu((-9, 1, 0)), "alt_yarim": kutu((-8, 1, 0)), "yol": kutu((-5, 1, 0)),
+               "cimen": kutu((-10, 1, 0))}
 out["kural"] = {k: kar_var(kar, p) for k, p in (("cimen", (-10, 1, 0)), ("basamak", (-9, 1, 0)), ("alt_yarim", (-8, 1, 0)),
                                                 ("ust_yarim", (-7, 1, 0)), ("yaprak", (-6, 1, 0)), ("yol", (-5, 1, 0)),
                                                 ("su", (-4, 1, 0)), ("buz", (-3, 1, 0)), ("bal", (-2, 1, 0)),
@@ -104,6 +113,7 @@ for (x, y, z) in fener[:40]:
         if (x + dx, y, z) in kar_p:
             fener_yani += 1
 out["hanedan"] = {"bilgi": bh, "cimen_orani": round(alt_t.get("grass_block", 0) / float(cimen), 3),
+                  "yol_toplam": sum(1 for q in M.harita.values() if q["t"] == "dirt_path"),
                   "yol": alt_t.get("dirt_path", 0), "basamak": sum(v for t, v in alt_t.items() if t.endswith("_stairs")),
                   "su": alt_t.get("water", 0), "fener_yani": fener_yani, "karli": len(karlih)}
 
@@ -117,6 +127,7 @@ out["blok"] = {"sekil": blok_kur.sekil("snow_layer"), "kutu": blok_kur.kutular("
 bl = [{"p": [-10, 1, 0], "t": "grass_block"}, {"p": [-5, 1, 0], "t": "dirt_path"}]
 ekli = KO.cizime_ekle(bl, kar, karli)
 out["cizim"] = {"say": len(ekli), "kar_ayni_listede": any(q["t"] == "snow_layer" and q["p"] == [-10, 2, 0] for q in ekli),
+                "yol_kari": any(q["t"] == "snow_layer" and q["p"] == [-5, 2, 0] for q in ekli),
                 "karli_kopya": [q.get("s", {}).get("snowy", False) for q in ekli if q["t"] == "grass_block"],
                 "asil_degismedi": "snowy" not in bl[0].get("s", {})}
 import blender_film as BF
@@ -136,12 +147,19 @@ try:
     mut["isik"] = kar_var(KO.ortu(hf, 1)[0], (3, 0, 0))
 finally:
     KO.ISIK_SINIRI = eski
-eski = KO._ust_tam
-KO._ust_tam = lambda t, s: True
+eski = KO.FILM_KARLANAN
+KO.FILM_KARLANAN = ()
 try:
-    mut["tam"] = kar_var(KO.ortu(h, 1)[0], (-9, 1, 0))
+    mut["film"] = kar_var(KO.ortu(h, 1)[0], (-9, 1, 0))
 finally:
-    KO._ust_tam = eski
+    KO.FILM_KARLANAN = eski
+eski = KO.acik_ustler
+KO.acik_ustler = lambda t, s: [(0.0, 0.0, 1.0, 1.0, 1.0)]
+try:
+    kk = KO.ortu(h, 1)[0]
+    mut["havada"] = [b for k in kk if tuple(k["_alt"]) == (-9, 1, 0) for b in blok_kur.kutular("snow_layer", k["s"])]
+finally:
+    KO.acik_ustler = eski
 eski = KO.CARPISMASIZ
 KO.CARPISMASIZ = ()
 try:
@@ -174,7 +192,14 @@ kontrol("katman 2, sozluk olmayan ayar ve mantiksal katman HATA", s.ayar_hata.ev
 console.log("2. kurallar");
 const k = r.kural;
 kontrol("cimen, ust yarim basamak, yaprak ve bal blogu kar tutar", k.cimen && k.ust_yarim && k.yaprak && k.bal, JSON.stringify(k));
-kontrol("basamak, alt yarim basamak, yol, su ve buz tutmaz", !k.basamak && !k.alt_yarim && !k.yol && !k.su && !k.buz);
+kontrol("su ve buz tutmaz", !k.su && !k.buz);
+kontrol("filmin kurali: basamak, alt yarim basamak ve yol da karli", k.basamak && k.alt_yarim && k.yol);
+const f = r.film;
+kontrol("basamakta kar acik ust yuzlerde: alt basamak 0,5'te, ust basamak 1'de (ustteki gozde -0,5 ve 0)",
+        JSON.stringify(f.basamak) === "[[0,-0.5,0,0.5,-0.375,1],[0.5,0,0,1,0.125,1]]", JSON.stringify(f.basamak));
+kontrol("alt yarim basamakta 0,5'te, yolda 15/16'da; cimende tam goz", JSON.stringify(f.alt_yarim) === "[[0,-0.5,0,1,-0.375,1]]" &&
+        JSON.stringify(f.yol) === "[[0,-0.0625,0,1,0.0625,1]]" && JSON.stringify(f.cimen) === "[[0,0,0,1,0.125,1]]",
+        JSON.stringify([f.alt_yarim, f.yol, f.cimen]));
 kontrol("cicekli sutuna kar yok", !k.cicekli);
 kontrol("karlanan cimen SNOWY, cicekli sutunun cimeni degil", JSON.stringify(r.karli) === "[[-10,1,0]]", JSON.stringify(r.karli));
 kontrol("kar tek katman, blogun hemen ustunde", r.katman[0] === 0 && JSON.stringify(r.katman[1]) === "[-10,2,0]", JSON.stringify(r.katman));
@@ -185,8 +210,8 @@ kontrol("opak duvar isigi kesiyor: duvarin otesinde kar, berisinde yok", r.duvar
 console.log("3. hanedan");
 const h = r.hanedan;
 kontrol("cimenin cogu karli (>= %70)", h.cimen_orani >= 0.7, String(h.cimen_orani));
-kontrol("yollar, cati basamaklari ve su ustu karsiz", h.yol === 0 && h.basamak === 0 && h.su === 0,
-        JSON.stringify([h.yol, h.basamak, h.su]));
+kontrol("yollar ve cati basamaklari karli (filmin kurali), su ustu karsiz", h.yol > 0.6 * h.yol_toplam && h.basamak > 1000 && h.su === 0,
+        JSON.stringify([h.yol, h.yol_toplam, h.basamak, h.su]));
 kontrol("fenerlerin hemen yaninda kar yok", h.fener_yani === 0, String(h.fener_yani));
 kontrol("isikli, carpismasiz ve tutmayan sutunlar sayiliyor", h.bilgi.isikli > 0 && h.bilgi.carpismasiz > 0 && h.bilgi.tutmaz > 0,
         JSON.stringify(h.bilgi));
@@ -199,7 +224,8 @@ kontrol("karli cimenin yani grass_block_snow, karsizinki grass_block_side",
 
 console.log("5. cizim");
 const c = r.cizim;
-kontrol("kar katmani altindaki blokla ayni listeye giriyor (patlamada birlikte kalkar)", c.kar_ayni_listede && c.say === 3,
+kontrol("kar katmani altindaki blokla ayni listeye giriyor (patlamada birlikte kalkar); yolun kari da",
+        c.kar_ayni_listede && c.yol_kari && c.say === 4,
         JSON.stringify(c));
 kontrol("cimen karli kopya, asil blok degismedi", JSON.stringify(c.karli_kopya) === "[true]" && c.asil_degismedi);
 kontrol("yanlis ayar zaman cizelgesinde HATA (cizimden once)", r.cizelge_hata);
@@ -207,9 +233,11 @@ kontrol("film araci kar ortusunu mekan_kur'a veriyor, ova karin renginde", r.bag
 
 console.log("6. mutasyon: test isiriyor");
 kontrol("isik siniri kalkinca fenerin dibinde kar", r.mut.isik === true, String(r.mut.isik));
-kontrol("tam yuz denetimi kalkinca basamaga kar", r.mut.tam === true, String(r.mut.tam));
+kontrol("filmin kurali kalkinca basamakta kar yok (oyundaki gibi)", r.mut.film === false, String(r.mut.film));
+kontrol("acik ust yuz hesabi kalkinca basamagin alt basamaginda kar havada (0'da, 0,5 yerine)",
+        JSON.stringify(r.mut.havada) === "[[0,0,0,1,0.125,1]]", JSON.stringify(r.mut.havada));
 kontrol("carpismasiz sutun denetimi kalkinca cicegin ustune kar", r.mut.cicek === true, String(r.mut.cicek));
 kontrol("akiskan denetimi kalkinca suyun ustune kar", r.mut.su === true, String(r.mut.su));
 
-console.log(hata ? "\n>>> SORUN VAR" : "\n>>> Kar ortusu: oyunun kar kuraliyla, fener cevresi ve cati basamaklari karsiz");
+console.log(hata ? "\n>>> SORUN VAR" : "\n>>> Kar ortusu: oyunun kar kurali + filmde catilar ve yollar; fener cevresi karsiz");
 process.exit(hata ? 1 : 0);

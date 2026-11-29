@@ -231,7 +231,11 @@ aracında `arac/kar_ortusu.py`, kilit `test/kar_ortusu.mjs`.
 
 Sonuç: yollar (`dirt_path` 15/16 yüksek), merdiven ve alt yarım basamak
 çatılar, çit, cam bölme ve fener kar tutmaz; fenerin 5 blok içinde kar
-yağmaz. **Filmin kuralı (oyundan okunmadı):** ışığın yayılışı blok blok (opak
+yağmaz. **Filmde oyundan ayrılan yer (kullanıcı, 2026-11-29: "Yollar,
+Çatılar"):** yollar, merdivenler ve alt yarım basamaklar filmde de karlı;
+kar bloğun üstü açık yüzlerine iner. Bu oyunun kuralı değil, filmin
+kararı; fenerin çevresi oyundaki gibi karsız.
+**Filmin kuralı (oyundan okunmadı):** ışığın yayılışı blok blok (opak
 tam küpten geçmez, her adımda 1 azalır); oyunun ışık motoru (`LightEngine`)
 okunmadı, yaprağın ve suyun ışığı fazladan kısması yok. Ova düzlemi karın
 ortalama rengi (MCprep `snow.png`, sRGB 249, 254, 254).

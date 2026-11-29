@@ -26,7 +26,11 @@ KURAL UYDURULMADI. Java 26.3 istemci JAR'indan javap ile okundu
                   kar) olan cimen SNOWY: yan yuzu grass_block_snow.
   Blocks          fener isigi 15, duvar mesalesi 14 (yalniz bu ikisi
                   dogrulandi; hanedanda baska isik blogu yok).
-FILMIN KURALI: isik yayilimi blok blok (opak tam kupten gecmez, her adimda
+FILMIN KURALI (kullanici, 2026-11-29, secenekli soruda "Yollar, Catilar"):
+oyunda kar tutmayan merdivenli catilara, alt yarim basamaklara ve toprak
+yollara da kar: blogun kendi ust yuzlerinden ustu acik kalan parcalarina
+2 px (basamakta ust basamaga da alt basamaga da). Fenerlerin cevresi
+oyundaki gibi karsiz kalir. Isik yayilimi blok blok (opak tam kupten gecmez, her adimda
 1 azalir); oyunun isik motoru (LightEngine) okunmadi, yapragin ve suyun
 isigi fazladan kismasi yok. Ova duzlemi (ufuk) karin ortalama rengi.
 
@@ -45,6 +49,9 @@ ISIK = {"lantern": 15, "wall_torch": 14}  # Blocks (dogrulanan)
 # MOTION_BLOCKING olmayan (carpismasiz) bicimler: ustlerinde kar yok, bulundugu
 # goz bos olmadigi icin oraya da yagmaz
 CARPISMASIZ = ("carpraz", "sarmasik", "mesale", "gecit")
+# filmde oyuna ragmen karlanan bicimler (kullanici: "Yollar, Catilar")
+FILM_KARLANAN = ("basamak", "yarim", "yol")
+IZGARA = 4               # acik ust yuz arastirmasinin blok ici izgarasi (basamak kenarlari 1/2'de)
 # karin ortalama rengi: MCprep snow.png ortalamasi sRGB (249, 254, 254) -> dogrusal
 KAR_RENK = (0.947, 0.993, 0.993)
 
@@ -85,6 +92,47 @@ def kar_tutar_mi(q):
     if t in HER_ZAMAN:
         return True
     return _ust_tam(t, q.get("s", {}))
+
+
+def acik_ustler(t, s):
+    """Blogun kutularinin ust yuzlerinden ustu acik kalan parcalar:
+    [(x0, z0, x1, z1, y)] blok icinde. Basamakta ust basamak (y 1) ve alt
+    basamagin acik yarisi (y 0,5); yol 15/16; alt yarim basamak 0,5."""
+    import blok_kur
+    kut = blok_kur.kutular(t, s)
+    n = IZGARA
+    out = []
+    for i, b in enumerate(kut):
+        y = b[4]
+        acik = set()
+        for gi in range(n):
+            for gj in range(n):
+                cx, cz = (gi + 0.5) / n, (gj + 0.5) / n
+                if not (b[0] - 1e-9 <= cx <= b[3] + 1e-9 and b[2] - 1e-9 <= cz <= b[5] + 1e-9):
+                    continue
+                if not any(o[1] <= y + 1e-6 < o[4] and o[0] - 1e-9 <= cx <= o[3] + 1e-9 and o[2] - 1e-9 <= cz <= o[5] + 1e-9
+                           for j, o in enumerate(kut) if j != i):
+                    acik.add((gi, gj))
+        # dikdortgenlere birlestir: once z boyunca seritler, sonra ayni seritler x boyunca
+        serit = {}
+        for gi in range(n):
+            gj = 0
+            while gj < n:
+                if (gi, gj) in acik:
+                    bas = gj
+                    while gj + 1 < n and (gi, gj + 1) in acik:
+                        gj += 1
+                    serit.setdefault((bas, gj), []).append(gi)
+                gj += 1
+        for (g0, g1), xs in serit.items():
+            xs.sort()
+            a = xs[0]
+            for k in range(1, len(xs) + 1):
+                if k == len(xs) or xs[k] != xs[k - 1] + 1:
+                    out.append((a / n, g0 / n, (xs[k - 1] + 1) / n, (g1 + 1) / n, y))
+                    if k < len(xs):
+                        a = xs[k]
+    return out
 
 
 def isik_haritasi(harita):
@@ -132,22 +180,33 @@ def ortu(harita, katman=1):
         if k not in ust or p[1] > ust[k]:
             ust[k] = p[1]
     isik = isik_haritasi(harita)
-    kar, karli, bilgi = [], set(), {"sutun": len(ust), "carpismasiz": 0, "tutmaz": 0, "isikli": 0}
+    kar, karli, bilgi = [], set(), {"sutun": len(ust), "carpismasiz": 0, "tutmaz": 0, "isikli": 0, "film": 0}
+    kal = 2.0 * katman / 16.0
     for (x, z), y in ust.items():
         q = harita[(x, y, z)]
-        if blok_kur.sekil(q["t"]) in CARPISMASIZ:
+        sk = blok_kur.sekil(q["t"])
+        if sk in CARPISMASIZ:
             bilgi["carpismasiz"] += 1
             continue
-        if not kar_tutar_mi(q):
+        oyun = kar_tutar_mi(q)
+        if not oyun and sk not in FILM_KARLANAN:
             bilgi["tutmaz"] += 1
             continue
         p = (x, y + 1, z)
         if isik.get(p, 0) >= ISIK_SINIRI:
             bilgi["isikli"] += 1
             continue
-        kar.append({"p": list(p), "t": "snow_layer", "s": {"height": katman - 1}, "_alt": (x, y, z)})
-        if q["t"] == "grass_block":
-            karli.add((x, y, z))
+        if oyun:
+            kar.append({"p": list(p), "t": "snow_layer", "s": {"height": katman - 1}, "_alt": (x, y, z)})
+            if q["t"] == "grass_block":
+                karli.add((x, y, z))
+        else:
+            # filmin kurali: acik ust yuzlere, ustteki gozun icinde (asagi kaydirilmis)
+            kut = [[r[0], round(r[4] - 1.0, 6), r[1], r[2], round(r[4] - 1.0 + kal, 6), r[3]]
+                   for r in acik_ustler(q["t"], q.get("s", {}))]
+            kar.append({"p": list(p), "t": "snow_layer", "s": {"height": katman - 1, "kutular": kut},
+                        "_alt": (x, y, z), "_film": True})
+            bilgi["film"] += 1
     bilgi["kar"] = len(kar)
     return kar, karli, bilgi
 

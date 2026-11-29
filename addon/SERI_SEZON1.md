@@ -873,8 +873,10 @@ mikrofonla anlattı, özeti onayladı):**
   **Karlı zemin (kullanıcı, 2026-11-29):** *"karların yağmasına rağmen yerlerin
   hâlâ dümdüz olduğunu fark ettin mi, bunu ayarlamamız lazım."* Fırtına
   sahnelerinde zemin karlı (`arac/kar_ortusu.py`, senaryoda `"kar_ortusu"`):
-  kural Java'nın kar kuralı (1 katman; yollar, merdivenli çatılar ve fenerlerin
-  çevresi karsız). Çatılar ve yollar da karlansın mı, kullanıcıya soruldu.
+  taban Java'nın kar kuralı (1 katman). Oyunda karsız kalan üç yer seçenekli
+  soruyla soruldu; kullanıcının cevabı *"Yollar, Çatılar"*: filmde merdivenli
+  çatılar, alt yarım basamaklar ve toprak yollar da karlı. Fenerlerin 5 blok
+  çevresi seçeneklerde vardı, seçilmedi: oyundaki gibi karsız.
 
 - **Kulübeye eklenenler (kullanıcı):** asıl kulübede olmayan **yatak** ve
   **kitaplık** bizim eklememiz — kulübe *"bunlar eklenmiş şekilde"* olacak.
