@@ -60,7 +60,9 @@ zırhlı; zırh tek bir zırhın kopyası değil, referansların parçalarından
 bizim tasarımımız.
 - Taslak 2'den sonra kullanıcı: *"Önerdiğin o tüm zırhlar var ya, onların
   parçalarını birleştirip"*: altı referansın HEPSİNDEN parça.
-- **Taslak 3 (Claude, onay bekliyor):** `arac/omer_zirh.py`, aktörde
+- **Taslak 3 — ONAYLANDI (kullanıcı, 2026-11-29: *"Her şeyi onaylıyorum,
+  geriye neler kaldı"*; bir önceki raporda zırhın taslak 3'ü "senin
+  görüşünü bekliyor" diye yazılmıştı):** `arac/omer_zirh.py`, aktörde
   `"zirh": "omer"`. Arslan Senki (Daryun): kara çelik gövde, dışı siyah içi
   bordo pelerin. Elden Ring (Veteran): katlı ağır omuzluklar, kalın eldiven
   yakaları. Skyrim (Nordic Carved) + Monster Hunter (Teostra): kürk, aslan
@@ -877,6 +879,12 @@ mikrofonla anlattı, özeti onayladı):**
   soruyla soruldu; kullanıcının cevabı *"Yollar, Çatılar"*: filmde merdivenli
   çatılar, alt yarım basamaklar ve toprak yollar da karlı. Fenerlerin 5 blok
   çevresi seçeneklerde vardı, seçilmedi: oyundaki gibi karsız.
+  **Okçular ve ölüm — ONAYLANDI (kullanıcı, 2026-11-29: *"Her şeyi
+  onaylıyorum"*):** 6. madde (`arac/olum.py`, `arac/yay_film.py`). Sayılar
+  oyunun; Claude'un oyunda olmayan üç seçimi raporda ayrıca soruldu ve
+  onaylandı: (1) okçunun oku hedefe giden alçak yaydan atılır (oyunda nişan
+  elle), (2) sur askerlerinin oku buz okunun biçiminde, oyunun normal ok
+  renklerinde, (3) ölümde ses yok (oyundaki ölüm sesi Mojang'ın).
 
 - **Kulübeye eklenenler (kullanıcı):** asıl kulübede olmayan **yatak** ve
   **kitaplık** bizim eklememiz — kulübe *"bunlar eklenmiş şekilde"* olacak.
