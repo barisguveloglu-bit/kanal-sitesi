@@ -915,6 +915,10 @@ geçidin yeri Claude'un önerisi. Önizleme `arac/kulube_onizle.py`, kilit
   1 sn sonra "puf" diye kaybolur (sayılar Java 26.3 JAR'ından, REFERANS_MOJANG_KILAVUZ.md "Ölüm ve
   yaralanma"). Ölen yaratığın yürüyüş, bakış ve üreteç olayları sessizce düşer; elle yazılmış eylemi
   HATA. Ok ölmekte olanın içinden geçer. `"can"` yalnız yaratıkta. Kilit `test/olum.mjs`.
+- **İnsan okçu (2026-11-29, 6. madde):** `arac/yay_film.py`. Aktörde `"silah": "yay"`: elde oyuncunun
+  yayı (MCprep dokusu, germe kareleri, oyunun el zinciri), gererken iki kol ileri, boşta sağ kol −18°.
+  Ok 3 blok/tik, kritik, hedefe giden alçak yaydan (nişan filmin kuralı); "normal" ok, buz kırığı yok.
+  Sayılar REFERANS_MOJANG_KILAVUZ.md "Okçu". Kilit `test/okcu.mjs`.
 
 **Akıcı hareket — `addon/arac/hareket.py` (v7.99.16).** Kullanıcı:
 *"robotik dövüşlerden ya da hareketlerden memnun değilim."* Senaryoda

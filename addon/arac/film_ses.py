@@ -249,6 +249,10 @@ def ses_kur(senaryo, katmanlar=False):
             else:                               # savusturuldu: buz metale carpar gibi
                 ef.ekle(oku("impactMetal_light_000.ogg"), t, 0.8, 1.45)
                 ef.ekle(oku("impactMetal_light_002.ogg"), t + 0.02, 0.45, 1.9)
+        elif e["tur"] == "ok_isabet":           # insan okcunun oku saplandi (yay_film.py): buz citirtisi yok
+            ef.ekle(oku("impactSoft_heavy_000.ogg"), t, 0.7, 1.35)
+        elif e["tur"] == "ok_savustu":          # normal ok savusturuldu: tahta tikirtisi
+            ef.ekle(oku("impactWood_medium_000.ogg"), t, 0.8, 1.3)
         elif e["tur"] == "dusus":
             # "inis": blok mekanda ziplayip ya da kenardan dusup ayakla inis (v7.99.16)
             ef.ekle(oku("impactSoft_heavy_001.ogg" if e.get("ses") == "parca_yere" else "impactSoft_heavy_000.ogg"),

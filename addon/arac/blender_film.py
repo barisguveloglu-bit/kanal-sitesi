@@ -73,6 +73,7 @@ import asa_ayisigi as AS  # noqa: E402
 import omer_zirh as OZ  # noqa: E402
 import kar_ortusu as KO  # noqa: E402
 import olum as OL  # noqa: E402
+import yay_film as YA  # noqa: E402
 
 KOK = B.KOK
 ANIM_WOM = "Simsek_Kol_Kaynak/animations/wom_kilic.animation.json"
@@ -821,7 +822,8 @@ def zaman_cizelgesi(senaryo, setler, anims, suz=True, harita=None, oklar=None):
         on = (hiz[0] / yb, hiz[1] / yb)
         guc = ITME * OK_ITME
         h.itme = [h.itme[0] + on[0] * guc * 6, h.itme[1] + on[1] * guc * 6]
-        efektler.append({"t": t_, "tur": "buz_kirigi", "nokta": list(nokta), "kim": ok.atan, "hedef": h.ad})
+        efektler.append({"t": t_, "tur": "buz_kirigi" if ok.tur == "buz" else "ok_isabet", "nokta": list(nokta),
+                         "kim": ok.atan, "hedef": h.ad})
         if dusur:
             h.tepki.append({"anim": film_poz.ONEK + dusur, "bas": t_, "hiz": 1.0, "ad": dusur,
                             "sure": 1e6, "tut": True, "giris": 0.06})
@@ -843,7 +845,10 @@ def zaman_cizelgesi(senaryo, setler, anims, suz=True, harita=None, oklar=None):
 
     def ok_savustu(s_, ok, nokta, t_):
         """ok savusturuldu: buz kiriklari, savusturan hafif sarsilir"""
-        efektler.append({"t": t_, "tur": "buz_kirigi", "nokta": list(nokta), "sayi": 18, "kim": s_.ad})
+        if ok.tur == "buz":
+            efektler.append({"t": t_, "tur": "buz_kirigi", "nokta": list(nokta), "sayi": 18, "kim": s_.ad})
+        else:
+            efektler.append({"t": t_, "tur": "ok_savustu", "nokta": list(nokta), "kim": s_.ad})
         if akici:
             s_.irkilmeler.append({"guc": 0.35, "yan": 0.0, "bas": t_})
 
@@ -2288,6 +2293,8 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
     # ---- Zisa'nin alin isareti (alin.py): percem telleri, sembol, isik ----
     alin_kur(bpy, senaryo, harita, aktorler, aktor_model, kemik_nesne, klasor, blender_nokta)
     asa_kur(bpy, senaryo, harita, asa_malzeme, kemik_nesne, blender_nokta)
+    # insan okcunun yayi (yay_film.py): germe kareleriyle, sag elde
+    yay_kur(bpy, senaryo, aktorler, kemik_nesne, aktor_ince, kam_iz)
 
     # ---- kareler: kok + kemik anahtarlari ----
     kemikler = list(govde_model.kemik.keys())
@@ -2530,6 +2537,9 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
                 if yr:
                     kemikler_a = [kem for kem in kemikler_a if kem in kn]
                     ezme = YF.kol_ezmesi(yr, t_poz, senaryo.get("olaylar", []), ad, k.get("bas", (0.0, 0.0)))
+                elif YA.okcu_mu(a.v):
+                    # yay_film.py: gererken iki kol ileri (BOW_AND_ARROW), degilse sag kol -18 (ITEM)
+                    ezme = YA.kol_durusu(k["t"], senaryo.get("olaylar", []), ad, k.get("bas", (0.0, 0.0)))
                 poz, katman = kare_pozu(a, k, kemikler_a, anims_a, setler)
                 ekler = kare_ekleri(a, k, katman)
             son_kol = {}
@@ -2591,20 +2601,29 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
     # ---- buz oklari (ok_film.py): her ok bir nesne, konum ve yon kare kare ----
     if oklar:
         ok_g, ok_d, ok_i = YF.ok_varliklari(os.path.join(klasor, "varlik"))
-        ok_me = bpy.data.meshes.new("buz_ok")
-        ks, ps, uv = [], [], []
-        for pts, u in B.kupler(B.Model(B.oku(ok_g))):
-            i0 = len(ks)
-            ks.extend(blender_nokta(p) for p in pts)
-            ps.append((i0, i0 + 1, i0 + 2, i0 + 3))
-            uv.extend(u)
-        ok_me.from_pydata(ks, [], ps)
-        lay = ok_me.uv_layers.new()
-        for j, dd in enumerate(lay.data):
-            dd.uv = uv[j]
-        ok_me.materials.append(doku_malzemesi(ok_d, isik_yol=ok_i))
+        ok_orgu = {}
+        for tur_ in sorted({ok.get("tur", "buz") for ok in oklar}):
+            ok_me = bpy.data.meshes.new("%s_ok" % tur_)
+            ks, ps, uv = [], [], []
+            for pts, u in B.kupler(B.Model(B.oku(ok_g))):
+                i0 = len(ks)
+                ks.extend(blender_nokta(p) for p in pts)
+                ps.append((i0, i0 + 1, i0 + 2, i0 + 3))
+                uv.extend(u)
+            ok_me.from_pydata(ks, [], ps)
+            lay = ok_me.uv_layers.new()
+            for j, dd in enumerate(lay.data):
+                dd.uv = uv[j]
+            if tur_ == "buz":
+                ok_me.materials.append(doku_malzemesi(ok_d, isik_yol=ok_i))
+            else:
+                # insan okcunun oku (yay_film.py): buz okunun bicimi, oyunun ok renkleri
+                nd = os.path.join(klasor, "varlik", "normal_ok.png")
+                YF._yaz(nd, YA.normal_ok_paleti())
+                ok_me.materials.append(doku_malzemesi(nd))
+            ok_orgu[tur_] = ok_me
         for ok in oklar:
-            ob = bpy.data.objects.new(ok["ad"], ok_me)
+            ob = bpy.data.objects.new(ok["ad"], ok_orgu[ok.get("tur", "buz")])
             ob.rotation_mode = "XYZ"
             sc.collection.objects.link(ob)
             onceki_g = None
@@ -3363,6 +3382,66 @@ def alin_govde_skini(bpy, a, klasor):
     yeni.save()
     bpy.data.images.remove(im)
     return hedef
+
+
+def yay_kur(bpy, senaryo, aktorler, kemik_nesne, aktor_ince, kam_iz):
+    """"silah": "yay" tasiyan insan aktorun elinde oyuncunun yayi: MCprep'in
+    bow / bow_pulling_0..2 dokulari, her opak piksel 1 px kup (oyunun eşya
+    modeli), oyunun el zinciriyle sag ele (yay_film.kupler). Dort orgu, kare
+    kare yalniz o anki (germe karesi) gorunur; silah gizliyken hicbiri."""
+    okcular = [ad for ad, a in aktorler.items() if not a.yaratik and YA.okcu_mu(a.v)]
+    if not okcular:
+        return
+    klasor = os.path.join(os.path.dirname(MCPREP_DOKU), "item")
+    olaylar = senaryo.get("olaylar", [])
+    orguler = {}
+    for ince in sorted({bool(aktor_ince[ad]) for ad in okcular}):
+        for i, ad_d in enumerate(YA.DOKULAR):
+            im = bpy.data.images.load(os.path.join(klasor, ad_d + ".png"))
+            w, h = im.size
+            px = list(im.pixels)
+            # Blender'in pikselleri alttan yukari; kupler ustten satir bekler
+            alfa = [[px[((h - 1 - v) * w + u) * 4 + 3] > 0.5 for u in range(w)] for v in range(h)]
+            me = bpy.data.meshes.new("yay_%s_%d" % ("ince" if ince else "genis", i))
+            ks, ps, uv = [], [], []
+            for pts, u_ in YA.kupler(alfa, w, ince):
+                i0 = len(ks)
+                ks.extend(pts)
+                ps.append((i0, i0 + 1, i0 + 2, i0 + 3))
+                uv.extend(u_)
+            me.from_pydata(ks, [], ps)
+            lay = me.uv_layers.new()
+            for j, dd in enumerate(lay.data):
+                dd.uv = uv[j]
+            m = bpy.data.materials.new("yay_%d" % i)
+            m.use_nodes = True
+            tx = m.node_tree.nodes.new("ShaderNodeTexImage")
+            tx.image = im
+            tx.interpolation = "Closest"
+            bs = m.node_tree.nodes["Principled BSDF"]
+            m.node_tree.links.new(tx.outputs["Color"], bs.inputs["Base Color"])
+            bs.inputs["Roughness"].default_value = 0.95
+            me.materials.append(m)
+            orguler[(ince, i)] = me
+    sc = bpy.context.scene
+    for ad in okcular:
+        a = aktorler[ad]
+        nesneler = []
+        for i in range(len(YA.DOKULAR)):
+            ob = bpy.data.objects.new("%s_yay_%d" % (ad, i), orguler[(bool(aktor_ince[ad]), i)])
+            sc.collection.objects.link(ob)
+            ob.parent = kemik_nesne[ad]["rightItem"]
+            nesneler.append(ob)
+        onceki = [None] * len(nesneler)
+        for f, k in enumerate(a.kayit[:len(kam_iz)]):
+            d = YA.durum(k["t"], olaylar, ad)
+            acik = 0 if d is None else d + 1
+            for i, ob in enumerate(nesneler):
+                gor = k.get("silah", True) and i == acik
+                if gor != onceki[i]:
+                    ob.hide_render = not gor
+                    ob.keyframe_insert("hide_render", frame=f + 1)
+                    onceki[i] = gor
 
 
 def asa_kur(bpy, senaryo, harita, asa_malzeme, kemik_nesne, blender_nokta):

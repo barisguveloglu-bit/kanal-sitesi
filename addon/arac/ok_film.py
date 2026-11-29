@@ -90,6 +90,59 @@ def atis_hizi(bas, hedef, hiz=None):
     return [x / n * hiz for x in v]
 
 
+# oyuncunun yayi (yay_film.py ile, 2026-11-29). BowItem.releaseUsing: guc 0,1'in
+# altindaysa atis yok; hiz guc * 3 blok/tik, sapma 1,0 (filmde yok), kritik guc 1 iken
+OYUNCU_HIZ = 3.0
+
+
+def guc(tik):
+    """BowItem.getPowerForTime: f = tik / 20, (f*f + 2f) / 3, en cok 1"""
+    f = tik / 20.0
+    return min(1.0, (f * f + f * 2.0) / 3.0)
+
+
+def oyuncu_atis_hizi(bas, hedef, hiz=OYUNCU_HIZ):
+    """Oyuncunun oku. FILMIN KURALI: oyuncu nisani elle alir; filmde ok hedefe
+    giden ALCAK yaydan atilir (oyunun ucus fizigiyle cozulur: tik_adimi).
+    Menzil disi HATA."""
+    dx, dy, dz = (hedef[i] - bas[i] for i in range(3))
+    d = math.hypot(dx, dy)
+    if d < 1e-6:
+        raise ValueError("ok: hedef atanin tam ustunde ya da altinda")
+    yon = (dx / d, dy / d)
+
+    def yukseklik(aci):
+        v = [math.cos(aci) * hiz * yon[0], math.cos(aci) * hiz * yon[1], math.sin(aci) * hiz]
+        p, yatay = [0.0, 0.0, 0.0], 0.0
+        for _ in range(600):
+            p2, v2 = tik_adimi(p, v)
+            y2 = math.hypot(p2[0], p2[1])
+            if y2 >= d:
+                w = (d - yatay) / max(1e-12, y2 - yatay)
+                return p[2] + (p2[2] - p[2]) * w
+            p, v, yatay = p2, v2, y2
+        return None
+    onceki = math.radians(-80.0)
+    z0 = yukseklik(onceki)
+    if z0 is not None and z0 >= dz:
+        raise ValueError("ok: hedef okcunun cok altinda (-80 derece de ustunden gecer)")
+    for derece in range(-79, 81):
+        aci = math.radians(derece)
+        z = yukseklik(aci)
+        if z is not None and z >= dz:
+            alt, ust = onceki, aci
+            for _ in range(50):
+                orta = (alt + ust) / 2.0
+                zm = yukseklik(orta)
+                if zm is not None and zm >= dz:
+                    ust = orta
+                else:
+                    alt = orta
+            return [math.cos(ust) * hiz * yon[0], math.cos(ust) * hiz * yon[1], math.sin(ust) * hiz]
+        onceki = aci
+    raise ValueError("ok: hedef menzil disinda (%.1f blok)" % d)
+
+
 def hiz_adimi(hiz):
     """tik sonunda hiz: havada * 0.99 (getAirDrag), dusey -0.05 (getDefaultGravity)"""
     v = [x * SURTUNME for x in hiz]
@@ -155,6 +208,8 @@ class Ok:
         self.durum = "ucuyor"       # ucuyor | saplandi | isabet
         self.savusturuldu = False
         self.hazir = set()          # savunma durusu baslatilmis savusturanlar
+        self.tur = "buz"            # buz (iskelet) | normal (insan okcu, yay_film.py)
+        self.kritik = False         # tam gerilmis oyuncu yayi (olum.ok_hasari)
         self.cikti = False          # atanin kutusundan cikti mi (oyunda leftOwner)
         self.dusur = None           # savusturanin "dusur"u (savusturulunca)
         self.son_yon = yon(hiz)
@@ -215,7 +270,13 @@ class OkDunyasi:
             ad = o.get("ad") or "ok%d" % (len(self.oklar) + 1)
             if ad in self.kareler:
                 raise ValueError("ok: ayni ad iki kez: %s" % ad)
-            ok = Ok(ad, a.ad, bas, atis_hizi(bas, hedef), o["t"], o)
+            if getattr(a, "yaratik", None):
+                ok = Ok(ad, a.ad, bas, atis_hizi(bas, hedef), o["t"], o)
+            else:
+                # insan okcu (yay_film.py): tam gerilmis oyuncu yayi, normal ok
+                g_ = guc(GERME_SURE * TIK)
+                ok = Ok(ad, a.ad, bas, oyuncu_atis_hizi(bas, hedef, g_ * OYUNCU_HIZ), o["t"], o)
+                ok.tur, ok.kritik = "normal", g_ >= 1.0
             self.oklar.append(ok)
             self.kareler[ad] = [None] * f
         # ilerle: her ok kendi birakisindan sayilan tik zamaninda (hikaye
@@ -308,6 +369,7 @@ class OkDunyasi:
     def kayit(self):
         """[{"ad", "atan", "kareler": [(x, y, z, yaw, pitch, gorunur) | None]}]"""
         return [{"ad": ok.ad, "atan": ok.ilk_atan, "savusturuldu": ok.savusturuldu, "durum": ok.durum,
+                 "tur": ok.tur,
                  "kareler": self.kareler[ok.ad]} for ok in self.oklar]
 
 

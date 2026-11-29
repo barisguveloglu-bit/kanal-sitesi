@@ -63,6 +63,11 @@ her blok "başka sürümle çizilmiş" uyarısı verirdi). Eski ve yeni kod
     - Can bitince yaratık durur: yürüyüşü, bakışı ve sürü/ordu olayları sessizce düşer, elle yazılmış eylemi (ok, patla, tisla...) HATA verir. Sol yanına devrilir (ayak ortası etrafında, oyunda olduğu gibi gövdenin yarısı zemine girer; örümcek sırtüstü), 13,5 tikte yatay. Ölümden kaldırılana kadar kırmızı.
     - 20 tikte (1 sn) kaybolur ve "puf": oyunun 20 parçacığı, kameraya dönük, `generic_7`'den `generic_0`'a küçülerek yükselir, gölge düşürmez. Ok ölmekte olan yaratığın içinden geçer; ölmüş hedefe ok atmak HATA.
     - Okun isabet kutusu artık creeper (0,6 × 1,7) ve örümcek (1,4 × 0,9) için kendi boyunda; önceden ikisi oyuncu kutusuyla vuruluyordu.
+  - **İnsan okçu (2026-11-29, `arac/yay_film.py`, kilit `test/okcu.mjs`; Part 2 planı, 3. sahne: okçular creeper'ları vuruyor):**
+    - Aktörde `"silah": "yay"`; ok olayı iskeletinkiyle aynı (`{"t", "aktor", "ok": hedef}`). Okçu 1 sn gerer (güç 1, kritik ok), hedefe döner.
+    - Elde oyuncunun yayı: MCprep'in `bow` ve `bow_pulling_0..2` dokuları, her opak piksel 1 px küp; germe kareleri 0,65 ve 0,9 sn'de değişir, bırakışta yay dinlenme karesine döner. Yer oyunun el zinciriyle (sağ el; ince kolda 0,5 px içeride).
+    - Kollar: gererken ikisi de ileri (iskeletin yay duruşu, bırakıştan sonra 0,15 sn tutar), gerilmezken sağ kol −18° (oyunun ITEM duruşu).
+    - Ok: hız 3 blok/tik; hedefe giden alçak yaydan atılır (nişan filmin kuralı, uçuş oyunun fiziği), menzil dışı HATA. Ok "normal": buz okunun biçimi, oyunun ok dokusundan ölçülen renkler, ışımasız; isabette buz kırığı yok, yumuşak darbe sesi.
   - **Creeper patlaması ve gedik (2026-11-25, `arac/gedik.py`, kilit `test/gedik.mjs`; 3. madde):**
     - `{"t", "aktor": "c1", "patla": [x, y]}` (ya da `[x, y, z]`; `"guc"` 3, yüklü creeper 6; `"tohum"`). Creeper o anda noktada (0,6 blok içinde) ve tam şişmiş olmalı: önce `tisla` 1,5 sn (oyunda 30 tik). Yoksa, creeper değilse ya da nokta bir bloğun içindeyse (creeper'ın boyu 1,7 blok) çizimden önce HATA.
     - Oyunun patlaması (REFERANS_MOJANG_KILAVUZ.md "Creeper patlaması"): 1352 ışın, blokların direnciyle kırılan bloklar. Creeper kaybolur; parlama, duman, surun dokusunda uçan parçalar, sarsıntı, patlama sesi.
@@ -379,6 +384,11 @@ film bire bir eskisi (1. bölüm ve Part 1 bayraksız, testler kilitliyor).
   3. Ölüm sesi yok: oyundaki ölüm çığlığı Mojang sesi, kitaplığımızda karşılığı seçilmedi. Poof oyunda da sessiz.
   4. Koruma süresinde hasar vermeyen ok oyunda geri seker; filmde temas noktasında biter. Poof parçacıkları bloklara çarpmaz.
   5. Önizleme (2026-11-29, 1 kare, 960 × 540): yatan kırmızı creeper ve öbürünün pufu seçiliyor. İlk çizimde puf parçacıkları yere gölge düşürüyordu; kapatıldı.
+- **İnsan okçu — BAĞLANDI (2026-11-29, `arac/yay_film.py`, kilit `test/okcu.mjs`):** ayarlar yukarıda, "Hamle". Kalan ve bilinenler:
+  1. Nişan filmin kuralı: oyuncu elle nişan alır, filmde ok hedefe giden alçak yaydan gider; oyunun atış sapması (1,0) yok, ıska için `sapma`.
+  2. Yalnız tam germe (1 sn, güç 1). Yarım germe ve yay kullanmadan bekleme dışında bir duruş (yürürken salınımın yarıya inmesi) yok: gerilmezken sağ kol sabit −18°.
+  3. Okçunun kol duruşu kolları ezer: okçuya `dus` gibi bir film pozu verilirse kollar pozu izlemez. Part 2'de okçular yalnız atıyor.
+  4. Önizleme (2026-11-29, 1 kare, 960 × 540): germede yay ellerin ucunda çapraz, boşta bel hizasında sağ elde. Yayın teli ve takılı ok bu çözünürlükte seçilmiyor; gerçek sahnenin önizlemesinde yakın planda bakılacak.
 - **Creeper patlaması ve gedik — BAĞLANDI (2026-11-25, `arac/gedik.py`, kilit `test/gedik.mjs`):** ayarlar yukarıda, "Hamle". Kalan ve bilinenler:
   1. Çukurun kenarları 1,5–2,5 blok yüksek: yürüyüş (0,6 blok) ve zıplama (tepe 1,25) aşamıyor. Sonraki creeper'ların ve zombilerin oyuğa nereden gireceği Part 2'nin sahnesi yazılırken kurulacak (hanedanın doğusunda kuzey kenardan dolaşıp bir zıplama yetiyor, ölçüldü).
   2. Patlamanın itmesi hareket denetiminde `ani_kalkis` (deneme senaryosunda 248 blok/sn²): darbe ve ok itmesiyle aynı açık madde.

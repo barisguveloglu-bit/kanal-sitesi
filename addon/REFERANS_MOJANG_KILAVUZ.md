@@ -190,6 +190,34 @@ taban 2,0), koruma süresinde seken ok (filmde temas noktasında biter),
 parçacığın bloklara çarpması. Poof dokuları MCprep'in (Mojang): çizim
 anında okunur, depoya girmez.
 
+## Okçu (2026-11-29)
+
+Part 2 planı (kullanıcı onaylı): 3. sahnede okçular (sur askerleri)
+creeper'ları vuruyor. Aynı JAR'dan (aynı SHA-1) `javap -c -p` ile ve
+JAR'ın varlık dosyalarından okundu; JAR geçici klasöre indi ve silindi.
+Film aracında `arac/yay_film.py` + `ok_film.oyuncu_atis_hizi`, kilit
+`test/okcu.mjs`.
+
+| ne | kaynak | okunan |
+|---|---|---|
+| güç | `BowItem.getPowerForTime` | f = tik / 20, (f² + 2f) / 3, en çok 1 |
+| bırakış | `BowItem.releaseUsing` | güç 0,1'in altındaysa atış yok; hız güç × 3 blok/tik, sapma 1,0, kritik yalnız güç 1 iken |
+| germe kareleri | `items/bow.json` | kullanırken `use_duration` × 0,05: < 0,65 `bow_pulling_0`, 0,65–0,9 `_1`, ≥ 0,9 `_2`; kullanmazken `bow` |
+| model | `ItemModelGenerator` | dokunun her opak pikseli 1 px kalın (z 7,5–8,5) |
+| el | `PlayerModel.translateToHand` | önce kökün, sonra kolun dönüşü; ince kolda x 0,5 (sağ elde içe) |
+| elde | `ItemInHandLayer.submitArmWithItem` | `XP(−90)`, `YP(180)`, öteleme (±1, 2, −10) / 16 (yetişkin) |
+| görüntü dönüşümü | `ItemTransform.apply`, `$Deserializer` | öteleme (sol elde x ters; JSON × 0,0625, ±5), `rotationXYZ`, ölçek, en son (−0,5, −0,5, −0,5) |
+| yay | `models/item/bow.json` | `thirdperson_righthand`: dönüş (−80, 260, −40), öteleme (−1, −2, 2,5), ölçek 0,9 |
+| kol | `HumanoidModel.poseRightArm` | ITEM: `xRot × 0,5 − π/10`, `yRot` 0; BOW_AND_ARROW: iskeletinki |
+| ok renkleri | `entity/projectiles/arrow.png` (MCprep) | gövde (180, 144, 90) ve (159, 132, 77), uç (158, 158, 158) ve (193, 193, 193), tüy (226, 226, 226) ve beyaz |
+
+Zincirle eşyanın merkezi geniş kolda dinlenmede (5, 0, 14,5) px'e düşüyor
+(kolun ortası, omuzdan 7,5 px aşağı); test bunu elle hesaplanmış değerle
+kilitliyor. **Filmin kuralı:** oyuncu nişanı elle alır, filmde ok hedefe
+giden alçak yaydan atılır (uçuş oyunun fiziği), sapma yok. Yay dokuları ve
+küplerin yeri (dokunun alfası) çizim anında MCprep'ten okunur, depoya
+girmez; normal okun biçimi buz okununki, renkleri yukarıdaki ölçüm.
+
 ## Creeper patlaması (2026-11-25)
 
 Kullanıcı: *"Sırada 3. madden devam et"* (surda creeper patlaması ve gedik).
