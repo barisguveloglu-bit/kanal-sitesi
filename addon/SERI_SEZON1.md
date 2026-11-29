@@ -58,13 +58,19 @@ parçalarını birleştirip öyle bir zırh yaratalım; zırhsız Ice-man'e bir
 komutan olarak saldırmak mantıksız"*. **Karar:** Ömer Ice-man'e karşı
 zırhlı; zırh tek bir zırhın kopyası değil, referansların parçalarından
 bizim tasarımımız.
-- **Taslak 2 (Claude, onay bekliyor):** `arac/omer_zirh.py`, aktörde
-  `"zirh": "omer"`. Kara çelik ağır zırh (Daryun, Veteran), dışı siyah içi
-  bordo pelerin (Daryun), kürk yaka (Nordic), altın kenar ve perçin (topuzun
-  altın bileziği), pullu uyluk (Ofieri), bordo tabard; yüzü açık kask (ağız
-  sistemi çalışsın), burun koruması, tepede altın sırt ve bordo sorguç.
-  Göğüste Ömer'in skinindeki bordo arma altın çerçevede. Yüz ve saç
-  değişmiyor. Ateş motifi bilerek yok (ateş Barış'ın gücü).
+- Taslak 2'den sonra kullanıcı: *"Önerdiğin o tüm zırhlar var ya, onların
+  parçalarını birleştirip"*: altı referansın HEPSİNDEN parça.
+- **Taslak 3 (Claude, onay bekliyor):** `arac/omer_zirh.py`, aktörde
+  `"zirh": "omer"`. Arslan Senki (Daryun): kara çelik gövde, dışı siyah içi
+  bordo pelerin. Elden Ring (Veteran): katlı ağır omuzluklar, kalın eldiven
+  yakaları. Skyrim (Nordic Carved) + Monster Hunter (Teostra): kürk, aslan
+  yelesi biçiminde omuzlara taşan, sivri tutamlı. Saint Seiya (Leo):
+  omuzluklarda altın aslan başı madalyonu, kaskın önünde altın aslan alın
+  tepeliği. Witcher 3 (Ofieri): pullu uyluk ve belin iki yanında pullu
+  etek. Ortak: altın kenar ve perçin (topuzun altın bileziği), göğüste
+  Ömer'in skinindeki bordo arma altın çerçevede, yüzü açık kask (ağız
+  sistemi), burun koruması, arkada bordo sorguç. Yüz ve saç değişmiyor.
+  Ateş motifi bilerek yok (ateş Barış'ın gücü).
 
 ## 1. Bölüm — sahne sırası
 

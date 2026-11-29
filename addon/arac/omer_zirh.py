@@ -7,15 +7,20 @@ icin bu zirhi giymis olsun"; referanslardan sonra: "guzel duranlarin
 parcalarini birlestirip oyle bir zirh yaratalim; zirhsiz Ice-man'e bir
 komutan olarak saldirmak mantiksiz".
 
-BIRLESTIRILEN PARCALAR (tek bir zirhin kopyasi degil, bizim tasarimimiz):
-  silüet     kara, agir komutan zirhi (Arslan Senki: Daryun; Elden Ring:
-             Veteran's Set / Komutan Niall)
-  pelerin    disi siyah, ici bordo (Daryun)
-  yaka       koyu kurk (Skyrim: Nordic Carved)
-  susler     altin kenar ve perçinler (Omer'in topuzunun altin bilezigi)
-  bacaklar   pullu uyluk (Witcher 3: Ofieri)
-  kask       yuzu acik (agiz sistemi calissin), burun korumali, tepesinde
-             altin sirt ve bordo sorguc
+BIRLESTIRILEN PARCALAR -- kullanici: "onerdigin o tum zirhlar var ya,
+onlarin parcalarini birlestirip". Alti referansin HEPSINDEN parca; tek bir
+zirhin kopyasi degil, bizim tasarimimiz (taslak 3):
+  Arslan Senki (Daryun)   kara celik govde; disi siyah ici bordo pelerin
+  Elden Ring (Veteran)    katli agir omuzluklar, kalin eldiven yakalari
+  Skyrim (Nordic Carved)  kurk
+  Monster Hunter (Teostra) kurk ASLAN YELESI bicimi: omuzlara tasan, sivri
+                          tutamli (ates motifi YOK: ates Baris'in gucu)
+  Saint Seiya (Leo)       omuzluklarda altin aslan basi madalyonu, kaskin
+                          onunde altin aslan alin tepeligi
+  Witcher 3 (Ofieri)      pullu uyluk ve belin iki yaninda pullu etek
+  ortak                   altin kenar ve percinler (topuzun altin bilezigi);
+                          kask yuzu acik (agiz sistemi), burun korumali,
+                          arkada bordo sorguc
 Renkler Omer'in kendi skininden: komur grisi, bordo, kahverengi deri.
 Yuz ve sac DEGISMEZ: kask yalniz alni (4. satirin ustu) ve yanlari ortuyor;
 gozler 5. satirda (sutun 1-2, 5-6), yanak korumalari yalniz 0. ve 7. sutun.
@@ -39,7 +44,7 @@ AD = "omer"
 CELIK = {"taban": (38, 41, 50), "koyu": (22, 24, 30), "acik": (56, 60, 72), "kenar": (76, 82, 96)}
 ALTIN = {"taban": (176, 132, 48), "acik": (214, 172, 80), "koyu": (116, 82, 26)}
 BORDO = {"taban": (96, 14, 22), "koyu": (64, 8, 12), "acik": (124, 26, 34)}
-KURK = {"taban": (58, 46, 38), "koyu": (40, 31, 26), "acik": (80, 66, 54), "uc": (96, 82, 68)}
+KURK = {"taban": (86, 66, 48), "koyu": (60, 45, 34), "acik": (112, 90, 66), "uc": (140, 116, 86)}
 DERI = {"taban": (66, 38, 20), "koyu": (44, 24, 12)}
 ORGU = ((54, 56, 62), (34, 35, 40))
 SIYAH = {"taban": (22, 22, 26), "koyu": (12, 12, 15), "acik": (38, 38, 44)}
@@ -107,7 +112,7 @@ def _govde_on(i, j):
         return ALTIN["acik"] if i in (3, 4) else _g(DERI["taban"], 14, i, j)
     if 2 <= i <= 5:                              # tabard
         return _g(BORDO["koyu"] if i in (2, 5) else BORDO["taban"], 15, i, j)
-    return _g(CELIK["koyu"], 16, i, j)
+    return _g(_pul(i, j), 16, i, j, 2)               # pullu etek (Ofieri)
 
 
 def _govde_arka(i, j):
@@ -120,7 +125,7 @@ def _govde_yan(i, j):
     if j == 9:
         return _g(DERI["taban"], 31, i, j)
     if j >= 10:
-        return _g(CELIK["koyu"], 32, i, j)
+        return _g(_pul(i, j), 32, i, j, 2)          # pullu etek (Ofieri)
     return _g(CELIK["taban"], 33, i, j)
 
 
@@ -238,6 +243,8 @@ def kupler():
     k.append(("head", "yanak_sol", [3.0, 24.0, -4.75], [1.75, 4.25, 3.25], "celik", {"alt_altin": True}))
     k.append(("head", "burun", [-0.5, 25.75, -5.0], [1.0, 2.5, 0.25], "celik", {}))
     k.append(("head", "kask_sirt", [-0.5, 32.75, -4.25], [1.0, 0.75, 8.5], "altin", {}))
+    # aslan alin tepeligi (Leo): alin bandinin ustunde, onde
+    k.append(("head", "aslan_alin", [-1.5, 30.0, -5.0], [3.0, 3.25, 0.25], "aslan_alin", {}))
     k.append(("head", "sorguc_kovan", [-0.75, 32.5, 3.0], [1.5, 1.0, 1.5], "altin", {}))
     k.append(("head", "sorguc", [-0.75, 33.25, 3.25], [1.5, 4.0, 1.25], "bordo",
               {"rotation": [-28.0, 0.0, 0.0], "pivot": [0.0, 33.25, 3.9]}))
@@ -249,10 +256,31 @@ def kupler():
         a_ = {"alt_altin": ad == "omuz3", "sade_kenar": True}
         k.append(("rightArm", ad + "_sag", o, s, "celik", a_))
         k.append(("leftArm", ad + "_sol", _ayna(o, s), s, "celik", a_))
+    # aslan basi madalyonu (Leo): orta katin dis yuzunde
+    o, s = [-10.0, 19.5, -2.0], [0.5, 3.5, 3.5]
+    k.append(("rightArm", "aslan_sag", o, s, "aslan", {"dis": "west"}))
+    k.append(("leftArm", "aslan_sol", _ayna(o, s), s, "aslan", {"dis": "east"}))
+    # kalin eldiven yakalari (Veteran): yalniz disa tasar, ic yuz kolla hizali (govdeye girmesin)
+    o, s = [-8.75, 13.0, -2.75], [4.75, 2.25, 5.5]
+    k.append(("rightArm", "yaka_sag", o, s, "celik", {"alt_altin": True, "sade_kenar": True}))
+    k.append(("leftArm", "yaka_sol", _ayna(o, s), s, "celik", {"alt_altin": True, "sade_kenar": True}))
     # ---- gogus plakasi, kurk yaka, pelerin (body: govde y 12..24, z -2..2) ----
     k.append(("body", "gogus", [-4.25, 17.25, -2.6], [8.5, 6.5, 0.6], "gogus", {}))
-    k.append(("body", "yaka", [-4.75, 21.5, -2.75], [9.5, 3.25, 5.5], "kurk", {}))
-    k.append(("body", "yaka_arka", [-5.5, 22.0, 1.75], [11.0, 2.5, 1.75], "kurk", {}))
+    # aslan yelesi (Nordic kurku + Teostra yelesi): omuzlara tasan halka ve sivri tutamlar
+    # (taslak 3'te yele kask ve omuzluklarin arkasinda kayboluyordu: buyudu,
+    # omuzlarin icini ortuyor, renk acik kahve -- kollar kalkinca omuzluk
+    # kurkun icinden gecer, kurk yumusak oldugu icin kabul). Ondeki orta iki
+    # tutam cenenin altinda sakal gibi duruyordu, kaldirildi.
+    k.append(("body", "yele", [-6.5, 21.5, -3.5], [13.0, 4.0, 7.0], "kurk", {}))
+    k.append(("body", "yele_arka", [-7.0, 20.5, 1.75], [14.0, 4.5, 2.25], "kurk", {}))
+    for ad, o, don, pv in (
+            ("tutam_on_sag", [-5.5, 22.5, -4.5], [-35, 0, 20], [-4.5, 22.5, -3.5]),
+            ("tutam_on_sol", [3.0, 22.5, -4.5], [-35, 0, -20], [4.5, 22.5, -3.5]),
+            ("tutam_omuz_sag", [-8.0, 24.25, -1.25], [0, 0, 38], [-6.5, 24.25, 0.0]),
+            ("tutam_omuz_sol", [5.5, 24.25, -1.25], [0, 0, -38], [6.5, 24.25, 0.0]),
+            ("tutam_arka_sag", [-6.0, 24.0, 2.75], [32, 0, 18], [-4.5, 24.0, 3.5]),
+            ("tutam_arka_sol", [3.0, 24.0, 2.75], [32, 0, -18], [4.5, 24.0, 3.5])):
+        k.append(("body", ad, o, [2.5, 3.0, 2.5], "kurk", {"rotation": don, "pivot": pv}))
     k.append(("pelerin", "pelerin", [-5.0, 3.5, 2.75], [10.0, 20.5, 0.75], "pelerin", {}))
     return k
 
@@ -260,8 +288,10 @@ def kupler():
 YUZLER = ("north", "south", "east", "west", "up", "down")
 
 
-def _yuz_boyutu(yuz, s):
+def _yuz_boyutu(yuz, s, malzeme=None):
     import math
+    if malzeme == "aslan" and yuz in ("east", "west"):
+        return len(ASLAN), len(ASLAN)
     w = {"north": s[0], "south": s[0], "east": s[2], "west": s[2], "up": s[0], "down": s[0]}[yuz]
     h = {"north": s[1], "south": s[1], "east": s[1], "west": s[1], "up": s[2], "down": s[2]}[yuz]
     return max(1, int(math.ceil(w - 1e-6))), max(1, int(math.ceil(h - 1e-6)))
@@ -313,6 +343,20 @@ def _yuz_boya(malzeme, yuz, w, h, ayar, tohum):
                         r = _g(CELIK["taban"], tohum, i, j)
                 else:
                     r = _g(ALTIN["koyu"], tohum, i, j, 3)
+            elif malzeme == "aslan":
+                # 5 x 5 altin aslan basi (Leo) dis yuzde; obur yuzler koyu altin
+                if yuz == ayar.get("dis"):
+                    r = _aslan(i, j, w, h, tohum)
+                else:
+                    r = _g(ALTIN["koyu"], tohum, i, j, 3)
+            elif malzeme == "aslan_alin":
+                # alin tepeligi: altin, ortada koyu cizgiyle iki yana acilan yele
+                if yuz == "north":
+                    orta = w // 2
+                    r = _g(ALTIN["acik"] if (j < h // 2 and abs(i - orta) <= 1) else
+                           ALTIN["koyu"] if (i == orta and j >= h // 2) else ALTIN["taban"], tohum, i, j, 3)
+                else:
+                    r = _g(ALTIN["koyu"], tohum, i, j, 3)
             elif malzeme == "pelerin":
                 if yuz == "south":                          # dis: siyah, altin kenar
                     r = _g(ALTIN["taban"], tohum, i, j, 3) if (i in (0, w - 1) or j == h - 1) else \
@@ -328,6 +372,25 @@ def _yuz_boya(malzeme, yuz, w, h, ayar, tohum):
     return out
 
 
+ASLAN = (".YYYY.",                # Y yele (koyu altin), A yuz (acik altin)
+         "YAAAAY",                # G goz (siyah), M agiz cevresi (acik)
+         "YGAAGY",                # B burun ve agiz (koyu); kose celik
+         "YAMMAY",
+         "YYBBYY",
+         ".YYYY.")
+
+
+def _aslan(i, j, w, h, tohum):
+    """5 x 5 aslan basi deseni, yuzun boyutuna olceklenir. Kose saydam
+    degil (malzeme alfasiz), koyu celik."""
+    n = len(ASLAN)
+    ii = min(n - 1, int(i * n / max(1, w)))
+    jj = min(n - 1, int(j * n / max(1, h)))
+    c = ASLAN[jj][ii]
+    return {"Y": _g(ALTIN["koyu"], tohum, i, j, 3), "A": _g(ALTIN["taban"], tohum, i, j, 3),
+            "M": ALTIN["acik"], "G": (20, 16, 10), "B": (70, 46, 14), ".": _g(CELIK["taban"], tohum, i, j)}[c]
+
+
 ATLAS = 128
 
 
@@ -339,7 +402,7 @@ def atlas_ve_geometri():
     for n, (kem, ad, o, s, malz, ayar) in enumerate(kupler()):
         uv = {}
         for f_i, yuz in enumerate(YUZLER):
-            w, h = _yuz_boyutu(yuz, s)
+            w, h = _yuz_boyutu(yuz, s, malz)
             if x + w > ATLAS:
                 x, y, raf = 0, y + raf, 0
             if y + h > ATLAS:

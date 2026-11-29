@@ -59,7 +59,10 @@ print(json.dumps({
   kontrol("alti yeni poz var", r.yeni);
   // 20 + 2: hanedanin girisi (2026-11-03) endise ve eller_arkada ekledi;
   // ikisi part1_parcalar.mjs 13. bolumde olculuyor
-  kontrol("1. bolumun 14 pozu yerinde", r.eski && r.toplam === 22, r.toplam + " poz");
+  // toplam 22 -> 25 (2026-11-29): Ice-man'in asasi icin asa_bekle, asa_kaldir,
+  // asa_indir (arac/film_poz.py; test/asa_ayisigi.mjs). Sayi beklenmedik ekleme
+  // ve silmeyi yakaliyor; yeni poz bilerek eklenince burasi da degisir.
+  kontrol("1. bolumun 14 pozu yerinde", r.eski && r.toplam === 25, r.toplam + " poz");
   kontrol("dogrul: en alt nokta her an zeminde (<= 0,1 px)", Math.max(Math.abs(r.alt[0]), Math.abs(r.alt[1])) <= 0.1,
           r.alt.map((x) => x.toFixed(3)).join(" .. "));
   kontrol("dogrul: sonunda oturuyor (kok dik, bacaklar one)",
