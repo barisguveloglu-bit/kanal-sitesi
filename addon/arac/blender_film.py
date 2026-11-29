@@ -70,6 +70,7 @@ import firtina as FR  # noqa: E402
 import alin as AL  # noqa: E402
 import ordu as OR  # noqa: E402
 import asa_ayisigi as AS  # noqa: E402
+import omer_zirh as OZ  # noqa: E402
 
 KOK = B.KOK
 ANIM_WOM = "Simsek_Kol_Kaynak/animations/wom_kilic.animation.json"
@@ -476,6 +477,12 @@ class Aktor:
         # asa 4. saniyede kalcada ileri bakiyordu).
         if self.durus is None and not self.set and v.get("silah") == AS.AD:
             self.durus = film_poz.ONEK + "asa_bekle"
+        # Komutan Omer'in zirhi (omer_zirh.py): yanlis yazim cizimden once HATA
+        if v.get("zirh") is not None:
+            if v["zirh"] != OZ.AD:
+                raise ValueError("zirh: bilinmeyen zirh %r (%s)" % (v["zirh"], OZ.AD))
+            if v.get("yaratik"):
+                raise ValueError("zirh: yaratik zirh giymez (%s)" % ad)
         # silah gorunur mu: "silah_gizli" ile baslar, "silah_goster" olayiyla
         # degisir (Baris'in tirpani guc uyaninca gelir -- kullanici)
         self.silah_gorunur = not v.get("silah_gizli", False)
@@ -2034,10 +2041,22 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
             parcalar = [(model_a, yv["doku"], 0.0, yv["isik"], yv["tislama"])]
         else:
             # Zisa'nin alin isareti: percem telleri ayri nesne, govdenin skininden silinir
-            parcalar = [(model_a, alin_govde_skini(bpy, a, klasor), 0.0, None, None)]
+            govde_skin = alin_govde_skini(bpy, a, klasor)
+            zirh = None
+            if a.v.get("zirh"):
+                # Komutan Omer'in zirhi (omer_zirh.py, TASLAK): zirhli skin + ek parcalar
+                if a.v["zirh"] != OZ.AD:
+                    raise ValueError("zirh: bilinmeyen zirh %r (%s)" % (a.v["zirh"], OZ.AD))
+                govde_skin, zg, zd = OZ.uret(os.path.join(klasor, "varlik"), B.yol(govde_skin))
+                zirh = (B.Model(B.oku(zg)), zd, 0.0, None, None)
+            parcalar = [(model_a, govde_skin, 0.0, None, None)]
         sil = silah_yollari(YF.silah_adi(a.v, a.yaratik), klasor)
+        silah_sira = None
         if sil:
+            silah_sira = len(parcalar)
             parcalar.append((B.Model(B.oku(sil[0])), sil[1], 0.0, sil[2], None))
+        if not a.yaratik and zirh:
+            parcalar.append(zirh)
         # Ice-man'in asasi parlayacaksa malzemesi aktore ozel (isimasi anahtarlanir)
         asa_parlar = (YF.silah_adi(a.v, a.yaratik) == AS.AD
                       and bool(AS.parlamalar(senaryo.get("olaylar", []), ad)))
@@ -2061,16 +2080,16 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
                 lay = me.uv_layers.new()
                 for j, dd in enumerate(lay.data):
                     dd.uv = uv[j]
-                ozel_ = ad if tislama_yol else ("asa_" + ad if sira > 0 and asa_parlar else None)
+                ozel_ = ad if tislama_yol else ("asa_" + ad if sira == silah_sira and asa_parlar else None)
                 me.materials.append(doku_malzemesi(doku, isik=isik, isik_yol=isik_yol, tislama_yol=tislama_yol,
                                                    ozel=ozel_))
-                if sira > 0 and asa_parlar:
+                if sira == silah_sira and asa_parlar:
                     asa_malzeme[ad] = me.materials[0]
                 ob = bpy.data.objects.new("%s_%s_m" % (ad, kem), me)
                 sc.collection.objects.link(ob)
                 ob.parent = kn[hedef]
                 aktor_parcalari.setdefault(ad, []).append(ob)
-                if sira > 0:
+                if sira == silah_sira:              # zirh parcalari silahla gizlenmez
                     silah_nesneleri[ad].append(ob)
 
     # ---- agiz ve boynuz (v7.99.16; kullanici: 2. bolumun tamami, 2026-11-07'den

@@ -48,6 +48,24 @@ kararı: *"bu iki evren farklı evrenler."*
 (9. sıra, `pa:skin` = 8). 64×64 RGBA, temel katman tam opak, geniş kol
 (Steve tipi), md5 `ce66e9c2f13e8435500c68ca03e66344`.
 
+**Komutan Ömer'in zırhı (kullanıcı, 2026-11-29):** *"komutan Ömer'in zırhını
+tasarlayalım ... Ice-man için bu zırhı giymiş olsun, geleceğe hazırlık
+yapalım"*; referans istedi (*"anime oyun dahil, gerçek hayat olmasın"*).
+Claude altı referans sundu (Arslan Senki: Daryun; Saint Seiya: Aslan altın
+zırhı; Elden Ring: Veteran's Set / Komutan Niall; Skyrim: Nordic Carved;
+Monster Hunter: Teostra; Witcher 3: Ofieri). Kullanıcı: *"güzel duranların
+parçalarını birleştirip öyle bir zırh yaratalım; zırhsız Ice-man'e bir
+komutan olarak saldırmak mantıksız"*. **Karar:** Ömer Ice-man'e karşı
+zırhlı; zırh tek bir zırhın kopyası değil, referansların parçalarından
+bizim tasarımımız.
+- **Taslak 2 (Claude, onay bekliyor):** `arac/omer_zirh.py`, aktörde
+  `"zirh": "omer"`. Kara çelik ağır zırh (Daryun, Veteran), dışı siyah içi
+  bordo pelerin (Daryun), kürk yaka (Nordic), altın kenar ve perçin (topuzun
+  altın bileziği), pullu uyluk (Ofieri), bordo tabard; yüzü açık kask (ağız
+  sistemi çalışsın), burun koruması, tepede altın sırt ve bordo sorguç.
+  Göğüste Ömer'in skinindeki bordo arma altın çerçevede. Yüz ve saç
+  değişmiyor. Ateş motifi bilerek yok (ateş Barış'ın gücü).
+
 ## 1. Bölüm — sahne sırası
 
 **Mekan:** dövüş ormanlık bir alanda geçiyor.
