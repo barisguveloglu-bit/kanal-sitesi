@@ -663,6 +663,11 @@ mikrofonla anlattı, özeti onayladı):**
       kalkar, sembol parlar), `"percem": false` Ender bıçakları. Açılar onaylanan
       taslağınkiler (26/19/11, ~21°), sembol `)(` mor. Taslağın kendi betiği bu
       oturumda yoktu; sayılar bu kayıttan kuruldu.
+    - **ONAYLANDI (kullanıcı, 2026-11-29: *"Herşeyi onaylıyorum"*):** önizleme
+      (dinlenme, koruma büyüsü, Ender bıçakları; aşırı yakın plan) ve kayıtta
+      olmayan, Claude'un seçtiği sayılar: giriş 0,25 sn, iniş 0,35 sn,
+      titreme 2,5° kalkma / 2° açılma, 7 Hz; ışık gücü ve tellerin ışıması
+      (`alin.py`). Normal çekim ölçeğindeki görünüş ilk sahne önizlemesinde.
   - **Irkı: yarı insan yarı Endra (kullanıcı, 2026-10-19):** önce *"Zisa ve
     onun ailesi aslında dünyalı değil, yani insan değil; The End'de bir
     Endra"* dedi, aynı gün düzeltti: *"bu tam bir Endra değil, yarı insan
