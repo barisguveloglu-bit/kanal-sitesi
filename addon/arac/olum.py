@@ -52,7 +52,7 @@ import zlib
 
 TIK = 20.0
 TABAN_HASAR = 2.0                          # AbstractArrow.baseDamage
-CAN = {"zombi": 20.0, "iskelet": 20.0, "creeper": 20.0, "orumcek": 16.0}
+CAN = {"zombi": 20.0, "iskelet": 20.0, "creeper": 20.0, "orumcek": 16.0, "koylu": 20.0}   # koylu: varsayilan 20
 ZIRH = {"zombi": 2.0}                      # Zombie.createAttributes ARMOR
 KORUMA_TIK = 20                            # damageCooldownTime
 KORUMA_ESIK = 10                           # > 10 iken koruma

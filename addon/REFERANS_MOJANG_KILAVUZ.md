@@ -218,6 +218,49 @@ giden alçak yaydan atılır (uçuş oyunun fiziği), sapma yok. Yay dokuları v
 küplerin yeri (dokunun alfası) çizim anında MCprep'ten okunur, depoya
 girmez; normal okun biçimi buz okununki, renkleri yukarıdaki ölçüm.
 
+## Kalkan (2026-11-29)
+
+7. madde (kullanıcı: *"7. madde ve 8. madde hallet"*). Aynı JAR'dan
+(aynı SHA-1) `javap -c -p` ile ve varlık dosyalarından okundu; JAR geçici
+klasöre indi ve silindi. Film aracında `arac/kalkan_film.py`, kilit
+`test/kalkan.mjs`.
+
+| ne | kaynak | okunan |
+|---|---|---|
+| model | `ShieldModel.createLayer` | plaka `texOffs(0, 0)` `addBox(−6, −11, −2, 12, 22, 1)`; sap `texOffs(26, 0)` `addBox(−1, −3, −1, 2, 6, 6)`; doku 64 × 64 |
+| doku | `textures/entity/shield/shield_base_nopattern.png` | MCprep'te yok; `arac_kur.sh` resmî JAR'dan kurar |
+| özel model | `items/shield.json` | dönüşüm ölçek (1, −1, −1); kullanırken `item/shield_blocking` |
+| elde | `models/item/shield.json`, `shield_blocking.json` | `thirdperson_lefthand`: taşırken dönüş (0, 90, 0), öteleme (10, 6, 12); blokta dönüş (45, 155, 0), öteleme (11,51, 7, 2,5); ölçek 1 |
+| kol | `HumanoidModel.poseBlockingArm` | `xRot × 0,5 − 0,9424779 + clamp(baş eğimi, −1,3962634, 0,43633232)`; `yRot` sağda −30°, solda +30° + `clamp(baş dönüşü, ±0,5235988)` |
+| blok | `Items.SHIELD` `BlocksAttacks` | gecikme 0,25 sn; tek indirim: yatay 90°, bütün türler, taban 0, katsayı 1 (tam karşılar); `BYPASSES_SHIELD`; ses `SHIELD_BLOCK` |
+| açı | `LivingEntity.applyItemBlocking` | `acos(baş yönü (eğimsiz) · kaynağa yatay yön)`; delici ok karşılanmaz |
+| ok | `AbstractArrow.onHitEntity`, `ProjectileDeflection.REVERSE` | hız × −0,5, yaw + 170…190; `deflect` ölçeği 0,2: hız × −0,1 |
+| itme | `LivingEntity.blockedByItem`, `knockback` | saldıran `knockback(0,5)`: yatay hız/2 − 0,5, yerdeyse düşey min(0,4, düşey/2 + 0,5) |
+| sürtünme | `LivingEntity.travelInAir` | sürtünme hareketten önce, bir önceki tikin yer durumuyla: yerde 0,6 × 0,91, havada 0,91; düşey (vy − 0,08) × 0,98 |
+| menzil | `Mob.DEFAULT_ATTACK_REACH`, `getAttackBoundingBox` | `√2,04 − 0,6`: saldıranın kutusu yatayda bu kadar şişer, hedefin kutusuyla kesişmeli |
+| zombi | `Zombie.createAttributes` | `ATTACK_DAMAGE` 3, `ARMOR` 2 |
+
+**Filmin kuralı:** blok ve ITEM duruşunda kolun animasyon `xRot`'u 0
+sayılır; itilen yaratığın yapay zekâsı itilirken yürümez. Kalkanla
+vuruş oyunda yok, filmde de yok.
+
+## Köylü filmde (2026-11-29)
+
+8. madde. Model `koylu.py`'den (yukarıda "Köylü dokuları"); film için
+eklenenler aynı JAR'dan okundu. Film aracında `arac/koylu_film.py`, kilit
+`test/koylu_film.mjs`.
+
+| ne | sınıf | okunan |
+|---|---|---|
+| yürüme | `VillagerModel.setupAnim` | baş `yRot` = bakış, `xRot` = eğim; mutsuzken baş `zRot` 0,3 sin(0,45 yaş), `xRot` 0,4; bacaklar cos(yürüme × 0,6662 (+ π)) × 1,4 × hız × 0,5, `yRot` 0 |
+| boy | `EntityTypes.VILLAGER` | 0,6 × 1,95, göz 1,62 |
+| can | `Attributes.MAX_HEALTH` | varsayılan 20 |
+
+Köylü dokularının 30'u paletli PNG (25'i 8 bit, 5'i 4 bit, saydamlık
+tRNS'de), 5'i RGBA: film aracı onları saf Python okur (Pillow'la piksel
+piksel aynı, ölçüldü). **Filmde olmayan:** mutsuz köylünün baş sallaması,
+köylünün kapıyı kendisinin açması (`InteractWithDoor`; filmde kapı olayı).
+
 ## Creeper patlaması (2026-11-25)
 
 Kullanıcı: *"Sırada 3. madden devam et"* (surda creeper patlaması ve gedik).

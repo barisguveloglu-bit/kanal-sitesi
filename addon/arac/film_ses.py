@@ -203,6 +203,8 @@ def ses_kur(senaryo, katmanlar=False):
             ef.ekle(oku("bookFlip1.ogg"), film_t(t), 0.8)
         if "kapi" in o:
             ef.ekle(oku("doorOpen_1.ogg" if o["kapi"] == "ac" else "doorClose_1.ogg"), film_t(t), 1.0, 0.85)
+        if "blok_kapi" in o:                    # blok mekanin kapisi (mekan.kapi_olaylari)
+            ef.ekle(oku("doorOpen_1.ogg" if o.get("ac") else "doorClose_1.ogg"), film_t(t), 0.9, 1.0)
         if o.get("poz") in ("dus", "diz_cok", "yuzustu", "bayil") and not o.get("atla"):
             gec = {"dus": 0.55, "diz_cok": 0.55, "yuzustu": 0.7, "bayil": 0.8}[o["poz"]]
             ef.ekle(oku("impactSoft_heavy_000.ogg"), film_t(t + gec), 1.0)
@@ -249,6 +251,10 @@ def ses_kur(senaryo, katmanlar=False):
             else:                               # savusturuldu: buz metale carpar gibi
                 ef.ekle(oku("impactMetal_light_000.ogg"), t, 0.8, 1.45)
                 ef.ekle(oku("impactMetal_light_002.ogg"), t + 0.02, 0.45, 1.9)
+        elif e["tur"] == "kalkan_blok":         # kalkan karsiladi (kalkan_film.py): tok tahta darbesi
+            ef.ekle(oku("impactWood_medium_000.ogg"), t, 1.0, 0.8)
+        elif e["tur"] == "zombi_vurus":         # zombinin yumrugu kalkansiz hedefe
+            ef.ekle(oku("impactPunch_medium_00%d.ogg" % (int(e["t"] * 7) % 3)), t, 0.9)
         elif e["tur"] == "ok_isabet":           # insan okcunun oku saplandi (yay_film.py): buz citirtisi yok
             ef.ekle(oku("impactSoft_heavy_000.ogg"), t, 0.7, 1.35)
         elif e["tur"] == "ok_savustu":          # normal ok savusturuldu: tahta tikirtisi

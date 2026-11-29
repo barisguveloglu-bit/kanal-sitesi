@@ -28,7 +28,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-TURLER = {"zombi": 3, "iskelet": 2, "creeper": 2, "orumcek": 2}
+# koylu (koylu_film.py, 2026-11-29): buz ordusundan degil, hanedanin koylusu
+TURLER = {"zombi": 3, "iskelet": 2, "creeper": 2, "orumcek": 2, "koylu": 1}
 INSANSI = ("zombi", "iskelet")            # aktorun kemiklerini tasiyanlar
 TIK = 20.0
 VARSAYILAN_SILAH = {"iskelet": "buz_yay"}
@@ -56,7 +57,13 @@ def yaratik_ayari(v):
     for anahtar in ("form", "diz", "ince", "skin"):
         if v.get(anahtar):
             raise ValueError("yaratik %s: %r insan aktorun ayari, yaratikta yazilmaz" % (tur, anahtar))
-    return {"tur": tur, "asama": asama, "insansi": tur in INSANSI}
+    ayar = {"tur": tur, "asama": asama, "insansi": tur in INSANSI}
+    if tur == "koylu":
+        import koylu_film
+        ayar["koylu"] = koylu_film.ayar(v)
+    elif any(k in v for k in ("tip", "meslek", "seviye")):
+        raise ValueError("yaratik %s: tip, meslek ve seviye yalniz koylunun ayari" % tur)
+    return ayar
 
 
 def silah_adi(v, ayar):
@@ -77,9 +84,13 @@ def _yaz(yol, veri):
     return yol
 
 
-def yaratik_varliklari(tur, asama, klasor):
+def yaratik_varliklari(tur, asama, klasor, ayar=None):
     """buz_ordu ile cizim klasorune geo + doku + isima (+ creeper'da tislama).
-    Ayni tur ve asama bir kez uretilir. -> {"geo", "doku", "isik", "tislama"}"""
+    Ayni tur ve asama bir kez uretilir. -> {"geo", "doku", "isik", "tislama"}
+    Koylu: koylu_film.varliklar (dokusu tip/meslek/seviyeden; ayar sart)."""
+    if tur == "koylu":
+        import koylu_film
+        return koylu_film.varliklar(ayar["koylu"], klasor)
     import buz_ordu
     os.makedirs(klasor, exist_ok=True)
     kok = os.path.join(klasor, "buz_%s_%d" % (tur, asama))

@@ -54,7 +54,7 @@ GERME_SURE = 1.0           # 20 tik: iskelet birakir, yay tam gerili (guc 1.0)
 # creeper 0.6 x 1.7 (goz varsayilani boyun 0,85'i), orumcek 1.4 x 0.9 (goz 0.65):
 # EntityTypes (olum.py ile, 2026-11-29); oncesinde ikisi oyuncu kutusuyla vuruluyordu
 BOYUT = {None: (0.6, 1.8, 1.62), "iskelet": (0.6, 1.99, 1.74), "zombi": (0.6, 1.95, 1.74),
-         "creeper": (0.6, 1.7, 1.445), "orumcek": (1.4, 0.9, 0.65)}
+         "creeper": (0.6, 1.7, 1.445), "orumcek": (1.4, 0.9, 0.65), "koylu": (0.6, 1.95, 1.62)}
 SAVUSTURMA_MENZIL = 1.1    # blok, savusturanin govde ekseninden
 SAVUSTURMA_ONCE = 0.12     # sn: ok gelmeden savunma durusu
 SAVUSTURMA_SURE = 0.35     # sn: savunma durusunun boyu
@@ -209,6 +209,7 @@ class Ok:
         self.savusturuldu = False
         self.hazir = set()          # savunma durusu baslatilmis savusturanlar
         self.tur = "buz"            # buz (iskelet) | normal (insan okcu, yay_film.py)
+        self.kalkanlar = set()      # oku kalkaniyla sektirmis olanlar (kalkan_film.py)
         self.kritik = False         # tam gerilmis oyuncu yayi (olum.ok_hasari)
         self.cikti = False          # atanin kutusundan cikti mi (oyunda leftOwner)
         self.dusur = None           # savusturanin "dusur"u (savusturulunca)
@@ -253,7 +254,7 @@ class OkDunyasi:
                 continue
             yield s, o
 
-    def adim(self, f, t, isabet, savustu, hazirlan):
+    def adim(self, f, t, isabet, savustu, hazirlan, bloklandi=None):
         # yeni oklar
         while self.bekleyen and self.bekleyen[0]["t"] <= t + 1e-9:
             o = self.bekleyen.pop(0)
@@ -326,6 +327,15 @@ class OkDunyasi:
                     if kim.ad not in ok.hazir:
                         hazirlan(kim, t)
                     savustu(kim, ok, nokta, t)
+                elif tur == "kalkan":
+                    # kalkan_film.py: REVERSE (hiz * -0,5) ve 0,2 olcek; ok geri
+                    # seker, dusup saplanir; ayni kalkana bir daha carpmaz
+                    import kalkan_film
+                    ok.hiz = [v * kalkan_film.SEKME for v in ok.hiz]
+                    ok.kalkanlar.add(kim.ad)
+                    ok.son_yon = yon(ok.hiz)
+                    if bloklandi:
+                        bloklandi(kim, ok, nokta, t)
                 elif tur == "isabet":
                     ok.durum, ok.isabet_kare = "isabet", f
                     isabet(kim, ok, nokta, ok.hiz, t, ok.dusur or ok.olay.get("dusur"))
@@ -356,9 +366,19 @@ class OkDunyasi:
             can = getattr(h, "can", None)
             if can is not None and can.olum is not None and t >= can.olum - 1e-9:
                 continue                    # olmekte olan yaratiga ok carpmaz (oyunda isAlive)
+            if h.ad in ok.kalkanlar:
+                continue                    # kalkanindan sekmis ok ona bir daha carpmaz
             u = _kesisim(p0, p1, h)
             if u is not None and (en[0] is None or u < en[0]):
-                en = (u, "isabet", h, None)
+                tur_ = "isabet"
+                ka = getattr(h, "kalkan_aralik", None)
+                if ka:
+                    import kalkan_film
+                    nk = [p0[i] + (p1[i] - p0[i]) * u for i in range(2)]
+                    if kalkan_film.etkin(t, ka) and kalkan_film.bloklar(h.aci, (getattr(h, "bas", None) or [0.0])[0],
+                                                                         h.poz, nk):
+                        tur_ = "kalkan"
+                en = (u, tur_, h, None)
         zx = self.zemin(p1[0], p1[1], t)
         if p1[2] <= zx:
             u = min(1.0, max(0.0, (p0[2] - zx) / max(1e-9, p0[2] - p1[2])))

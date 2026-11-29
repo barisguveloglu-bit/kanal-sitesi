@@ -919,6 +919,15 @@ geçidin yeri Claude'un önerisi. Önizleme `arac/kulube_onizle.py`, kilit
   yayı (MCprep dokusu, germe kareleri, oyunun el zinciri), gererken iki kol ileri, boşta sağ kol −18°.
   Ok 3 blok/tik, kritik, hedefe giden alçak yaydan (nişan filmin kuralı); "normal" ok, buz kırığı yok.
   Sayılar REFERANS_MOJANG_KILAVUZ.md "Okçu". Kilit `test/okcu.mjs`.
+- **Kalkan (2026-11-29, 7. madde):** `arac/kalkan_film.py`. İnsan aktörde `"kalkan": true` (sol elde oyunun
+  kalkanı), `"kalkan_kaldir": sn` blok duruşu; 0,25 sn sonra 90° içinden geleni karşılar: ok hızının −0,1'iyle
+  seker, `"saldir": "<hedef>"` ile vuran zombi oyunun geri itilmesiyle uçar. Doku `arac_kur.sh` ile resmî
+  JAR'dan (`$KALKAN_DOKU`), depoya girmez. Kilit `test/kalkan.mjs`.
+- **Köylü ve kapı (2026-11-29, 8. madde):** `arac/koylu_film.py`. `"yaratik": "koylu"` (+ `tip`, `meslek`,
+  `seviye`), dokusu `$KOYLU_DOKU`'dan çizim anında; blok mekânda `"kat": 1`. Kapı: `{"t", "blok_kapi": [x, y, z]
+  (alt yarı), "ac": bool}` (`mekan.kapi_olaylari`). Kilit `test/koylu_film.mjs`.
+- **Bilinen (2026-11-29, ölçüldü, karar kullanıcının):** film aracı kutu UV'li her küpün dokusunu kendi yerinde
+  aynalı çiziyor (bütün aktörler). Ayrıntı FILM_YETENEK_HARITASI.md "Dokular küp küp aynalı".
 
 **Akıcı hareket — `addon/arac/hareket.py` (v7.99.16).** Kullanıcı:
 *"robotik dövüşlerden ya da hareketlerden memnun değilim."* Senaryoda

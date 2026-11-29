@@ -74,6 +74,8 @@ import omer_zirh as OZ  # noqa: E402
 import kar_ortusu as KO  # noqa: E402
 import olum as OL  # noqa: E402
 import yay_film as YA  # noqa: E402
+import koylu_film as KY  # noqa: E402
+import kalkan_film as KF  # noqa: E402
 
 KOK = B.KOK
 ANIM_WOM = "Simsek_Kol_Kaynak/animations/wom_kilic.animation.json"
@@ -444,6 +446,13 @@ class Aktor:
         can_ = OL.can_ayari(v, self.yaratik)
         self.can = OL.Can(self.yaratik["tur"], can_) if self.yaratik else None
         self.puf_yapildi = False
+        # kalkan (kalkan_film.py): kaldirma araliklari zaman_cizelgesi'nde dolar
+        if v.get("kalkan") is not None and not KF.kalkanli_mi(v):
+            raise ValueError("%s: kalkan true olmali (%r)" % (ad, v.get("kalkan")))
+        if KF.kalkanli_mi(v) and self.yaratik:
+            raise ValueError("%s: kalkan insan aktorun esyasi (yaratikta yok)" % ad)
+        self.kalkan_aralik = []
+        self.geri_it = None      # {"t0", "bas", "yon", "iz"}: kalkana vurup geri itilen saldirgan
         if self.yaratik:
             self.set = v.get("set")
         else:
@@ -814,6 +823,10 @@ def zaman_cizelgesi(senaryo, setler, anims, suz=True, harita=None, oklar=None):
     efektler, yazilar, sarsinti = [], [], []
     # ---- buz oklari (ok_film.py): atis, ucus, isabet, savusturma ----
     okd = OK.OkDunyasi(olaylar, aktorler, lambda x, y, t_: zemin_yuksekligi(senaryo, x, y, t_))
+    for ad_k, a_k in aktorler.items():
+        a_k.kalkan_aralik = KF.araliklar(olaylar, ad_k)
+        if a_k.kalkan_aralik and not KF.kalkanli_mi(a_k.v):
+            raise ValueError("kalkan_kaldir: %s'in elinde kalkan yok (\"kalkan\": true)" % ad_k)
 
     def ok_isabet(h, ok, nokta, hiz, t_, dusur):
         """ok aktore saplandi: yakin dovus darbesiyle ayni tepki (darbe ya da
@@ -842,6 +855,12 @@ def zaman_cizelgesi(senaryo, setler, anims, suz=True, harita=None, oklar=None):
             if h.can.olum is not None:
                 h.yuru, h.eylem, h.zipla = None, None, None
                 h.yuru_v, h.hedef_aci = 0.0, None
+
+    def ok_bloklandi(h, ok, nokta, t_):
+        """ok kalkandan sekti (kalkan_film.py): kalkan sesi, kalkanli hafif sarsilir"""
+        efektler.append({"t": t_, "tur": "kalkan_blok", "nokta": list(nokta), "kim": h.ad})
+        if akici:
+            h.irkilmeler.append({"guc": 0.25, "yan": 0.0, "bas": t_})
 
     def ok_savustu(s_, ok, nokta, t_):
         """ok savusturuldu: buz kiriklari, savusturan hafif sarsilir"""
@@ -955,6 +974,34 @@ def zaman_cizelgesi(senaryo, setler, anims, suz=True, harita=None, oklar=None):
             if "aktor" not in o:
                 continue                      # sahne olayi (kapi, goz): Blender kurucusu okur
             a = aktorler[o["aktor"]]
+            if isinstance(o.get("saldir"), str) and not (a.can is not None and a.can.olum is not None
+                                                          and o["t"] > a.can.olum + 1e-9):
+                # kalkan_film.py: hedefli vurus. Menzil Mob.isWithinMeleeAttackRange;
+                # etkin kalkan 90 derece icinde karsilar ve saldirani geri iter
+                h = aktorler.get(o["saldir"])
+                if h is None:
+                    raise ValueError("saldir: hedef aktor yok: %s" % o["saldir"])
+                if not KF.menzilde_mi((a.poz, OK.boyut(a)[0]), (h.poz, OK.boyut(h)[0])):
+                    raise ValueError("saldir: %s %.2f sn'de %s'e menzilde degil (%.2f blok)"
+                                     % (a.ad, o["t"], h.ad, math.hypot(h.poz[0] - a.poz[0], h.poz[1] - a.poz[1])))
+                if (h.kalkan_aralik and KF.etkin(t, h.kalkan_aralik)
+                        and KF.bloklar(h.aci, (getattr(h, "bas", None) or [0.0])[0], h.poz, a.poz)):
+                    yb = math.hypot(a.poz[0] - h.poz[0], a.poz[1] - h.poz[1]) or 1.0
+                    a.geri_it = {"t0": t, "bas": list(a.poz), "iz": KF.geri_itme_izi(),
+                                 "yon": ((a.poz[0] - h.poz[0]) / yb, (a.poz[1] - h.poz[1]) / yb)}
+                    efektler.append({"t": t, "tur": "kalkan_blok", "kim": h.ad,
+                                     "nokta": [(a.poz[0] + h.poz[0]) / 2, (a.poz[1] + h.poz[1]) / 2, h.z + 1.2]})
+                    if akici:
+                        h.irkilmeler.append({"guc": 0.35, "yan": 0.0, "bas": t})
+                else:
+                    efektler.append({"t": t, "tur": "zombi_vurus", "kim": a.ad, "hedef": h.ad,
+                                     "nokta": [h.poz[0], h.poz[1], h.z + 1.2]})
+                    if h.can is not None:
+                        h.can.vur(t, KF.ZOMBI_HASAR)
+                    else:
+                        h.tepki.append({"anim": "animation.aktor.darbe", "bas": t, "sure": 0.4})
+                        if akici:
+                            h.irkilmeler.append({"guc": 0.8, "yan": 0.0, "bas": t})
             if a.can is not None and a.can.olum is not None and o["t"] > a.can.olum + 1e-9:
                 # olen yaratik: yuruyus, bakis ve uretecin (ordu, suru) olaylari
                 # sessizce duser; elle yazilmis bir eylem yapilamaz
@@ -1126,6 +1173,17 @@ def zaman_cizelgesi(senaryo, setler, anims, suz=True, harita=None, oklar=None):
             onceki = list(a.poz)
             if a.can is not None and a.can.olum is not None:
                 a.yuru, a.eylem, a.zipla, a.hedef_aci = None, None, None, None
+            if a.geri_it is not None:
+                # kalkana vurup geri itilen saldirgan (kalkan_film.geri_itme_izi):
+                # yol ve yukseklik oyunun tik fizigiyle, itilirken yurumez
+                g_ = KF.iz_anlik(a.geri_it["iz"], a.geri_it["t0"], t)
+                if g_ is None:
+                    a.geri_it, a.dikey = None, 0.0
+                else:
+                    a.poz = [a.geri_it["bas"][0] + a.geri_it["yon"][0] * g_[0],
+                             a.geri_it["bas"][1] + a.geri_it["yon"][1] * g_[0]]
+                    a.dikey = g_[1]
+                    a.yuru, a.eylem, a.zipla = None, None, None
             e = a.eylem
             if e and "kacin" in e:
                 u = min(1.0, (t - e["bas"]) / e["sure"])
@@ -1329,7 +1387,7 @@ def zaman_cizelgesi(senaryo, setler, anims, suz=True, harita=None, oklar=None):
                             "hizli": a.hizli, "gorunur": a.gorunur, "esya": a.esya, "durus": a.durus,
                             "durus_onceki": a.durus_onceki, "durus_t": a.durus_t,
                             "silah": a.silah_gorunur}))
-        okd.adim(f, t, ok_isabet, ok_savustu, ok_hazirlan)
+        okd.adim(f, t, ok_isabet, ok_savustu, ok_hazirlan, ok_bloklandi)
     if oklar is not None:
         oklar.extend(okd.kayit())
     # altyazi FILM zamaninda: agir cekimde yazi da uzun kalir
@@ -1824,7 +1882,7 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
     # buz ordusu: geo, doku ve isima haritasi cizim klasorune uretilir
     # (yaratik_film.yaratik_varliklari); senaryo sozlugu degistirilmez
     yaratik_varlik = {ad: YF.yaratik_varliklari(a.yaratik["tur"], a.yaratik["asama"],
-                                                os.path.join(klasor, "varlik"))
+                                                os.path.join(klasor, "varlik"), a.yaratik)
                       for ad, a in aktorler.items() if a.yaratik}
     kam_iz = kamera_izi(senaryo, aktorler)
     fps = senaryo.get("fps", 24)
@@ -2295,6 +2353,8 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
     asa_kur(bpy, senaryo, harita, asa_malzeme, kemik_nesne, blender_nokta)
     # insan okcunun yayi (yay_film.py): germe kareleriyle, sag elde
     yay_kur(bpy, senaryo, aktorler, kemik_nesne, aktor_ince, kam_iz)
+    # sur askerinin kalkani (kalkan_film.py): sol elde, kaldirinca blok hali
+    kalkan_kur(bpy, aktorler, kemik_nesne, aktor_ince, kam_iz)
 
     # ---- kareler: kok + kemik anahtarlari ----
     kemikler = list(govde_model.kemik.keys())
@@ -2527,6 +2587,10 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
                             tislama_dugum[ad].default_value = tis
                             tislama_dugum[ad].keyframe_insert("default_value", frame=f + 1)
                             onceki_tis = tis
+                elif yr["tur"] == "koylu":
+                    # koylu_film.py: VillagerModel.setupAnim (kollar dinlenmede kavusmus)
+                    p_ = KY.poz(kon_, hiz_, bas_)
+                    olc_ = {}
                 else:
                     p_ = YF.orumcek_pozu(dinlenme, kon_, hiz_, bas_)
                     olc_ = {}
@@ -2540,6 +2604,9 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
                 elif YA.okcu_mu(a.v):
                     # yay_film.py: gererken iki kol ileri (BOW_AND_ARROW), degilse sag kol -18 (ITEM)
                     ezme = YA.kol_durusu(k["t"], senaryo.get("olaylar", []), ad, k.get("bas", (0.0, 0.0)))
+                if not yr and KF.kalkanli_mi(a.v):
+                    # kalkan_film.py: sol kol kaldirikken blok durusu, degilse ITEM (-18)
+                    ezme = dict(ezme, **KF.kol_durusu(k["t"], a.kalkan_aralik, k.get("bas", (0.0, 0.0))))
                 poz, katman = kare_pozu(a, k, kemikler_a, anims_a, setler)
                 ekler = kare_ekleri(a, k, katman)
             son_kol = {}
@@ -3442,6 +3509,62 @@ def yay_kur(bpy, senaryo, aktorler, kemik_nesne, aktor_ince, kam_iz):
                     ob.hide_render = not gor
                     ob.keyframe_insert("hide_render", frame=f + 1)
                     onceki[i] = gor
+
+
+def kalkan_kur(bpy, aktorler, kemik_nesne, aktor_ince, kam_iz):
+    """"kalkan": true tasiyan aktorun sol elinde oyunun kalkani (ShieldModel,
+    oyunun el zinciri; kalkan_film.kupler). Iki orgu: tasima ve blok; kare
+    kare kaldirma araligina gore biri gorunur."""
+    kalkanlilar = [ad for ad, a in aktorler.items() if not a.yaratik and KF.kalkanli_mi(a.v)]
+    if not kalkanlilar:
+        return
+    dy = KF.doku_yolu()
+    if not os.path.isfile(dy):
+        raise ValueError("kalkan dokusu yok: %s (arac/arac_kur.sh resmi JAR'dan kurar)" % dy)
+    im = bpy.data.images.load(dy)
+    m = bpy.data.materials.new("kalkan")
+    m.use_nodes = True
+    tx = m.node_tree.nodes.new("ShaderNodeTexImage")
+    tx.image = im
+    tx.interpolation = "Closest"
+    bs = m.node_tree.nodes["Principled BSDF"]
+    m.node_tree.links.new(tx.outputs["Color"], bs.inputs["Base Color"])
+    m.node_tree.links.new(tx.outputs["Alpha"], bs.inputs["Alpha"])
+    bs.inputs["Roughness"].default_value = 0.9
+    orguler = {}
+    for ince in sorted({bool(aktor_ince[ad]) for ad in kalkanlilar}):
+        for blok in (False, True):
+            me = bpy.data.meshes.new("kalkan_%s_%s" % ("ince" if ince else "genis", "blok" if blok else "tasima"))
+            ks, ps, uv = [], [], []
+            for pts, u_ in KF.kupler(ince, blok):
+                i0 = len(ks)
+                ks.extend(pts)
+                ps.append((i0, i0 + 1, i0 + 2, i0 + 3))
+                uv.extend(u_)
+            me.from_pydata(ks, [], ps)
+            lay = me.uv_layers.new()
+            for j, dd in enumerate(lay.data):
+                dd.uv = uv[j]
+            me.materials.append(m)
+            orguler[(ince, blok)] = me
+    sc = bpy.context.scene
+    for ad in kalkanlilar:
+        a = aktorler[ad]
+        nes = {}
+        for blok in (False, True):
+            ob = bpy.data.objects.new("%s_kalkan_%s" % (ad, "blok" if blok else "tasima"),
+                                      orguler[(bool(aktor_ince[ad]), blok)])
+            sc.collection.objects.link(ob)
+            ob.parent = kemik_nesne[ad]["leftItem"]
+            nes[blok] = ob
+        onceki = None
+        for f, k in enumerate(a.kayit[:len(kam_iz)]):
+            d = KF.kaldirik(k["t"], a.kalkan_aralik)
+            if d != onceki:
+                for blok, ob in nes.items():
+                    ob.hide_render = blok != d
+                    ob.keyframe_insert("hide_render", frame=f + 1)
+                onceki = d
 
 
 def asa_kur(bpy, senaryo, harita, asa_malzeme, kemik_nesne, blender_nokta):

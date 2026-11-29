@@ -207,7 +207,7 @@ class ZamanliMekan(Mekan):
                   "chiseled_stone_bricks", "stone", "andesite", "polished_andesite")
     YER_ALTI_YARICAP = 7          # patlamanin en uzak isini ~5,2 blok (guc 3,9)
 
-    def __init__(self, taban, patlamalar):
+    def __init__(self, taban, patlamalar, kapilar=()):
         import gedik as G
         self.ad, self.bloklar, self.bilgi = taban.ad, taban.bloklar, taban.bilgi
         self.renkler = taban.renkler
@@ -223,6 +223,39 @@ class ZamanliMekan(Mekan):
             self._yer_alti_ekle(e)
         for e in patlamalar:
             self._patlat(e, G)
+        self._kapilar(kapilar)
+
+    def _kapilar(self, kapilar):
+        """Kapi olaylari ("blok_kapi", koylu_film.py ile 2026-11-29): kapinin
+        iki yarisi olay aninda acik ya da kapali hale gecer. Ozgun blok ilk
+        degisimde kalkar, her hal kendi gelis araliginda (cizim ve zemin ayni
+        yoldan, cizim_gruplari). Yer kapinin ALT yarisi; ust yarisi bir ustte."""
+        gruplar = {}
+        for e in kapilar:
+            gruplar.setdefault(tuple(e["p"]), []).append(e)
+        for p, olaylar in gruplar.items():
+            ust_p = (p[0], p[1] + 1, p[2])
+            alt, ust = self.harita.get(p), self.harita.get(ust_p)
+            if alt is None or not alt["t"].endswith("_door") or alt.get("s", {}).get("upper_block_bit"):
+                raise ValueError("blok_kapi: %s kapinin alt yarisi degil (%s)" % (p, alt and alt["t"]))
+            if ust is None or not ust["t"].endswith("_door") or not ust.get("s", {}).get("upper_block_bit"):
+                raise ValueError("blok_kapi: %s kapisinin ust yarisi yok" % (p,))
+            for q_p in (p, ust_p):
+                if q_p in self.kalkis or q_p in self.gelis:
+                    raise ValueError("blok_kapi: %s patlamada kalkiyor" % (q_p,))
+            durum = bool(alt.get("s", {}).get("open_bit", False))
+            degisim = []
+            for e in sorted(olaylar, key=lambda e_: e_["t"]):
+                if bool(e["ac"]) != durum:
+                    durum = bool(e["ac"])
+                    degisim.append((float(e["t"]), durum))
+            if not degisim:
+                continue
+            for q_p, q in ((p, alt), (ust_p, ust)):
+                self.kalkis[q_p] = degisim[0][0]
+                for i, (t0, acik) in enumerate(degisim):
+                    t1 = degisim[i + 1][0] if i + 1 < len(degisim) else math.inf
+                    self.gelis.setdefault(q_p, []).append([t0, t1, dict(q, s=dict(q.get("s", {}), open_bit=acik))])
 
     def _zemin_kenari(self):
         """Halka ufuk icin: her yondeki en dis zemin blogunun en yakini (blok)."""
@@ -377,6 +410,19 @@ class ZamanliMekan(Mekan):
         return sabit, [(a, b, g) for (a, b), g in sorted(gruplar.items())]
 
 
+def kapi_olaylari(senaryo):
+    """senaryonun kapi olaylari: {"t", "blok_kapi": [x, y, z] (alt yari), "ac": bool}"""
+    out = []
+    for o in senaryo.get("olaylar", []) or []:
+        if "blok_kapi" not in o:
+            continue
+        p = o["blok_kapi"]
+        if not isinstance(o.get("ac"), bool) or not (isinstance(p, (list, tuple)) and len(p) == 3):
+            raise ValueError("blok_kapi: {\"blok_kapi\": [x, y, z], \"ac\": true|false} olmali (%r)" % (o,))
+        out.append({"t": float(o["t"]), "p": [int(v) for v in p], "ac": o["ac"]})
+    return out
+
+
 def yukle(senaryo):
     """Senaryonun blok mekani (onbellekte), yoksa None. Senaryoda "patla"
     olayi varsa patlamalari islenmis ZamanliMekan (patlama listesine gore
@@ -395,12 +441,14 @@ def yukle(senaryo):
         _onbellek[ad] = Mekan(ad)
     import gedik as G
     pl = G.patlama_olaylari(senaryo)
-    if not pl:
+    kp = kapi_olaylari(senaryo)
+    if not pl and not kp:
         sonuc = _onbellek[ad]
     else:
-        anahtar = (ad, tuple((e["t"], tuple(e["nokta"]), e["yaricap"], e["tohum"]) for e in pl))
+        anahtar = (ad, tuple((e["t"], tuple(e["nokta"]), e["yaricap"], e["tohum"]) for e in pl),
+                   tuple((e["t"], tuple(e["p"]), e["ac"]) for e in kp))
         if anahtar not in _onbellek:
-            _onbellek[anahtar] = ZamanliMekan(_onbellek[ad], pl)
+            _onbellek[anahtar] = ZamanliMekan(_onbellek[ad], pl, kp)
         sonuc = _onbellek[anahtar]
     _hizli[id(senaryo)] = (senaryo, olaylar, len(olaylar or ()), ad, sonuc)
     return sonuc
