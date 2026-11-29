@@ -105,8 +105,10 @@ class Dokular:
         ad = AD.get(t, t)
         if t == "grass_block":
             # Yan yuz: grass_block_side. Ova disinda ustune boyali ortu biner
-            # (orgu(), CIMEN_ORTU).
-            return {"ust": ("grass_block_top", self.renk["cimen"]), "alt": ("dirt", None)}.get(yuz, ("grass_block_side", None))
+            # (orgu(), CIMEN_ORTU). Ustunde kar varsa (SnowyBlock.SNOWY) yan
+            # yuz grass_block_snow, ortu binmez (kar_ortusu.py).
+            yan = "grass_block_snow" if s.get("snowy") and self.bul("grass_block_snow") else "grass_block_side"
+            return {"ust": ("grass_block_top", self.renk["cimen"]), "alt": ("dirt", None)}.get(yuz, (yan, None))
         if t in ("wheat", "carrots", "potatoes", "beetroot"):
             # ekinin dokusu buyume evresinden (Bedrock growth 0-7; bugday 8,
             # digerleri 4 doku); duz adla aranirsa "eksik" sayiliyordu
@@ -249,6 +251,8 @@ def sekil(t):
         return "sandik"
     if t in ("lectern",):
         return "kursu"
+    if t in ("snow_layer",):
+        return "kar"                     # kar katmani (kar_ortusu.py)
     return "kup"
 
 
@@ -383,6 +387,9 @@ def kutular(t, s, komsu=None):
         return [(0, 13 * PX, 0, 1, 1, 1)] if s.get("upside_down_bit") else [(0, 0, 0, 1, 3 * PX, 1)]
     if sk == "hali":
         return [(0, 0, 0, 1, PX, 1)]
+    if sk == "kar":
+        # SnowLayerBlock: katman basina 2 px (Bedrock "height" 0..7 = katman - 1)
+        return [(0, 0, 0, 1, 2 * PX * (int(s.get("height", 0)) + 1), 1)]
     if sk == "mesale":
         yon = s.get("torch_facing_direction", "top")
         if yon in ("top", "unknown"):
@@ -643,7 +650,7 @@ def orgu(bloklar, dokular, koken=(0, 0, 0), isikli=()):
                 # kosul yonla soruluyor, yuzun adiyla degil: kuzey yuzu "on"
                 # sayiliyor ve ilk yazista ortusuz kaliyordu
                 if (t == "grass_block" and yon not in ("u", "a") and dokular.renk["cimen"] != CIMEN
-                        and dokular.bul(CIMEN_ORTU)):
+                        and dokular.bul(CIMEN_ORTU) and not s.get("snowy")):
                     # Java'nin grass_block modeli iki kat: yan doku + ustune
                     # biyomla boyanan ortu. grass_block_side'in kendi saciagi
                     # OVA yesiliyle hazir boyali; bataklikta havuz kenarlarinda

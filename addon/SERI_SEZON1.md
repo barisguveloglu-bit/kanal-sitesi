@@ -870,6 +870,11 @@ mikrofonla anlattı, özeti onayladı):**
   düzlemi) de duruyor. Deneme: 780 yaratık (100 creeper önde, 400 zombi, 200
   iskelet arkada, 80 örümcek iki yanda); sayı ve dizilim Claude'un önerisi,
   kesin sayı 2. sahne yazılırken.
+  **Karlı zemin (kullanıcı, 2026-11-29):** *"karların yağmasına rağmen yerlerin
+  hâlâ dümdüz olduğunu fark ettin mi, bunu ayarlamamız lazım."* Fırtına
+  sahnelerinde zemin karlı (`arac/kar_ortusu.py`, senaryoda `"kar_ortusu"`):
+  kural Java'nın kar kuralı (1 katman; yollar, merdivenli çatılar ve fenerlerin
+  çevresi karsız). Çatılar ve yollar da karlansın mı, kullanıcıya soruldu.
 
 - **Kulübeye eklenenler (kullanıcı):** asıl kulübede olmayan **yatak** ve
   **kitaplık** bizim eklememiz — kulübe *"bunlar eklenmiş şekilde"* olacak.

@@ -210,3 +210,28 @@ seferinde biçim değiştirir (2–4 biçim), her çakış 2 tik parlar.
 343 sn sonra çalar (oyunda anında, her yerde); gök parlamasının gücü filmin
 (ClientLevel'in formülü okunmadı). Kar fırtınası, fırtına duvarı, göğün
 kararması ve sis oyunun hava çiziminden alınmadı: bizim kodumuz.
+
+## Kar örtüsü (2026-11-29)
+
+Kullanıcı: *"karların yağmasına rağmen yerlerin hâlâ dümdüz olduğunu fark
+ettin mi, bunu ayarlamamız lazım"*. Java 26.3 istemci JAR'ı (SHA-1
+`e877b6a07acd633fb3bb475002175cec036e7b87`, resmî adres) scratchpad'e indi,
+`javap -c -p` ile okundu, **JAR silindi**; depoya giren yalnız sayılar. Film
+aracında `arac/kar_ortusu.py`, kilit `test/kar_ortusu.mjs`.
+
+| ne | sınıf | okunan |
+|---|---|---|
+| kalınlık | `SnowLayerBlock` | `SHAPES[i] = Block.column(16, 0, i * 2)`: katman başına 2 px. Görünüş `SHAPES[katman]`, çarpışma `SHAPES[katman − 1]`: tek katman ayağı tutmaz |
+| nereye | `SnowLayerBlock.canSurvive` | alttaki blok `CANNOT_SUPPORT_SNOW_LAYER` (buz, sıkıştırılmış buz, bariyer) ise hayır; `SUPPORT_OVERRIDE_SNOW_LAYER` (bal bloğu, ruh kumu, çamur) ise evet; yoksa alttakinin çarpışma biçimi üstte tam yüz (`isFaceFull UP`) ya da 8 katman kar |
+| ne zaman | `Biome.shouldSnow` | yer boş (hava), blok ışığı < 10, `canSurvive` |
+| hangi göz | `ServerLevel.tickPrecipitation` | `MOTION_BLOCKING` yükseklik haritasının üstü (çiçek, ot, meşale çarpışmasız: hareketi engellemez ama bulunduğu göz boş olmadığı için oraya kar yağmaz); katman en çok `min(max_snow_accumulation_height, 8)` |
+| kaç katman | `GameRules` | `max_snow_accumulation_height` varsayılan **1** (0..8) |
+| karlı çimen | `SnowyBlock` | üstünde `SNOW` etiketli blok (kar katmanı, kar bloğu, toz kar) olan çimen `SNOWY`: yan yüzü `grass_block_snow` |
+| ışık | `Blocks` | fener 15, duvar meşalesi 14 (hanedandaki iki ışık bloğu; ötekiler doğrulanmadı) |
+
+Sonuç: yollar (`dirt_path` 15/16 yüksek), merdiven ve alt yarım basamak
+çatılar, çit, cam bölme ve fener kar tutmaz; fenerin 5 blok içinde kar
+yağmaz. **Filmin kuralı (oyundan okunmadı):** ışığın yayılışı blok blok (opak
+tam küpten geçmez, her adımda 1 azalır); oyunun ışık motoru (`LightEngine`)
+okunmadı, yaprağın ve suyun ışığı fazladan kısması yok. Ova düzlemi karın
+ortalama rengi (MCprep `snow.png`, sRGB 249, 254, 254).

@@ -71,6 +71,7 @@ import alin as AL  # noqa: E402
 import ordu as OR  # noqa: E402
 import asa_ayisigi as AS  # noqa: E402
 import omer_zirh as OZ  # noqa: E402
+import kar_ortusu as KO  # noqa: E402
 
 KOK = B.KOK
 ANIM_WOM = "Simsek_Kol_Kaynak/animations/wom_kilic.animation.json"
@@ -761,6 +762,7 @@ def zaman_cizelgesi(senaryo, setler, anims, suz=True, harita=None, oklar=None):
         harita = zaman_haritasi(senaryo)
     akici = akici_mi(senaryo)
     pozlar = film_pozlari(akici)
+    KO.ayar(senaryo)                     # kar ortusu: yanlis yazim cizimden once HATA
     aktorler = {ad: Aktor(ad, v, setler) for ad, v in OR.aktorler(senaryo).items()}   # + ordu
     for a_ in aktorler.values():
         AL.alinli_mi(a_.v)                     # "alin" yalniz Zisa'nin skininde (HATA)
@@ -1957,7 +1959,8 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
     if senaryo.get("mekan") == "oda":
         gok_kapat(bpy, sc, gunes, ay)
     elif MK.yukle(senaryo) is not None:
-        mekan_kur(bpy, MK.yukle(senaryo), klasor, kare=lambda t_: kare_bul(harita, t_) + 1)
+        mekan_kur(bpy, MK.yukle(senaryo), klasor, kare=lambda t_: kare_bul(harita, t_) + 1,
+                  kar=KO.ayar(senaryo))
     else:
         # ---- zemin ----
         zemin_kur(bpy, senaryo, doku_malzemesi,
@@ -4256,14 +4259,24 @@ def savas_odasi_esyalari(bpy, so):
         sc.collection.objects.link(o_)
 
 
-def mekan_kur(bpy, M, klasor, kare=None):
+def mekan_kur(bpy, M, klasor, kare=None, kar=None):
     """Blok mekan (mekan.py): doku basina tek orgu (blok_kur), ortasi bos
     ufuk. Kendi malzemesi var: fener, mesale ve gecit DOKUNUN rengiyle
     isir (doku_malzemesi'nin isigi Baris'in mor flasi; ona dokunulmadi,
     1. bolumun gorunusu degismesin).
     Patlamali mekanda (mekan.ZamanliMekan) kalkan bloklar ve moloz ayri
-    nesneler: her grup kendi aninda belirir ya da kaybolur (kare: t -> kare)."""
+    nesneler: her grup kendi aninda belirir ya da kaybolur (kare: t -> kare).
+    kar: kar ortusunun katmani (kar_ortusu.py) ya da None. Kar katmani
+    altindaki blogun grubuna girer (patlamayla o blok kalkinca kar da kalkar);
+    ova duzlemi karin rengine doner."""
     import blok_kur
+    kar_bl, karli = [], set()
+    if kar:
+        kar_bl, karli, bilgi_k = KO.ortu(M.harita, kar)
+        print("kar ortusu:", bilgi_k)
+
+    def karla(bl):
+        return KO.cizime_ekle(bl, kar_bl, karli) if kar else bl
     sc = bpy.context.scene
     malz = {}
 
@@ -4292,6 +4305,7 @@ def mekan_kur(bpy, M, klasor, kare=None):
     dk = blok_kur.Dokular(var, renkler=M.renkler)
     if hasattr(M, "cizim_gruplari"):
         sabit, gruplar = M.cizim_gruplari()
+        sabit, gruplar = karla(sabit), [(a, b, karla(bl)) for a, b, bl in gruplar]
         blok_kur.blender_ekle(bpy, M.ad, blok_kur.orgu(sabit, dk), blok_malz, MCPREP_DOKU)
         for i, (a, b, bl) in enumerate(gruplar):
             for ob in blok_kur.blender_ekle(bpy, "%s_g%02d" % (M.ad, i), blok_kur.orgu(bl, dk), blok_malz,
@@ -4301,7 +4315,7 @@ def mekan_kur(bpy, M, klasor, kare=None):
                 if b < math.inf:
                     _gorun_kare(ob, kare(b), False)
     else:
-        orguler = blok_kur.orgu(M.bloklar, dk)
+        orguler = blok_kur.orgu(karla(M.bloklar), dk)
         blok_kur.blender_ekle(bpy, M.ad, orguler, blok_malz, MCPREP_DOKU)
     if dk.eksik:
         print("UYARI: dokusu bulunmayan bloklar gri cizildi:", sorted(dk.eksik))
@@ -4309,7 +4323,8 @@ def mekan_kur(bpy, M, klasor, kare=None):
         savas_odasi_esyalari(bpy, M.bilgi["savas_odasi"])
     ufuk = bpy.data.materials.new("ufuk")
     ufuk.use_nodes = True
-    ufuk.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = tuple(M.ufuk["renk"]) + (1,)
+    ufuk.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (
+        tuple(KO.KAR_RENK if kar else M.ufuk["renk"]) + (1,))
     ufuk.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 1.0
     k, y = MK.ufuk_ormesi(M.ufuk)
     me = bpy.data.meshes.new("ufuk")

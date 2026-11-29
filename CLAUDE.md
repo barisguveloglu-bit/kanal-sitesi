@@ -904,6 +904,10 @@ geçidin yeri Claude'un önerisi. Önizleme `arac/kulube_onizle.py`, kilit
   `"firtina"` (yoğunluk, geliş yönü, kar, duvar, gök, sis, yıldırım); kar geometri düğümleriyle
   kamerayla giden kutuda. Yıldırımın biçimi ve ömrü oyunun kodundan, gök gürültüsü uzaklık / 343
   sn sonra (filmin kuralı). `atmosfer` ile birlikte yazılmaz. Kilit `test/firtina.mjs`.
+- **Kar örtüsü (2026-11-29, kullanıcı: "yerler hâlâ dümdüz"):** `arac/kar_ortusu.py`. Senaryoda
+  `"kar_ortusu": {"katman": 1}`: Java'nın kar kuralı (2 px katman, üstü tam yüzlü bloğa, ışık < 10;
+  karlı çimen). Yalnız çizim: kar zemin sayılmaz (oyunda da tek katman ayağı tutmuyor). Kar katmanı
+  altındaki bloğun patlama grubuna girer. Kilit `test/kar_ortusu.mjs`.
 
 **Akıcı hareket — `addon/arac/hareket.py` (v7.99.16).** Kullanıcı:
 *"robotik dövüşlerden ya da hareketlerden memnun değilim."* Senaryoda

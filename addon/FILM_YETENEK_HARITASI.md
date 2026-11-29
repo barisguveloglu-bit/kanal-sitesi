@@ -192,6 +192,7 @@ her blok "başka sürümle çizilmiş" uyarısı verirdi). Eski ve yeni kod
 - Yok:
   - Nether, zihin ortamı, karlı arazi (savaş odası var, aşağıda);
   - yağmur ve gök gürültülü yağmur (kar fırtınası var, aşağıda).
+- **Kar örtüsü (2026-11-29, `arac/kar_ortusu.py`, kilit `test/kar_ortusu.mjs`; kullanıcı: *"karların yağmasına rağmen yerler hâlâ dümdüz"*):** senaryoda `"kar_ortusu": {"katman": 1}` (yalnız blok mekânda). Kural oyunun kodundan (REFERANS_MOJANG_KILAVUZ.md "Kar örtüsü"): her sütunun en üstteki bloğu üstte tam yüzlüyse (çimen, taş, yaprak, üst yarım basamak) ve üstündeki gözün blok ışığı < 10 ise üstüne 2 px kar; çimen karlı yan dokuya döner. Yollar, merdivenli çatılar, alt yarım basamak, su ve fenerin 5 blok çevresi karsız; çiçek ve ot olan sütuna kar yok. Kar katmanı altındaki blokla aynı çizim grubuna girer (patlamada birlikte kalkar). Ova düzlemi karın renginde. Kar zemin sayılmaz: tek katman oyunda da ayağı tutmuyor; bu yüzden yalnız 1 katman (oyunun varsayılanı). Hanedanda 39.381 sütunun 26.200'ü karlı, çimenin %71'i.
 - **Kar fırtınası (2026-11-25, `arac/firtina.py`, kilit `test/firtina.mjs`; senaryo düzeyinde `"firtina"`, plan başına yazılmaz):**
   - `"yogunluk": [[t, 0..1], ...]` (Ice-man koyulaştırır; parça parça doğrusal), `"gelis": "dogu"` ya da `[x, y]`.
   - **Kar:** kamerayla giden kutuda (40 × 40 × 24 blok) geometri düğümleriyle, taneler dünyaya bağlı; görünen tane sayısı yoğunlukla (12.000'e kadar), rüzgâr fırtınanın tersine 8 blok/sn, düşüş 4 blok/sn (tane başına ±%25). Kameraya 3 bloktan yakın tane gizli.
@@ -376,7 +377,7 @@ film bire bir eskisi (1. bölüm ve Part 1 bayraksız, testler kilitliyor).
   2. Kar kutusu kameraya bağlı: sarsıntıda kutu da sarsılır, kutunun kenarındaki taneler bir an yer değiştirebilir (görülmedi).
   3. Gök gürültüsünün gecikmesi hanedanın ortasından ölçülüyor (kamera her çekimde başka yerde; 40 blokluk fark ~0,1 sn).
   4. Gök parlaması oyunun formülüyle değil (ClientLevel okunmadı): süresi oyunun (çakış tikleri), gücü filmin.
-  5. Karlı arazi yok: kar yerde birikmiyor.
+  5. ~~Karlı arazi yok: kar yerde birikmiyor.~~ — KAPANDI (2026-11-29): `"kar_ortusu"` (aşağıda, "Sahne").
 - **Zisa'nın büyü işareti — BAĞLANDI (2026-11-28, `arac/alin.py`, kilit `test/alin.mjs`):** ayarlar yukarıda, "Karakter". Kalan ve bilinenler:
   1. Önizleme (2026-11-28, düşük kalite, 3 kare, aşırı yakın plan): dinlenmede skinle aynı; büyüde teller açılıp kalkıyor, `)(` parlıyor; bıçak türünde teller yerinde, hafif mor ışıma. Normal çekim ölçeğinde (yüz ~100 px) bakılmadı.
   2. "Işığın saçın arasından sızması" yaklaşık: ışık alnın 1,5 px önünde, sızma tellerin kendi ışımasıyla. Işık perçemle alın arasına konunca 0,25 px uzaktan alnı beyaza patlatıyordu.
