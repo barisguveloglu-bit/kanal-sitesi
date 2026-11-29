@@ -68,6 +68,8 @@ import ok_film as OK  # noqa: E402
 import gedik as GD  # noqa: E402
 import firtina as FR  # noqa: E402
 import alin as AL  # noqa: E402
+import ordu as OR  # noqa: E402
+import asa_ayisigi as AS  # noqa: E402
 
 KOK = B.KOK
 ANIM_WOM = "Simsek_Kol_Kaynak/animations/wom_kilic.animation.json"
@@ -234,7 +236,7 @@ def donma_noktalari(senaryo, harita=None):
         for e in efektler:
             if e["tur"] not in ("vurus", "kan", "savun"):
                 continue
-            v = senaryo["aktorler"].get(e.get("kim"), {})
+            v = OR.aktorler(senaryo).get(e.get("kim"), {})
             kim = DK.kimlik(v.get("kimlik"))
             agirlik = kim["agirlik"] if kim else "orta"
             n = 1 if e["tur"] == "savun" else DK.donma_kare(agirlik, bool(v.get("saldiri_ii")))
@@ -260,7 +262,7 @@ DARBE_KIVILCIM = {"hafif": 6, "orta": 10, "agir": 16}
 
 
 def _agirlik(senaryo, ad):
-    kim = DK.kimlik(senaryo["aktorler"].get(ad, {}).get("kimlik"))
+    kim = DK.kimlik(OR.aktorler(senaryo).get(ad, {}).get("kimlik"))
     return kim["agirlik"] if kim else "orta"
 
 
@@ -468,6 +470,12 @@ class Aktor:
         # bekleme animasyonu: None -> setin kendi durusu; "durus" olayiyla
         # degisir (Baris dovus disinda olum melegi tutusu, dovuste Antitheus)
         self.durus = v.get("durus")
+        # Ice-man'in asasi (asa_ayisigi.py): setsiz ve durusu yazilmamissa taban
+        # durus asa_bekle. Yoksa film pozu bitince asa varsayilan tutusta yatay
+        # ileri donuyordu (ilk onizleme, 2026-11-29: kaldirma 2,6 sn'de bitti,
+        # asa 4. saniyede kalcada ileri bakiyordu).
+        if self.durus is None and not self.set and v.get("silah") == AS.AD:
+            self.durus = film_poz.ONEK + "asa_bekle"
         # silah gorunur mu: "silah_gizli" ile baslar, "silah_goster" olayiyla
         # degisir (Baris'in tirpani guc uyaninca gelir -- kullanici)
         self.silah_gorunur = not v.get("silah_gizli", False)
@@ -740,7 +748,7 @@ def zaman_cizelgesi(senaryo, setler, anims, suz=True, harita=None, oklar=None):
         harita = zaman_haritasi(senaryo)
     akici = akici_mi(senaryo)
     pozlar = film_pozlari(akici)
-    aktorler = {ad: Aktor(ad, v, setler) for ad, v in senaryo["aktorler"].items()}
+    aktorler = {ad: Aktor(ad, v, setler) for ad, v in OR.aktorler(senaryo).items()}   # + ordu
     for a_ in aktorler.values():
         AL.alinli_mi(a_.v)                     # "alin" yalniz Zisa'nin skininde (HATA)
     for a in aktorler.values():
@@ -931,6 +939,10 @@ def zaman_cizelgesi(senaryo, setler, anims, suz=True, harita=None, oklar=None):
                 a.gorunur = True
             if o.get("patla") is not None:
                 patla_isle(o, a, t)
+            if o.get("asa_parla") is not None:
+                if YF.silah_adi(a.v, a.yaratik) != AS.AD:
+                    raise ValueError("asa_parla: %s'in elinde Ay Isigi Asasi yok (\"silah\": \"%s\")" % (a.ad, AS.AD))
+                AS.parlamalar([o], a.ad)            # sure 0 ya da eksi: HATA
             if o.get("buyu") is not None and not AL.alinli_mi(a.v):
                 raise ValueError("buyu: %s'in alin isareti yok (aktorde \"alin\": true, Zisa)" % a.ad)
             if "isinlan" in o:
@@ -1991,6 +2003,7 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
     kok_nesne = {}
     kemik_nesne = {}
     silah_nesneleri = {}
+    asa_malzeme = {}          # aktor -> Ay Isigi Asasi'nin malzemesi (parlayacaksa; asa_kur)
     aktor_model = {}
     aktor_parcalari = {}      # aktor -> cizilen orgu nesneleri (oda: kotunun isik baglamasi)
     for ad, a in aktorler.items():
@@ -2025,6 +2038,9 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
         sil = silah_yollari(YF.silah_adi(a.v, a.yaratik), klasor)
         if sil:
             parcalar.append((B.Model(B.oku(sil[0])), sil[1], 0.0, sil[2], None))
+        # Ice-man'in asasi parlayacaksa malzemesi aktore ozel (isimasi anahtarlanir)
+        asa_parlar = (YF.silah_adi(a.v, a.yaratik) == AS.AD
+                      and bool(AS.parlamalar(senaryo.get("olaylar", []), ad)))
         silah_nesneleri[ad] = []
         for sira, (model, doku, isik, isik_yol, tislama_yol) in enumerate(parcalar):
             for kem, b in model.kemik.items():
@@ -2045,8 +2061,11 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
                 lay = me.uv_layers.new()
                 for j, dd in enumerate(lay.data):
                     dd.uv = uv[j]
+                ozel_ = ad if tislama_yol else ("asa_" + ad if sira > 0 and asa_parlar else None)
                 me.materials.append(doku_malzemesi(doku, isik=isik, isik_yol=isik_yol, tislama_yol=tislama_yol,
-                                                   ozel=ad if tislama_yol else None))
+                                                   ozel=ozel_))
+                if sira > 0 and asa_parlar:
+                    asa_malzeme[ad] = me.materials[0]
                 ob = bpy.data.objects.new("%s_%s_m" % (ad, kem), me)
                 sc.collection.objects.link(ob)
                 ob.parent = kn[hedef]
@@ -2180,6 +2199,7 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
 
     # ---- Zisa'nin alin isareti (alin.py): percem telleri, sembol, isik ----
     alin_kur(bpy, senaryo, harita, aktorler, aktor_model, kemik_nesne, klasor, blender_nokta)
+    asa_kur(bpy, senaryo, harita, asa_malzeme, kemik_nesne, blender_nokta)
 
     # ---- kareler: kok + kemik anahtarlari ----
     kemikler = list(govde_model.kemik.keys())
@@ -2528,7 +2548,7 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
     # ---- kivilcimlar ----
     kivilcim_kur(bpy, efektler, fps, doku_malzemesi, harita,
                  zemin=lambda x, y, t_: zemin_yuksekligi(senaryo, x, y, t_),
-                 vurgu=({ad: _agirlik(senaryo, ad) for ad in senaryo["aktorler"]}
+                 vurgu=({ad: _agirlik(senaryo, ad) for ad in OR.aktorler(senaryo)}
                         if senaryo.get("darbe_vurgusu") else None))
 
     # ---- kamera ----
@@ -3238,6 +3258,37 @@ def alin_govde_skini(bpy, a, klasor):
     yeni.save()
     bpy.data.images.remove(im)
     return hedef
+
+
+def asa_kur(bpy, senaryo, harita, asa_malzeme, kemik_nesne, blender_nokta):
+    """Ice-man'in asasi (asa_ayisigi.py): "asa_parla" araliginda kurenin ve
+    asanin buz mavisi piksellerinin isimasi ISIK_GUC'ten (1 + PARLA_KAT) katina
+    cikar, kurede buz mavisi nokta isik yanar. Anahtarlar hikaye zamaninda
+    (agir cekimde parlama da yavaslar); yalniz parlayan karelere ve iki
+    yanina (alin_kur gibi)."""
+    sc = bpy.context.scene
+    olaylar = senaryo.get("olaylar", [])
+    kure = blender_nokta(B.ic(AS.kure_merkezi()))
+    for ad, mat in asa_malzeme.items():
+        bs = mat.node_tree.nodes["Principled BSDF"]
+        li = bpy.data.lights.new("kure_" + ad, "POINT")
+        li.color = AS.ISIK_RENK
+        li.shadow_soft_size = 0.05
+        li.energy = 0.0
+        ob = bpy.data.objects.new("kure_" + ad, li)
+        sc.collection.objects.link(ob)
+        ob.parent = kemik_nesne[ad]["rightItem"]
+        ob.location = kure
+        zarf = [AS.parlama(olaylar, ad, t) for t in harita]
+        etkin = [z > 0.0 for z in zarf]
+        for f in range(len(harita)):
+            if not (f == 0 or etkin[f] or (f > 0 and etkin[f - 1]) or (f + 1 < len(etkin) and etkin[f + 1])):
+                continue
+            fk = f + 1
+            bs.inputs["Emission Strength"].default_value = YF.ISIK_GUC * (1.0 + AS.PARLA_KAT * zarf[f])
+            bs.inputs["Emission Strength"].keyframe_insert("default_value", frame=fk)
+            li.energy = AS.ISIK_W * zarf[f]
+            li.keyframe_insert("energy", frame=fk)
 
 
 def alin_kur(bpy, senaryo, harita, aktorler, aktor_model, kemik_nesne, klasor, blender_nokta):

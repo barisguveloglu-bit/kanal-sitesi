@@ -162,7 +162,8 @@ def ses_kur(senaryo, katmanlar=False):
             if not k["gorunur"]:
                 continue
             if k["mesafe"] >= sonraki:
-                ef.ekle(oku(adim_ses[f % len(adim_ses)]), f / fps, 0.5)
+                # ordunun uyesi: grubun adimlari ust uste biner (ordu.adim_sesi)
+                ef.ekle(oku(adim_ses[f % len(adim_ses)]), f / fps, F.OR.adim_sesi(a.v))
                 sonraki = k["mesafe"] + 0.9
     # ---- senaryo olaylari ----
     vurgu = bool(senaryo.get("darbe_vurgusu"))
@@ -193,6 +194,9 @@ def ses_kur(senaryo, katmanlar=False):
         if o.get("buyu") is not None:
             # Zisa'nin buyusu (alin.py): alnindaki sembol parlar -- yumusak vizilti
             ef.ekle(oku("forceField_000.ogg"), film_t(t), 0.45, 1.3)
+        if o.get("asa_parla") is not None:
+            # Ice-man'in asasi (asa_ayisigi.py): kure parlar -- derin, buzlu ugultu
+            ef.ekle(oku("forceField_001.ogg"), film_t(t), 0.7, 0.6)
         if "isinlan" in o:
             ef.ekle(oku("forceField_00%d.ogg" % (int(t) % 2)), film_t(t), 0.9, 0.75)
         if o.get("esya") == "kagit":

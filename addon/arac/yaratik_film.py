@@ -32,7 +32,7 @@ TURLER = {"zombi": 3, "iskelet": 2, "creeper": 2, "orumcek": 2}
 INSANSI = ("zombi", "iskelet")            # aktorun kemiklerini tasiyanlar
 TIK = 20.0
 VARSAYILAN_SILAH = {"iskelet": "buz_yay"}
-URETECLI_SILAH = ("karanlik_tirpan_hilal", "buz_yay")
+URETECLI_SILAH = ("karanlik_tirpan_hilal", "buz_yay", "ay_isigi_asasi")   # asa: arac/asa_ayisigi.py
 ISIK_GUC = 4.0                             # isima haritasinin varsayilan gucu
 TISLA_SURE = 1.5                           # Creeper: maxSwell 30 tik
 
@@ -115,6 +115,9 @@ def silah_varliklari(ad, klasor):
     if ad == "karanlik_tirpan_hilal":
         import tirpan_hilal
         return tirpan_hilal.uret(klasor)
+    if ad == "ay_isigi_asasi":
+        import asa_ayisigi
+        return asa_ayisigi.uret(klasor)
     import buz_ordu
     yollar = tuple(os.path.join(klasor, "buz_yay" + e) for e in (".geo.json", ".png", "_isik.png"))
     if not all(os.path.isfile(p) for p in yollar):

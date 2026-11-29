@@ -795,6 +795,20 @@ kalkmaz). Dinlenmede görünüş skinle bire bir (gövdeye perçemi silinmiş ko
 giydirilir, kullanıcının dosyası değişmez). Sayılar SERI_SEZON1.md "Büyü işareti"
 kaydından; kilit `test/alin.mjs`.
 
+**Ordu ve Ice-man'in asası (2026-11-29, 5. madde).**
+- `addon/arac/ordu.py`: senaryoda `"ordu"` yüzlerce yaratığı tek satırla kurar
+  (dizilim, bekleme, önden arkaya ilerleme). Üyeler senaryoya **yazılmaz**: film
+  aracı, sürü ve ses `ordu.aktorler` / `ordu.olaylar`'dan okur. `senaryo["aktorler"]`'i
+  doğrudan okuyan yeni kod yazma, `OR.aktorler(senaryo)` kullan. Blok mekânda her
+  gözün ve yolun zemini denetlenir; bloklar bittiği yerde (ufuk) üye HATA. Kilit
+  `test/ordu.mjs`.
+- `addon/arac/asa_ayisigi.py`: Ay Işığı Asası oyundaki 32×32 çizimin aynısı, filmde
+  sapı dik. **Dönüş küplerde, kemikte değil:** film aracı silahın kendi kemiğinin
+  dönüşünü sıfırlıyor (`kemik_kupleri`). Asalı, setsiz aktörün taban duruşu
+  kendiliğinden `asa_bekle`; `asa_kaldir` `"tut": true` ile tutulur, `asa_indir`
+  `"poz_bitir": true` ile biter; `asa_parla: sn` küreyi parlatır. Tutuş
+  `film_poz.silah_tutus` (tırpanınkiyle aynı çözücü). Kilit `test/asa_ayisigi.mjs`.
+
 **Barış'ın formu — `addon/arac/form_model.py` (v7.99.14).** Senaryoda
 aktöre `"form": "alt"` (ya da `"omuz"`): ana aktör modeli + iki ek kol,
 bütün beden 1,5 kat. Ek kollar ana kolun **alt kemiği** (depodaki Ben 10

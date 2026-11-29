@@ -27,6 +27,8 @@ senaryo ayni efekti verir (tekrar cizim, dagitik cizimde kare kare ayni).
 import math
 import random
 
+import ordu as OR
+
 # ---- isaret (§72) ----
 ISARET_SURE = 0.35        # sn: varsayilan hazirlik (tek kaynak 300-500 ms)
 ISARET_SON = 0.12         # sn: birakistan sonra sonme
@@ -249,7 +251,7 @@ def suru_olaylari(senaryo):
         return []
     out = []
     for s in (suru if isinstance(suru, list) else [suru]):
-        out += _suru_tek(s, senaryo["aktorler"])
+        out += _suru_tek(s, OR.aktorler(senaryo))     # ordunun uyeleri de suruye girebilir
     return out
 
 
@@ -361,8 +363,9 @@ def _suru_tek(s, aktorler):
 
 
 def tum_olaylar(senaryo):
-    """Senaryonun yazili olaylari + suru yardimcisinin urettikleri."""
-    return list(senaryo.get("olaylar", [])) + suru_olaylari(senaryo)
+    """Senaryonun yazili olaylari + suru yardimcisinin ve ordunun (ordu.py)
+    urettikleri."""
+    return list(senaryo.get("olaylar", [])) + suru_olaylari(senaryo) + OR.olaylar(senaryo)
 
 
 # ============================================================

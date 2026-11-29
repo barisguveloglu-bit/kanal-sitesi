@@ -101,10 +101,11 @@ BICAK_UC = [-6.0, 32.0, -10.0]
 EL_PIVOT = [-6.0, 13.3, 0.5]
 
 
-def _tirpan_noktalari():
-    """Silahin her kupunun koseleri (ic uzay) -- zemin/govde olcumu icin."""
+def _kup_koseleri(silah):
+    """Silahin her kupunun koseleri (ic uzay, kemiginin yerel koordinatinda)
+    -- zemin/govde olcumu icin."""
     out = []
-    for b in B.oku(TIRPAN_GEO)["minecraft:geometry"][0]["bones"]:
+    for b in silah["minecraft:geometry"][0]["bones"]:
         for c in b.get("cubes", []):
             o, z = c["origin"], c["size"]
             for a in (0, 1):
@@ -114,18 +115,67 @@ def _tirpan_noktalari():
     return out
 
 
+def _tirpan_noktalari():
+    """Silahin her kupunun koseleri (ic uzay) -- zemin/govde olcumu icin."""
+    return _kup_koseleri(B.oku(TIRPAN_GEO))
+
+
 def _birim(v):
     n = math.sqrt(sum(x * x for x in v)) or 1e-9
     return [x / n for x in v]
 
 
-def tirpan_tutus(geo, kemikler, d_sap, d_bicak, el_z):
-    """rightItem donusu + konumu: sap (bicaktan dibe) dunyada d_sap yonunde,
-    bicak d_bicak yonunde, el sapin z=el_z noktasinda.
+def _yon_artigi(tm, kemik, m, bas, dip, yan, d_sap, d_yan):
+    """Puruzsuz artik: sap yonu - d_sap, yan yonu - d_yan (yarim agirlik)."""
+    a = tm.nokta(kemik, B.ic(bas), m)
+    s = _birim([tm.nokta(kemik, B.ic(dip), m)[i] - a[i] for i in range(3)])
+    u = [tm.nokta(kemik, B.ic(yan), m)[i] - a[i] for i in range(3)]
+    k = sum(u[i] * s[i] for i in range(3))
+    u = _birim([u[i] - k * s[i] for i in range(3)])
+    return [s[i] - d_sap[i] for i in range(3)] + [0.5 * (u[i] - d_yan[i]) for i in range(3)]
+
+
+def _lm(artik, r, adim=0.01, tur=40):
+    """Levenberg-Marquardt (3 aci, derece): bir onceki anahtarin cozumunden
+    baslar; izgara (8125 deneme) yerine ~20 deneme."""
+    import numpy as np
+    lam = 1e-3
+    f0 = artik(r)
+    e0 = sum(x * x for x in f0)
+    for _ in range(tur):
+        if e0 < 1e-14:
+            break
+        J = []
+        for j in range(3):
+            rr = list(r)
+            rr[j] += adim
+            fj = artik(rr)
+            J.append([(fj[i] - f0[i]) / adim for i in range(len(f0))])
+        Jm = np.array(J).T
+        d = -np.linalg.solve(Jm.T @ Jm + lam * np.eye(3), Jm.T @ np.array(f0))
+        r2 = [r[i] + float(d[i]) for i in range(3)]
+        f2 = artik(r2)
+        e2 = sum(x * x for x in f2)
+        if e2 < e0:
+            r, f0, e0, lam = r2, f2, e2, max(lam / 3.0, 1e-9)
+        else:
+            lam *= 10.0
+            if lam > 1e6:
+                break
+    return r
+
+
+def silah_tutus(geo, kemikler, d_sap, d_yan, el_z, silah, kemik, bas, dip, yan, eksen, noktalar,
+                bas_aci=None):
+    """rightItem donusu + konumu: silahin sapi (bas -> dip) dunyada d_sap
+    yonunde, `yan` noktasi (sapa dik bilesen) d_yan yonunde, el sapin
+    eksen(el_z) noktasinda (silah kemiginin yerel koordinati).
     Donus: aci izgarasi (15 derece) + iki inceltme; konum: dogrusal cozum
-    (Bedrock'ta konum donusten SONRA ebeveyn uzayinda eklenir)."""
-    tm = B.Model(B.oku(TIRPAN_GEO))
-    d_sap, d_bicak = _birim(d_sap), _birim(d_bicak)
+    (Bedrock'ta konum donusten SONRA ebeveyn uzayinda eklenir).
+    bas_aci verilirse izgara atlanir, inceltme oradan baslar (bir onceki
+    anahtarin cozumu: izgara 8125 deneme, ~6 sn; inceltme 686)."""
+    tm = B.Model(silah)
+    d_sap, d_yan = _birim(d_sap), _birim(d_yan)
 
     def model(r, p=(0, 0, 0)):
         b = dict(kemikler)
@@ -134,40 +184,128 @@ def tirpan_tutus(geo, kemikler, d_sap, d_bicak, el_z):
 
     def hata(r):
         m = model(r)
-        a = tm.nokta(TIRPAN_KEMIK, B.ic(SAP_BICAK), m)
-        s = _birim([tm.nokta(TIRPAN_KEMIK, B.ic(SAP_DIP), m)[i] - a[i] for i in range(3)])
-        u = [tm.nokta(TIRPAN_KEMIK, B.ic(BICAK_UC), m)[i] - a[i] for i in range(3)]
+        a = tm.nokta(kemik, B.ic(bas), m)
+        s = _birim([tm.nokta(kemik, B.ic(dip), m)[i] - a[i] for i in range(3)])
+        u = [tm.nokta(kemik, B.ic(yan), m)[i] - a[i] for i in range(3)]
         k = sum(u[i] * s[i] for i in range(3))
         u = _birim([u[i] - k * s[i] for i in range(3)])
         e1 = math.acos(max(-1, min(1, sum(s[i] * d_sap[i] for i in range(3)))))
-        e2 = math.acos(max(-1, min(1, sum(u[i] * d_bicak[i] for i in range(3)))))
+        e2 = math.acos(max(-1, min(1, sum(u[i] * d_yan[i] for i in range(3)))))
         return e1 + 0.5 * e2
-    en = min((hata((x, y, z)), (x, y, z)) for x in range(-180, 181, 15)
-             for y in range(-90, 91, 15) for z in range(-180, 181, 15))
-    for adim in (5.0, 1.0):
-        x0, y0, z0 = en[1]
-        en = min((hata((x0 + i * adim, y0 + j * adim, z0 + k * adim)),
-                  (x0 + i * adim, y0 + j * adim, z0 + k * adim))
-                 for i in range(-3, 4) for j in range(-3, 4) for k in range(-3, 4))
+    if bas_aci is None:
+        en = min((hata((x, y, z)), (x, y, z)) for x in range(-180, 181, 15)
+                 for y in range(-90, 91, 15) for z in range(-180, 181, 15))
+        for adim in (5.0, 1.0):
+            x0, y0, z0 = en[1]
+            en = min((hata((x0 + i * adim, y0 + j * adim, z0 + k * adim)),
+                      (x0 + i * adim, y0 + j * adim, z0 + k * adim))
+                     for i in range(-3, 4) for j in range(-3, 4) for k in range(-3, 4))
+    else:
+        en = (0.0, tuple(_lm(lambda r_: _yon_artigi(tm, kemik, model(r_), bas, dip, yan, d_sap, d_yan),
+                             list(bas_aci))))
+        en = (hata(en[1]), en[1])
     r = [round(v, 1) for v in en[1]]
     # konum: sapin el_z noktasi el pivotuna gelsin (dogrusal, 3 birim deneme)
-    q = [-6.0, 13.3, el_z]
+    q = eksen(el_z)
     m0 = model(r)
     hedef = m0.nokta("rightArm", B.ic(EL_PIVOT)[:])     # KOLDAKI nokta: kaydirmayla oynamaz
-    w0 = tm.nokta(TIRPAN_KEMIK, B.ic(q), m0)
+    w0 = tm.nokta(kemik, B.ic(q), m0)
     J = []
     for e in ((1, 0, 0), (0, 1, 0), (0, 0, 1)):
-        w = tm.nokta(TIRPAN_KEMIK, B.ic(q), model(r, e))
+        w = tm.nokta(kemik, B.ic(q), model(r, e))
         J.append([w[i] - w0[i] for i in range(3)])
     fark = [hedef[i] - w0[i] for i in range(3)]
     # J satirlari = birim konumun dunya etkisi; fark = sum p_k J_k
     import numpy as np
     p = [round(float(v), 2) for v in np.linalg.solve(np.array(J).T, np.array(fark))]
     m = model(r, p)
-    el_hata = math.dist(tm.nokta(TIRPAN_KEMIK, B.ic(q), m), m.nokta("rightArm", B.ic(EL_PIVOT)[:]))
-    alt = min(tm.nokta(TIRPAN_KEMIK, n[:], m)[1] for n in _tirpan_noktalari())
+    el_hata = math.dist(tm.nokta(kemik, B.ic(q), m), m.nokta("rightArm", B.ic(EL_PIVOT)[:]))
+    alt = min(tm.nokta(kemik, n[:], m)[1] for n in noktalar)
     return r, p, {"yon_hatasi_derece": round(math.degrees(en[0]), 2), "el_sap_px": round(el_hata, 3),
                   "en_alt_px": round(alt, 2)}
+
+
+def tirpan_tutus(geo, kemikler, d_sap, d_bicak, el_z):
+    """rightItem donusu + konumu: sap (bicaktan dibe) dunyada d_sap yonunde,
+    bicak d_bicak yonunde, el sapin z=el_z noktasinda (silah_tutus)."""
+    return silah_tutus(geo, kemikler, d_sap, d_bicak, el_z, B.oku(TIRPAN_GEO), TIRPAN_KEMIK,
+                       SAP_BICAK, SAP_DIP, BICAK_UC, lambda z: [-6.0, 13.3, z], _tirpan_noktalari())
+
+
+# ---- Ay Isigi Asasi'nin film tutusu (2026-11-29; Ice-man, 2. bolum Part 2) ----
+# Kullanici: "Herseyi onayliyorum ve devam et" -- 5. madde: Ice-man'in
+# asasi ve firtinayi koyulastiran hareketi. Asa oyundaki cizimin aynisi,
+# sapi dik (arac/asa_ayisigi.py). Beklerken: kol hafif one-disa, asa dik,
+# dibi yerden 1.5 px, cizim one bakar (pence basin ustunde). Kaldirirken:
+# kol basin ustune, asa dik kalir (bilek doner), el sapin dibine yakin.
+# Asayla dovus (WoM asa seti) 3.-4. partta; orada ayrica olculecek.
+ASA_KOL = [-15.0, 0.0, 10.0]
+ASA_SOL = [-4.0, 0.0, -6.0]
+ASA_UST_KOL = [-165.0, 0.0, 12.0]
+ASA_UST_SOL = [-38.0, 0.0, -22.0]
+ASA_UST_BAS = [-12.0, 0.0, 0.0]
+ASA_UST_EL = 14.0               # px: kaldirista el sapin dibinden bu kadar yukarida
+ASA_KALDIR = 0.6                # sn
+ASA_ADIM = 0.1                  # sn: tutus her bu kadarda yeniden cozulur (el sapta kalsin)
+# beklemenin tam izgarali cozumu (2026-11-29); cozucu buradan inceltir,
+# kaldirmanin her anahtari bir oncekinden (test/asa_ayisigi.mjs tam
+# izgarayla karsilastiriyor)
+ASA_BASLANGIC = (10.0, 75.0, 90.0)
+_ASA = None
+
+
+def asa():
+    """Asanin film geometrisi ve sap noktalari (bir kez)."""
+    global _ASA
+    if _ASA is None:
+        import asa_ayisigi as AS
+        px = AS.pikseller()
+        o = AS.olculer(px)
+        n = AS.sap_noktalari(px)
+        # donus kuplerde: sap ekseni kemigin z'si boyunca x = -6, y = 13.3
+        _ASA = {"geo": AS.geometri(px), "kemik": AS.KEMIK, "bas": n["bas"], "dip": n["dip"], "yan": n["yan"],
+                "eksen": lambda z: [AS.EL[0], AS.EL[1], z], "z_dip": n["dip"][2], "noktalar": AS.koseler(px)}
+    return _ASA
+
+
+def asa_tutus(geo, kemikler, d_sap, d_yan, el_z, bas_aci=ASA_BASLANGIC):
+    a = asa()
+    return silah_tutus(geo, kemikler, d_sap, d_yan, el_z, a["geo"], a["kemik"], a["bas"], a["dip"],
+                       a["yan"], a["eksen"], a["noktalar"], bas_aci=bas_aci)
+
+
+def _asa_hareketi(geo, bastan, sona):
+    """bastan -> sona (0..1 arasi her ASA_ADIM'da) kol, sol kol, bas ve
+    tutus. Her anahtarda tutus yeniden cozulur (bir onceki anahtarin
+    cozumunden): el sapta kalir."""
+    n = int(round(ASA_KALDIR / ASA_ADIM))
+    kanal = {"rightArm": {}, "leftArm": {}, "head": {}, "rightItem": {}}
+    pos, rap, onceki = {}, [], ASA_BASLANGIC
+    for i in range(n + 1):
+        u = i / float(n)
+        e = u * u * (3 - 2 * u)                       # yumusak giris-cikis
+        k = bastan + (sona - bastan) * e
+        kol = [ASA_KOL[j] + (ASA_UST_KOL[j] - ASA_KOL[j]) * k for j in range(3)]
+        sol = [ASA_SOL[j] + (ASA_UST_SOL[j] - ASA_SOL[j]) * k for j in range(3)]
+        bas = [ASA_UST_BAS[j] * k for j in range(3)]
+        m = B.Model(geo, {"bones": {"rightArm": {"rotation": kol}}}, 0)
+        el_y = m.nokta("rightArm", B.ic(EL_PIVOT)[:])[1]
+        z0 = asa()["z_dip"] - (el_y - 1.5)              # beklerken: dibi yerden 1.5 px
+        z1 = asa()["z_dip"] - ASA_UST_EL
+        r, p, ra = asa_tutus(geo, {"rightArm": {"rotation": kol}}, [0, -1, 0], [1, 0, 0], z0 + (z1 - z0) * k,
+                             bas_aci=onceki)
+        onceki = tuple(r)
+        t = "%.2f" % (i * ASA_ADIM)
+        kanal["rightArm"][t] = [round(v, 2) for v in kol]
+        kanal["leftArm"][t] = [round(v, 2) for v in sol]
+        kanal["head"][t] = [round(v, 2) for v in bas]
+        kanal["rightItem"][t] = r
+        pos[t] = p
+        rap.append(ra)
+    b = {"rightArm": {"rotation": kanal["rightArm"]}, "leftArm": {"rotation": kanal["leftArm"]},
+         "head": {"rotation": kanal["head"]}, "rightItem": {"rotation": kanal["rightItem"], "position": pos}}
+    return b, {"el_sap_px": max(x["el_sap_px"] for x in rap), "yon_hatasi_derece": max(x["yon_hatasi_derece"] for x in rap),
+               "en_alt_px": min(x["en_alt_px"] for x in rap)}
 
 
 def _a(uzun, kemikler, dongu=False):
@@ -500,6 +638,20 @@ def pozlar(akici=False):
         "rightItem": {"rotation": r, "position": p},
     }, dongu=True)
     P["tirpan_bekle"]["_cozum"] = rap
+
+    # ---- Ay Isigi Asasi (Ice-man): bekle, kaldir, indir ----
+    r, p, rap = asa_tutus(geo, {"rightArm": {"rotation": ASA_KOL}}, [0, -1, 0], [1, 0, 0],
+                          asa()["z_dip"] - (B.Model(geo, {"bones": {"rightArm": {"rotation": ASA_KOL}}}, 0)
+                                            .nokta("rightArm", B.ic(EL_PIVOT)[:])[1] - 1.5))
+    P["asa_bekle"] = _a(3.6, {"rightArm": {"rotation": ASA_KOL}, "leftArm": {"rotation": ASA_SOL},
+                              "rightItem": {"rotation": r, "position": p}}, dongu=True)
+    P["asa_bekle"]["_cozum"] = rap
+    b, rap = _asa_hareketi(geo, 0.0, 1.0)
+    P["asa_kaldir"] = _a(ASA_KALDIR, b)
+    P["asa_kaldir"]["_cozum"] = rap
+    b, rap = _asa_hareketi(geo, 1.0, 0.0)
+    P["asa_indir"] = _a(ASA_KALDIR, b)
+    P["asa_indir"]["_cozum"] = rap
 
     # ---- yerde yatarken tirpan da yere yatik (dus / bayil son hali) ----
     # Sap yatay, kolun uzandigi yonde (bicak govdeden uzakta), bicak yere

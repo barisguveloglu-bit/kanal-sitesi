@@ -833,6 +833,13 @@ mikrofonla anlattı, özeti onayladı):**
   yoğunluk zamanla artar (Ice-man koyulaştırır), doğu yarısı kararır, fırtına duvarı yaklaşır, kar
   ve sis yoğunlukla koyulaşır; yıldırım oyunun biçim ve zamanlamasıyla, gök gürültüsü uzaklığa göre
   gecikmeli. Hazır paket planındaki Pooka karı ve yıldırımı ile Kenney dumanı yerine kendi kodumuz.
+  **Ordu ve Ice-man'in asası bağlandı (2026-11-29, kullanıcı: *"Herşeyi onaylıyorum ve devam et"*;
+  5. madde):** `arac/ordu.py`: senaryoda `"ordu"` yüzlerce yaratığı tek satırla kurar (gevşek sıralar,
+  bekleme, önden arkaya ilerleme); hanedanda yaratıklar surun dışındaki çimende (85,5–112 blok) durur,
+  ağaçları atlar. `arac/asa_ayisigi.py`: Ay Işığı Asası oyundaki çizimin aynısı, filmde sapı dik
+  (oyunda çapraz); Ice-man beklerken asayı yanında dik tutar, `asa_kaldir` ile başının üstüne
+  kaldırır, `asa_parla` ile küre parlar. Dizilim, tutuş ve parlama Claude'un önerisi; ilk sahne
+  önizlemesinde kullanıcıya sunulacak. Asayla dövüş (asa seti) 3.–4. partta.
 
 - **Kulübeye eklenenler (kullanıcı):** asıl kulübede olmayan **yatak** ve
   **kitaplık** bizim eklememiz — kulübe *"bunlar eklenmiş şekilde"* olacak.
