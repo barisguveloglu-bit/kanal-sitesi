@@ -565,7 +565,13 @@ def zemin_yuksekligi(senaryo, x, y, t, yari=AYAK_YARI, ust=None):
     yukseklik, ondan en fazla 0,6 blok yukaridaki yuzeylere basilir."""
     M = MK.yukle(senaryo)
     if M is not None:
-        return M.zemin(x, y, ust, yari, t)      # patlamali mekanda t aninin bloklari
+        z = M.zemin(x, y, ust, yari, t)         # patlamali mekanda t aninin bloklari
+        if z <= MK.YOK + 1:
+            # bloklarin bittigi yer: cizilen ufuk duzlemi (buyuk ordu ovada)
+            h = M.ufuk_yuksekligi(x, y)
+            if h is not None and (ust is None or h <= ust + MK.ADIM + 1e-9):
+                return h
+        return z
     ck = senaryo.get("zemin", {}).get("cukur")
     if not ck or t < ck.get("t", 0.0):
         return 0.0

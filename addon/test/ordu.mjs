@@ -5,7 +5,13 @@
 
    1. ayar: bilinmeyen tur, yanlis sayi/asama, dar aralik, zombi olmayana
       'saldirgan', ust uste binen ilerleme, alana sigmayan sayi, adsiz grup,
-      zeminsiz yer (bloklarin bittigi yer), yazili aktorle ayni ad: HATA
+      ufkun disi (400 blok), yazili aktorle ayni ad: HATA
+   3b. ova (2026-11-29, kullanici: "orduyu azicik daha buyut, bayagi buyuk
+      olsun"): bloklarin bittigi yerde zemin cizilen ufuk duzlemi (0,9);
+      uyenin kat'i kendi zemini; film araci ovadaki aktoru dusurmuyor
+   4b. yol: yuruyen uyenin yolu baska grubun uyelerine 1,1 bloktan fazla
+      yaklasmiyor (buyuk ordu denemesinde one yuruyen zombiler creeper
+      grubunun icine girmis, film araci onlari durdurmustu: 19 ani_kalkis)
    2. dizilim: istenen sayi, ayni tohum ayni ordu, uyeler arasi en az ara
       (gruplar arasi ve yazili aktorle de), alanin icinde, bakis yon +- bakis,
       asamalar listeden, adlar onden arkaya
@@ -59,7 +65,7 @@ out["hata"] = [hata_mi(sen(g)) for g in (
     grup(ilerle=[{"t": [1.0, 4.0], "yol": 3.0}, {"t": [3.0, 6.0], "yol": 3.0}]),
     grup(sayi=40, en=4.0, derinlik=4.0), grup(ad=""),
     grup(ilerle=[{"t": [1.0, 1.4], "yol": 3.0}]))]
-out["zeminsiz"] = hata_mi(sen(grup(merkez=[150.0, 0.0]), mekan="hanedan"))
+out["zeminsiz"] = hata_mi(sen(grup(merkez=[450.0, 0.0]), mekan="hanedan"))
 s_ = sen(grup())
 s_["aktorler"]["oz000"] = {"skin": "x.png", "konum": [40.0, 40.0]}
 out["ayni_ad"] = hata_mi(s_)
@@ -116,6 +122,34 @@ out["hanedan"] = {"zeminde": all(zeminde(v) for v in uh["aktorler"].values()),
                   "kutukte": sum(kutukte(v) for v in uh["aktorler"].values()),
                   "kat": sorted({v["kat"] for v in uh["aktorler"].values()}),
                   "dolu_alan": hata_mi(sen(grup(sayi=25, merkez=[100.0, 0.0], en=8.0, derinlik=8.0), mekan="hanedan"))}
+
+# 3b. ova: surun 66 blok disi, blok yok, ufuk duzlemi
+uo = OR.uret(sen(grup(sayi=20, merkez=[150.0, 0.0], en=10.0, derinlik=6.0, tohum=7), mekan="hanedan"))
+import blender_film as BF0
+so = {"fps": 24, "sure": 0.6, "akici": True, "mekan": "hanedan",
+      "aktorler": {"o": {"yaratik": "zombi", "konum": [150.0, 0.0], "kat": 0.9}}, "olaylar": [],
+      "kamera": [{"t": 0.0, "aci": "elle", "kam": [140.0, 0.0, 3.0], "bak": [150.0, 0.0, 1.0], "lens": 30}]}
+import bedrock_onizleme as B0
+ako, _1, _2, _3 = BF0.zaman_cizelgesi(so, B0.oku(BF0.HAREKET)["setler"], {})
+out["ova"] = {"kat": sorted({v["kat"] for v in uo["aktorler"].values()}),
+              "zemin": BF0.zemin_yuksekligi(so, 150.0, 0.0, 0.0),
+              "durdu": round(ako["o"].kayit[-1]["z"], 3)}
+
+# 4b. yol: zombiler 4 blok bati, onlerinde duran creeper grubu
+# gruplar yazildigi sirayla yerlesir: once duran creeperlar, sonra yuruyen zombiler.
+# 9 x 4 = 36 goz; on iki sira (x 7, 9) yolda creeperlara degiyor, arka iki sira (18 goz) kaliyor
+yz = grup(sayi=16, merkez=[10.0, 0.0], en=16.0, derinlik=6.0, tohum=8, ilerle=[{"t": [1.0, 7.0], "yol": 4.0}])
+yc = grup(ad="oc", tur="creeper", sayi=20, merkez=[3.0, 0.0], en=16.0, derinlik=4.0, tohum=9)
+def yol_ara(u_):
+    a_ = u_["aktorler"]
+    git_ = {o["aktor"]: o["git"] for o in u_["olaylar"] if "git" in o}
+    en_ = 9e9
+    for k, g in git_.items():
+        for c, v in a_.items():
+            if c.startswith("oc"):
+                en_ = min(en_, OR._parca_uzakligi(a_[k]["konum"], g, v["konum"], v["konum"]))
+    return round(en_, 4)
+out["yol"] = yol_ara(OR.uret(sen(yc, yz)))
 
 # 4. ilerleme
 gi = grup(sayi=24, en=12.0, derinlik=8.0, tohum=3, ilerle=[{"t": [2.0, 7.0], "yol": 6.0}], bekle=30.0)
@@ -185,7 +219,8 @@ def kaynaktan(eski, yeni):
     m.__file__ = os.path.abspath("arac/ordu.py")
     exec(compile(k.replace(eski, yeni), "ordu_mut", "exec"), m.__dict__)
     return m
-m = kaynaktan("    if M is None:\\n        return True\\n", "    return True\\n")
+m = kaynaktan("                if M.kati_mi((x + dx, y + dy, z + h), saydam_gecer=False):\\n                    return None\\n",
+              "                pass\\n")
 try:
     um = m.uret(sen(grup(sayi=25, merkez=[100.0, 0.0], en=8.0, derinlik=8.0), mekan="hanedan"))
     mut["yer"] = sum(kutukte(v) for v in um["aktorler"].values())
@@ -199,11 +234,24 @@ for k, o in gm.items():
     sm.setdefault(sira(k), []).append(o["t"])
 ss = sorted(sm)
 mut["sira"] = all(max(sm[a]) < min(sm[b]) for a, b in zip(ss, ss[1:]))
-m = kaynaktan("            if any(math.hypot(x - a, y - b) < max(ara, r) - 1e-9 for a, b, r in dolu):\\n                continue\\n", "")
+m = kaynaktan("if g == ad else _parca_uzakligi((x, y), son_, p0, p1))\\n                   < max(ara, r)",
+              "if g == ad else 99.0)\\n                   < max(ara, r)")
 um = m.uret(sen(grup(sayi=12, en=6.0, derinlik=4.0, tohum=1), grup(ad="oi", tur="iskelet", sayi=12, en=6.0, derinlik=4.0, tohum=2)))
 mut["ara"] = round(ara_ok(None, list(um["aktorler"].values())), 4)
 m = kaynaktan("return taban / math.sqrt(o[\\"sayi\\"]) if o else taban", "return taban if o else taban")
 mut["ses"] = m.adim_sesi({"_ordu": {"grup": "oz", "sayi": 64}})
+m = kaynaktan("            if any((math.hypot(x - p0[0], y - p0[1]) if g == ad else _parca_uzakligi((x, y), son_, p0, p1))",
+              "            if any((math.hypot(x - p0[0], y - p0[1]) if True else _parca_uzakligi((x, y), son_, p0, p1))")
+mut["yol"] = yol_ara(m.uret(sen(yc, yz)))
+eski_u = MK.Mekan.ufuk_yuksekligi
+MK.Mekan.ufuk_yuksekligi = lambda self, x, y: None
+OR._onbellek.clear()                       # 3b'nin sonucu onbellekte duruyor
+try:
+    mut["ova_zemin"] = BF0.zemin_yuksekligi(so, 150.0, 0.0, 0.0)
+    mut["ova_ordu"] = hata_mi(sen(grup(sayi=20, merkez=[150.0, 0.0], en=10.0, derinlik=6.0, tohum=7), mekan="hanedan"))
+finally:
+    MK.Mekan.ufuk_yuksekligi = eski_u
+    OR._onbellek.clear()
 out["mut"] = mut
 print(json.dumps(out))
 `;
@@ -212,7 +260,7 @@ const r = JSON.parse(execFileSync("python3", ["-B", "-c", py], { encoding: "utf8
 console.log("1. ayar");
 kontrol("bilinmeyen tur, yanlis sayi/asama, dar aralik, iskelete saldirgan, ust uste ilerleme, sigmayan sayi, adsiz grup, kisa ilerleme: HATA",
         r.hata.every(Boolean), JSON.stringify(r.hata));
-kontrol("bloklarin bittigi yerde (ufuk) uye: HATA", r.zeminsiz);
+kontrol("ufkun disinda (450 blok) uye: HATA", r.zeminsiz);
 kontrol("yazili aktorle ayni ad: HATA", r.ayni_ad);
 
 console.log("2. dizilim");
@@ -232,6 +280,14 @@ kontrol("her uye zeminde ve boyu bos", h.zeminde);
 kontrol("agac gozu atlaniyor: kutugun icinde uye yok", h.kutukte === 0, String(h.kutukte));
 kontrol("kat yazilmazsa ovanin seviyesi (1.0)", JSON.stringify(h.kat) === "[1]", JSON.stringify(h.kat));
 kontrol("agacli alana 25 goz sigmiyor: HATA", h.dolu_alan);
+
+console.log("3b. ova");
+kontrol("bloklarin bittigi yerde uyeler ufuk duzleminde (kat 0,9)", JSON.stringify(r.ova.kat) === "[0.9]",
+        JSON.stringify(r.ova.kat));
+kontrol("film aracinin zemini ovada 0,9, aktor dusmuyor", r.ova.zemin === 0.9 && r.ova.durdu === 0.9,
+        JSON.stringify([r.ova.zemin, r.ova.durdu]));
+console.log("4b. yol");
+kontrol("yuruyen zombilerin yolu duran creeperlara >= 1,1 blok", r.yol >= 1.1 - 1e-6, String(r.yol));
 
 console.log("4. ilerleme");
 const i = r.ilerleme;
@@ -260,6 +316,9 @@ kontrol("yer denetimi kalkinca agacli alana 25 goz siginiyor ve uye kutuge giriy
 kontrol("sira gecikmesi tersine donunce on sira once kalkmiyor", r.mut.sira === false, String(r.mut.sira));
 kontrol("gruplar arasi ara denetimi kalkinca uyeler ic ice", r.mut.ara < 0, String(r.mut.ara));
 kontrol("adim sesinde kok N kalkinca ses bolunmuyor", r.mut.ses === 0.5, String(r.mut.ses));
+kontrol("yol denetimi kalkinca zombiler creeperlarin icinden geciyor", r.mut.yol < 1.1, String(r.mut.yol));
+kontrol("ufuk zemini kalkinca ovadaki aktor dusuyor ve ordu HATA veriyor",
+        r.mut.ova_zemin < -60 && r.mut.ova_ordu === true, JSON.stringify([r.mut.ova_zemin, r.mut.ova_ordu]));
 
 console.log(hata ? "\n>>> SORUN VAR" : "\n>>> Ordu: tek satirla kuruluyor, zeminde ve aralikli, onden arkaya yuruyor, film araci uyeleri goruyor");
 process.exit(hata ? 1 : 0);

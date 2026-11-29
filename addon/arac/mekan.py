@@ -36,6 +36,7 @@ import blok_kur  # noqa: E402
 
 ADIM = 0.6                  # Minecraft: yurunerek cikilan en yuksek basamak (blok)
 YOK = -64.0                 # altinda hic yuzey yoksa (dunyanin disi)
+UFUK_UZAK = 400.0           # cizilen ufuk duzleminin dis siniri (blok, merkezden)
 # uzerine basilamayan, gorusu de kesmeyen sekiller (blok_kur.sekil)
 GECIRGEN = {"carpraz", "sarmasik", "su", "nilufer", "gecit", "mesale", "fener", "kapi", "bolme",
             "merdiven", "saksi", "can"}
@@ -126,6 +127,21 @@ class Mekan:
     def zemin(self, x, y, ust=None, yari=0.3, t=None):
         """Ayak izinin dort kosesinin en yuksek yuzeyi (Minecraft gibi)."""
         return max(self.yuzey(x + dx, y + dy, ust, t) for dx in (-yari, yari) for dy in (-yari, yari))
+
+    def ufuk_yuksekligi(self, x, y):
+        """(x, y) cizilen ufuk duzleminin ustundeyse duzlemin yuksekligi,
+        degilse None. Bloklarin bittigi yerde zemin bu duzlem (2026-11-29,
+        kullanici: "orduyu buyut, bayagi buyuk olsun" -- ordu surun disindaki
+        26 blokluk cimen seridine sigmiyordu). Yalniz aktorun zemini icin:
+        patlama, gorus ve kamera denetimi bloklara bakmaya devam ediyor."""
+        u = self.ufuk
+        if not u:
+            return None
+        if u["tur"] == "kare":
+            ic = u["a"] <= x <= u["u"] and -u["u"] <= y <= -u["a"]
+            return None if ic or abs(x) > UFUK_UZAK or abs(y) > UFUK_UZAK else u["h"]
+        d = math.hypot(x, y)
+        return u["h"] if u["r"] - 1e-9 <= d <= UFUK_UZAK else None
 
     def kati_mi(self, p, saydam_gecer=True, t=None):
         """Blender noktasi p bir blogun kati kutusunun icinde mi."""
@@ -390,7 +406,7 @@ def yukle(senaryo):
     return sonuc
 
 
-def ufuk_ormesi(ufuk, uzak=400.0, dilim=96):
+def ufuk_ormesi(ufuk, uzak=UFUK_UZAK, dilim=96):
     """Mekanin disinda duz zemin: (koseler, yuzler), Blender eksenlerinde.
     Ortasi bos (suyun ustunu ortmesin): kare cerceve ya da halka."""
     h = ufuk["h"]

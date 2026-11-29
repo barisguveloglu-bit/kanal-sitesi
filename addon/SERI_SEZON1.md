@@ -864,6 +864,12 @@ mikrofonla anlattı, özeti onayladı):**
   (oyunda çapraz); Ice-man beklerken asayı yanında dik tutar, `asa_kaldir` ile başının üstüne
   kaldırır, `asa_parla` ile küre parlar. Dizilim, tutuş ve parlama Claude'un önerisi; ilk sahne
   önizlemesinde kullanıcıya sunulacak. Asayla dövüş (asa seti) 3.–4. partta.
+  **Ordu büyük (kullanıcı, 2026-11-29, 123 yaratıklı önizlemeye bakınca):**
+  *"Orduyu azıcık daha büyüt, bayağı büyük yani olsun."* Ordu surun dışındaki
+  26 blokluk çimen şeridine sığmıyordu; artık blokların ötesindeki ovada (ufuk
+  düzlemi) de duruyor. Deneme: 780 yaratık (100 creeper önde, 400 zombi, 200
+  iskelet arkada, 80 örümcek iki yanda); sayı ve dizilim Claude'un önerisi,
+  kesin sayı 2. sahne yazılırken.
 
 - **Kulübeye eklenenler (kullanıcı):** asıl kulübede olmayan **yatak** ve
   **kitaplık** bizim eklememiz — kulübe *"bunlar eklenmiş şekilde"* olacak.

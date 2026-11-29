@@ -800,8 +800,13 @@ kaydından; kilit `test/alin.mjs`.
   (dizilim, bekleme, önden arkaya ilerleme). Üyeler senaryoya **yazılmaz**: film
   aracı, sürü ve ses `ordu.aktorler` / `ordu.olaylar`'dan okur. `senaryo["aktorler"]`'i
   doğrudan okuyan yeni kod yazma, `OR.aktorler(senaryo)` kullan. Blok mekânda her
-  gözün ve yolun zemini denetlenir; bloklar bittiği yerde (ufuk) üye HATA. Kilit
-  `test/ordu.mjs`.
+  gözün ve yolun zemini denetlenir. Bloklar bittiği yerde zemin çizilen ufuk
+  düzlemi (kullanıcı: *"orduyu azıcık daha büyüt, bayağı büyük olsun"*; ordu 26
+  blokluk çimen şeridine sığmıyordu): `mekan.ufuk_yuksekligi`, yalnız aktörün
+  zemini için (`blender_film.zemin_yuksekligi`); patlama, görüş ve kamera
+  denetimi bloklara bakmaya devam ediyor. Yürüyen üyenin yolu başka grupların
+  üyelerine karşı da denetlenir (gruplar yazıldığı sırayla yerleşir: önce duran
+  grup). Kilit `test/ordu.mjs`.
 - `addon/arac/asa_ayisigi.py`: Ay Işığı Asası oyundaki 32×32 çizimin aynısı, filmde
   sapı dik. **Dönüş küplerde, kemikte değil:** film aracı silahın kendi kemiğinin
   dönüşünü sıfırlıyor (`kemik_kupleri`). Asalı, setsiz aktörün taban duruşu

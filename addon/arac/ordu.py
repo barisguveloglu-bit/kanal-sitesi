@@ -31,10 +31,13 @@ Senaryo (senaryo duzeyinde; tek grup ya da liste):
   kat       uyelerin bastigi yukseklik; yazilmazsa blok mekanda merkezin
             cevresinin en sik yuzeyi, mekansiz 0.
 
-Blok mekanda her uyenin yeri ve yolu denetlenir: ayak izinin zemini kat'ta
-olmali (agac kutugu, ev, sur degil) ve boyu boyunca blok olmamali. Uygun
-olmayan goz atlanir; yetmezse HATA. Bloklarin bittigi yer (hanedanda surun
-28 blok disi) zemin degil: ufuk duzlemi yalniz cizim, uye orada dusardi.
+Blok mekanda her uyenin yeri ve yolu denetlenir: ayak izinin zemini kat'tan
+en cok bir adim uzak olmali ve boyu boyunca blok olmamali (agac kutugu, ev,
+sur). Uygun olmayan goz atlanir; yetmezse HATA. Bloklarin bittigi yerde
+(hanedanda surun 28 blok disi) zemin cizilen ufuk duzlemi (0,9; merkezden
+400 bloga kadar): kullanici (2026-11-29) "orduyu azicik daha buyut, bayagi
+buyuk olsun" dedi, ordu 26 blokluk cimen seridine sigmiyordu. Her uyenin
+"kat"i kendi zemini. Ufkun disi (400 blok) HATA.
 """
 import json
 import math
@@ -157,32 +160,73 @@ def _zemin_seviyesi(M, x, y, r=3):
     return max(say, key=lambda h: (say[h], -h))
 
 
-def yer_uygun(M, x, y, kat, tur):
-    """Uye (x, y)'de durabilir mi: ayak izinin zemini kat'ta, boyu bos."""
+ADIM = 0.6              # blok: uyenin kat'tan en cok bu kadar yukari/asagi basabildigi (mekan.ADIM)
+
+
+def yer(M, x, y, kat, tur):
+    """Uyenin (x, y)'de durdugu yukseklik ya da None. Ayak izinin altinda
+    blok varsa en yuksek yuzey (kat'tan en cok ADIM uzak); hic blok yoksa
+    cizilen ufuk duzlemi (mekan.ufuk_yuksekligi; 2026-11-29: buyuk ordu
+    bloklarin otesindeki ovada). Boyu boyunca blok olmamali (agac kutugu,
+    ev, sur)."""
     yari = YARI[tur]
     if M is None:
-        return True
-    if abs(M.zemin(x, y, kat, yari) - kat) > 1e-6:
-        return False
+        return kat
+    z = M.zemin(x, y, kat, yari)
+    if z <= -63.0:
+        hs = {M.ufuk_yuksekligi(x + dx, y + dy) for dx in (-yari, yari) for dy in (-yari, yari)}
+        if None in hs or len(hs) != 1:
+            return None
+        z = hs.pop()
+    if abs(z - kat) > ADIM + 1e-9:
+        return None
     for h in (0.3, 1.0, BOY[tur] - 0.1):
         for dx in (-yari, 0.0, yari):
             for dy in (-yari, 0.0, yari):
-                if M.kati_mi((x + dx, y + dy, kat + h), saydam_gecer=False):
-                    return False
-    return True
+                if M.kati_mi((x + dx, y + dy, z + h), saydam_gecer=False):
+                    return None
+    return z
 
 
-def _yol_uygun(M, p, s, kat):
+def yer_uygun(M, x, y, kat, tur):
+    return yer(M, x, y, kat, tur) is not None
+
+
+def _yol_uygun(M, p, s, z0):
+    """Ilerleme yolu: her ornekte durulabilir ve ardisik yukseklik farki <= ADIM."""
     on = on_yon(s["yon"])
     x, y = p
+    onceki = z0
     for i in s["ilerle"]:
         n = max(1, int(math.ceil(abs(i["yol"]) / YOL_ADIM)))
         for k in range(1, n + 1):
             d = i["yol"] * k / n
-            if not yer_uygun(M, x + on[0] * d, y + on[1] * d, kat, s["tur"]):
+            z = yer(M, x + on[0] * d, y + on[1] * d, onceki, s["tur"])
+            if z is None:
                 return False
+            onceki = z
         x, y = x + on[0] * i["yol"], y + on[1] * i["yol"]
     return True
+
+
+def _parca_uzakligi(p0, p1, q0, q1):
+    """Iki dogru parcasi (2B) arasindaki en kisa uzaklik (nokta = sifir boy)."""
+    def nokta_parca(p, a, b):
+        ab = (b[0] - a[0], b[1] - a[1])
+        L = ab[0] * ab[0] + ab[1] * ab[1]
+        u = 0.0 if L == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1]) / L))
+        return math.hypot(p[0] - a[0] - ab[0] * u, p[1] - a[1] - ab[1] * u)
+    d1 = (p1[0] - p0[0], p1[1] - p0[1])
+    d2 = (q1[0] - q0[0], q1[1] - q0[1])
+    den = d1[0] * d2[1] - d1[1] * d2[0]
+    if abs(den) > 1e-12:
+        r = (q0[0] - p0[0], q0[1] - p0[1])
+        t = (r[0] * d2[1] - r[1] * d2[0]) / den
+        u = (r[0] * d1[1] - r[1] * d1[0]) / den
+        if 0.0 <= t <= 1.0 and 0.0 <= u <= 1.0:
+            return 0.0                                   # kesisiyor
+    return min(nokta_parca(p0, q0, q1), nokta_parca(p1, q0, q1),
+               nokta_parca(q0, p0, p1), nokta_parca(q1, p0, p1))
 
 
 def _mekan(senaryo):
@@ -195,7 +239,12 @@ def _uret(senaryo):
     sure = float(senaryo.get("sure", 0.0))
     M = _mekan(senaryo)
     aktorler, olaylar, ozet = {}, [], []
-    dolu = [(v["konum"][0], v["konum"][1], INSAN_ARA) for v in yazili.values() if v.get("konum")]
+    # dolu: (grup, baslangic, bitis, ara). Yuruyen uye bir parca, duran bir nokta.
+    # 2026-11-29 (buyuk ordu denemesi): yol yalniz bloklara karsi denetleniyordu;
+    # one yuruyen zombiler onlerindeki creeper grubunun icine girdi, film araci
+    # onlari temas noktasinda durdurdu (hareket denetimi 19 ani_kalkis).
+    dolu = [("_yazili", (v["konum"][0], v["konum"][1]), (v["konum"][0], v["konum"][1]), INSAN_ARA)
+            for v in yazili.values() if v.get("konum")]
     for g in _gruplar(senaryo):
         s = ayar(g)
         ad, tur = s["ad"], s["tur"]
@@ -204,36 +253,44 @@ def _uret(senaryo):
         if kat is None:
             kat = (_zemin_seviyesi(M, *s["merkez"]) if M is not None else 0.0)
             if kat is None:
+                kat = M.ufuk_yuksekligi(*s["merkez"])        # bloklarin otesi: ufuk duzlemi
+            if kat is None:
                 raise ValueError("ordu %s: merkezin cevresinde zemin yok (%.1f, %.1f)" % ((ad,) + tuple(s["merkez"])))
         kat = float(kat)
         on, sg = on_yon(s["yon"]), sag_yon(s["yon"])
         hucre = gozler(s)
         rnd.shuffle(hucre)
         alinan = []
+        toplam_yol = sum(i["yol"] for i in s["ilerle"])
         for j, u, v in hucre:
             if len(alinan) == s["sayi"]:
                 break
             x = s["merkez"][0] + sg[0] * u + on[0] * v + rnd.uniform(-s["sapma"], s["sapma"])
             y = s["merkez"][1] + sg[1] * u + on[1] * v + rnd.uniform(-s["sapma"], s["sapma"])
             ara = EN_AZ_ARA[tur]
-            if any(math.hypot(x - a, y - b) < max(ara, r) - 1e-9 for a, b, r in dolu):
+            son_ = (x + on[0] * toplam_yol, y + on[1] * toplam_yol)
+            # ayni grup: baslangicta ara (hiz ayni, sira gecikmesi araligi buyutur);
+            # baska grup ve yazili aktor: yol boyunca ara
+            if any((math.hypot(x - p0[0], y - p0[1]) if g == ad else _parca_uzakligi((x, y), son_, p0, p1))
+                   < max(ara, r) - 1e-9 for g, p0, p1, r in dolu):
                 continue
-            if not (yer_uygun(M, x, y, kat, tur) and _yol_uygun(M, (x, y), s, kat)):
+            z = yer(M, x, y, kat, tur)
+            if z is None or not _yol_uygun(M, (x, y), s, z):
                 continue
-            alinan.append((j, round(x, 4), round(y, 4)))
-            dolu.append((x, y, ara))
+            alinan.append((j, round(x, 4), round(y, 4), z))
+            dolu.append((ad, (x, y), son_, ara))
         if len(alinan) < s["sayi"]:
             raise ValueError("ordu %s: alanda %d uygun yer var, %d istendi (agac, bina, zeminsiz yer ya "
                              "da baska aktor; alani buyut ya da sayiyi azalt)" % (ad, len(alinan), s["sayi"]))
         alinan.sort(key=lambda a: (a[0], a[1], a[2]))     # adlar onden arkaya
-        en_arka = max(j for j, _, _ in alinan)
-        for n, (j, x, y) in enumerate(alinan):
+        en_arka = max(a[0] for a in alinan)
+        for n, (j, x, y, z) in enumerate(alinan):
             uad = "%s%03d" % (ad, n)
             if uad in yazili or uad in aktorler:
                 raise ValueError("ordu %s: %s adinda aktor zaten var" % (ad, uad))
             aktorler[uad] = {"yaratik": tur, "asama": rnd.choice(s["asama"]), "konum": [x, y],
                              "bak": round(s["yon"] + rnd.uniform(-s["bakis"], s["bakis"]), 3),
-                             "kat": kat, "_ordu": {"grup": ad, "sayi": s["sayi"]}}
+                             "kat": float(z), "_ordu": {"grup": ad, "sayi": s["sayi"]}}
             # ilerleme: on sira once kalkar, hiz herkese ayni
             yuruyus, p = [], [x, y]
             for i in s["ilerle"]:
