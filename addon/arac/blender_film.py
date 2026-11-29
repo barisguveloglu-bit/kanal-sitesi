@@ -72,6 +72,7 @@ import ordu as OR  # noqa: E402
 import asa_ayisigi as AS  # noqa: E402
 import omer_zirh as OZ  # noqa: E402
 import kar_ortusu as KO  # noqa: E402
+import olum as OL  # noqa: E402
 
 KOK = B.KOK
 ANIM_WOM = "Simsek_Kol_Kaynak/animations/wom_kilic.animation.json"
@@ -437,6 +438,11 @@ class Aktor:
         # yanlis tur ya da asama cizim baslamadan HATA. Yaratigin dovus seti
         # yok (yazilmadikca): bekleme durusu dinlenme pozu, saldirisi kolda.
         self.yaratik = YF.yaratik_ayari(v)
+        # can (olum.py): yalniz yaratikta; oka vurulunca azalir, bitince olur
+        # (yan yatar, kirmizi, 1 sn sonra puf). "can" insanda HATA.
+        can_ = OL.can_ayari(v, self.yaratik)
+        self.can = OL.Can(self.yaratik["tur"], can_) if self.yaratik else None
+        self.puf_yapildi = False
         if self.yaratik:
             self.set = v.get("set")
         else:
@@ -581,6 +587,9 @@ def zemin_yuksekligi(senaryo, x, y, t, yari=AYAK_YARI, ust=None):
 
 
 DUSUS_SES = {"dus": 0.55, "diz_cok": 0.55, "yuzustu": 0.7, "bayil": 0.8}
+# olen yaratigin bu anahtarlari tasiyan olaylari sessizce duser (yuruyus, bakis);
+# baska anahtar (ok, patla, tisla, saldir...) HATA: olu yaratik yapamaz
+OLU_SESSIZ = ("t", "aktor", "git", "adim", "kos", "varinca_bak", "bak", "bak_bas", "_ordu")
 PARCA_BOY = 0.5              # yerden kopan toprak parcasi (blok)
 
 
@@ -824,6 +833,13 @@ def zaman_cizelgesi(senaryo, setler, anims, suz=True, harita=None, oklar=None):
                 sg = sag_yon(h.aci)
                 yan = max(-1.0, min(1.0, -(on[0] * sg[0] + on[1] * sg[1])))
                 h.irkilmeler.append({"guc": 0.8, "yan": round(yan, 4), "bas": t_})
+        if h.can is not None:
+            # olum.py: oyunun ok hasari (hiz * 2, kritikte ek), koruma suresi,
+            # zirh; can biterse olur (hareketi durur, yan yatar, 1 sn sonra puf)
+            h.can.vur(t_, OL.ok_hasari(hiz, getattr(ok, "kritik", False), ok.ad))
+            if h.can.olum is not None:
+                h.yuru, h.eylem, h.zipla = None, None, None
+                h.yuru_v, h.hedef_aci = 0.0, None
 
     def ok_savustu(s_, ok, nokta, t_):
         """ok savusturuldu: buz kiriklari, savusturan hafif sarsilir"""
@@ -934,6 +950,14 @@ def zaman_cizelgesi(senaryo, setler, anims, suz=True, harita=None, oklar=None):
             if "aktor" not in o:
                 continue                      # sahne olayi (kapi, goz): Blender kurucusu okur
             a = aktorler[o["aktor"]]
+            if a.can is not None and a.can.olum is not None and o["t"] > a.can.olum + 1e-9:
+                # olen yaratik: yuruyus, bakis ve uretecin (ordu, suru) olaylari
+                # sessizce duser; elle yazilmis bir eylem yapilamaz
+                eylem_ = sorted(k_ for k_ in o if k_ not in OLU_SESSIZ)
+                if eylem_ and "_ordu" not in o and "_suru" not in o:
+                    raise ValueError("%s %.3f sn'de oldu (oka vuruldu); %.3f sn'deki olayi yapamaz: %s"
+                                     % (a.ad, a.can.olum, o["t"], ", ".join(eylem_)))
+                continue
             if "bak" in o:
                 h = o["bak"]
                 if isinstance(h, str):
@@ -1095,6 +1119,8 @@ def zaman_cizelgesi(senaryo, setler, anims, suz=True, harita=None, oklar=None):
         # ---- hareket ----
         for a in aktorler.values():
             onceki = list(a.poz)
+            if a.can is not None and a.can.olum is not None:
+                a.yuru, a.eylem, a.zipla, a.hedef_aci = None, None, None, None
             e = a.eylem
             if e and "kacin" in e:
                 u = min(1.0, (t - e["bas"]) / e["sure"])
@@ -1281,6 +1307,17 @@ def zaman_cizelgesi(senaryo, setler, anims, suz=True, harita=None, oklar=None):
                     ek_["inis"] = [dict(r) for r in a.inisler]
                     ek_["bob"] += sum(H.inis_cokmesi(t - r["bas"], r["guc"], a.olcek, bool(a.diz))[0]
                                       for r in a.inisler)
+            if a.can is not None:
+                # olum.py: kirmizi (hurtTime/deathTime), yan yatis, 20 tikte puf
+                kal_ = a.can.kaldirilma()
+                if kal_ is not None and t >= kal_ - 1e-9 and not a.puf_yapildi:
+                    a.puf_yapildi = True
+                    a.gorunur = False
+                    en_, boy_, _ = OK.boyut(a)
+                    efektler.append({"t": kal_, "tur": "puf", "nokta": [a.poz[0], a.poz[1], a.z],
+                                     "en": en_, "boy": boy_, "kim": a.ad})
+                ek_["kirmizi"] = a.can.kirmizi_mi(t)
+                ek_["olum"] = round(a.can.devrilme(t), 4)
             a.kayit.append(dict(ek_, **{"t": t, "x": a.poz[0], "y": a.poz[1], "z": a.z, "aci": a.aci,
                             "eylem": dict(a.eylem) if a.eylem and "anim" in a.eylem else None,
                             "tepki": [dict(r) for r in a.tepki], "mesafe": a.mesafe,
@@ -1901,9 +1938,10 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
     malz = {}
 
     tislama_dugum = {}         # aktor -> (karisim faktoru soketi): creeper tislamasi
+    kirmizi_dugum = {}         # aktor -> kirmizi katmanin faktoru (olum.py)
 
-    def doku_malzemesi(yol, renk=None, isik=0.0, isik_yol=None, tislama_yol=None, ozel=None):
-        anahtar = (yol, renk, isik, isik_yol, tislama_yol, ozel)
+    def doku_malzemesi(yol, renk=None, isik=0.0, isik_yol=None, tislama_yol=None, ozel=None, kirmizi=False):
+        anahtar = (yol, renk, isik, isik_yol, tislama_yol, ozel, kirmizi)
         if anahtar in malz:
             return malz[anahtar]
         m = bpy.data.materials.new(os.path.basename(yol))
@@ -1920,6 +1958,24 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
         tex.image = bpy.data.images.load(dosya)
         tex.interpolation = "Closest"
         cikis = tex.outputs["Color"]
+        if kirmizi:
+            # olum.py: oyunun kirmizi katmani (entity.fsh: mix(katman, renk, 178/255)).
+            # Oyun karisimi ekranin sRGB degerinde yapiyor: once 1/2,2 gama, sonra
+            # geri (sRGB egrisinin gama 2,2 yaklasimi). Faktor 0 ya da KIRMIZI_PAYI.
+            g1 = n.nodes.new("ShaderNodeGamma")
+            g1.inputs["Gamma"].default_value = 1.0 / 2.2
+            kx = n.nodes.new("ShaderNodeMix")
+            kx.data_type = "RGBA"
+            ks = {x.identifier: x for x in kx.inputs}
+            ks["Factor_Float"].default_value = 0.0
+            ks["B_Color"].default_value = (1.0, 0.0, 0.0, 1.0)
+            g2 = n.nodes.new("ShaderNodeGamma")
+            g2.inputs["Gamma"].default_value = 2.2
+            n.links.new(cikis, g1.inputs["Color"])
+            n.links.new(g1.outputs["Color"], ks["A_Color"])
+            n.links.new([x for x in kx.outputs if x.identifier == "Result_Color"][0], g2.inputs["Color"])
+            cikis = g2.outputs["Color"]
+            kirmizi_dugum[ozel] = ks["Factor_Float"]
         n.links.new(cikis, bsdf.inputs["Base Color"])
         n.links.new(tex.outputs["Alpha"], bsdf.inputs["Alpha"])
         bsdf.inputs["Roughness"].default_value = 0.95
@@ -2016,6 +2072,8 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
             form_modelleri[anahtar] = B.Model(aktor_geosu(geo, geo_ince, ince, a.form, a.diz))
         return form_modelleri[anahtar]
     aktor_ince = {ad: ince_mi(a) for ad, a in aktorler.items()}
+    # oka vurulup kirmizi yanan yaratiklar kendi malzemesini alir (olum.py)
+    kirmizi_aktor = {ad for ad, a in aktorler.items() if any(k.get("kirmizi") for k in a.kayit)}
     kok_nesne = {}
     kemik_nesne = {}
     silah_nesneleri = {}
@@ -2089,9 +2147,11 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
                 lay = me.uv_layers.new()
                 for j, dd in enumerate(lay.data):
                     dd.uv = uv[j]
-                ozel_ = ad if tislama_yol else ("asa_" + ad if sira == silah_sira and asa_parlar else None)
+                # elde tutulan esya kirmizi yanmaz (ItemInHandLayer: NO_OVERLAY)
+                kirmizi_ = sira != silah_sira and ad in kirmizi_aktor
+                ozel_ = ad if (tislama_yol or kirmizi_) else ("asa_" + ad if sira == silah_sira and asa_parlar else None)
                 me.materials.append(doku_malzemesi(doku, isik=isik, isik_yol=isik_yol, tislama_yol=tislama_yol,
-                                                   ozel=ozel_))
+                                                   ozel=ozel_, kirmizi=kirmizi_))
                 if sira == silah_sira and asa_parlar:
                     asa_malzeme[ad] = me.materials[0]
                 ob = bpy.data.objects.new("%s_%s_m" % (ad, kem), me)
@@ -2402,7 +2462,12 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
             kendi_kemik = [kem for kem in aktor_model[ad].kemik
                            if not kem.startswith(("kristal_", "buz_"))]
             onceki_tis = None
+        onceki_kirmizi = None
+        # olen yaratigin kendi pozu (sisme, kollar) olum aninda donar (oyunda
+        # Creeper.tick yalniz isAlive iken sisirir; yapay zeka durur)
+        olum_t = a.can.olum if a.can is not None else None
         for f, k in enumerate(a.kayit[:len(kam_iz)]):
+            t_poz = k["t"] if olum_t is None else min(k["t"], olum_t)
             # adim cokmesi (akici): sert bacak acilinca govde iner, iki ayak yerde.
             # Dort ayakli yaratikta yok (insan adiminin olcusu).
             bob = 0.0 if (yr and not yr["insansi"]) else k.get("bob", 0.0)
@@ -2412,7 +2477,16 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
             if kok in unwrap_euler:
                 z_ = unwrap_euler[kok] + ((z_ - unwrap_euler[kok] + math.pi) % (2 * math.pi) - math.pi)
             unwrap_euler[kok] = z_
-            tampona(kok, "rotation_euler", f + 1, (0, 0, z_))
+            if k.get("olum"):
+                # olum.py: YP(180 - govde) sonra ZP(aci): yaratik SOL yanina yatar,
+                # ayak ortasi (kok) etrafinda. Yerel ileri +Y, sag +X: -Y donusu.
+                tampona(kok, "rotation_euler", f + 1, (0, -math.radians(k["olum"]), z_))
+            else:
+                tampona(kok, "rotation_euler", f + 1, (0, 0, z_))
+            if ad in kirmizi_dugum and k.get("kirmizi", False) != onceki_kirmizi:
+                kirmizi_dugum[ad].default_value = OL.KIRMIZI_PAYI if k.get("kirmizi") else 0.0
+                kirmizi_dugum[ad].keyframe_insert("default_value", frame=f + 1)
+                onceki_kirmizi = k.get("kirmizi", False)
             if k["gorunur"] != onceki_g:
                 # gizle/goster: kok olcegi 0/1, iki ardisik karede (ara olcek yok)
                 kok.scale = (1, 1, 1) if onceki_g in (None, True) else (0, 0, 0)
@@ -2436,11 +2510,12 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
                 bas_ = k.get("bas", (0.0, 0.0))
                 if yr["tur"] == "creeper":
                     p_ = YF.creeper_pozu(kon_, hiz_, bas_)
-                    s_ = YF.sisme(k["t"], senaryo.get("olaylar", []), ad)
+                    s_ = YF.sisme(t_poz, senaryo.get("olaylar", []), ad)
                     sx_, sy_ = YF.sisme_olcegi(s_)
                     olc_ = {"root": (sx_, sy_, sx_)}
                     if ad in tislama_dugum:
-                        tis = YF.yanip_sonme(s_)
+                        # kirmiziyken beyaz yanip sonme gorunmez (OverlayTexture: v = 3)
+                        tis = 0.0 if k.get("kirmizi") else YF.yanip_sonme(s_)
                         if tis != onceki_tis:
                             tislama_dugum[ad].default_value = tis
                             tislama_dugum[ad].keyframe_insert("default_value", frame=f + 1)
@@ -2454,7 +2529,7 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
             else:
                 if yr:
                     kemikler_a = [kem for kem in kemikler_a if kem in kn]
-                    ezme = YF.kol_ezmesi(yr, k["t"], senaryo.get("olaylar", []), ad, k.get("bas", (0.0, 0.0)))
+                    ezme = YF.kol_ezmesi(yr, t_poz, senaryo.get("olaylar", []), ad, k.get("bas", (0.0, 0.0)))
                 poz, katman = kare_pozu(a, k, kemikler_a, anims_a, setler)
                 ekler = kare_ekleri(a, k, katman)
             son_kol = {}
@@ -2583,6 +2658,8 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
     kam = bpy.data.objects.new("kamera", bpy.data.cameras.new("kamera"))
     sc.collection.objects.link(kam)
     sc.camera = kam
+    # olen yaratigin "puf"u (olum.py): kameraya donuk parcaciklar, kamera kurulunca
+    puf_kur(bpy, efektler, harita, kam)
     kam.data.clip_start = 0.05
     rnd = random.Random(7)
     sars_kare = [kare_bul(harita, s) for s in sarsinti]
@@ -4675,6 +4752,139 @@ def toz_kur(bpy, e, kare, fps):
             gur.inputs["W"].keyframe_insert("default_value", frame=fk)
         t += 1.0 / fps
     return ob
+
+
+def puf_atlasi(bpy):
+    """generic_7 .. generic_0 (poof.json sirasi) yan yana 64 x 8 atlas, bellekte.
+    Dokular MCprep'in (Mojang): cizim aninda okunur, depoya girmez."""
+    if "puf_atlas" in bpy.data.images:
+        return bpy.data.images["puf_atlas"]
+    klasor = os.path.join(os.path.dirname(MCPREP_DOKU), "particle")
+    at = bpy.data.images.new("puf_atlas", width=8 * OL.PUF_KARE, height=8, alpha=True)
+    px = [0.0] * (8 * OL.PUF_KARE * 8 * 4)
+    for kare in range(OL.PUF_KARE):
+        im = bpy.data.images.load(os.path.join(klasor, "generic_%d.png" % (OL.PUF_KARE - 1 - kare)))
+        kp = list(im.pixels)
+        for y in range(8):
+            for x in range(8):
+                for c in range(4):
+                    px[((y * 8 * OL.PUF_KARE) + kare * 8 + x) * 4 + c] = kp[(y * 8 + x) * 4 + c]
+        bpy.data.images.remove(im)
+    at.pixels = px
+    at.pack()
+    return at
+
+
+def puf_kur(bpy, efektler, harita, kam):
+    """Olen yaratigin puf parcaciklari (olum.puf): oyunun 20 parcacigi, her biri
+    kameraya donuk kare (Minecraft'ta da kamera yonunde), boyu kenar, rengi gri,
+    kare kare generic_7 -> generic_0. Atlastaki kare nesne renginin R'sinde
+    (kare / 8), gri G'de: tek malzeme. Konum ve kare hikaye zamaninda."""
+    pufler = [e for e in efektler if e["tur"] == "puf"]
+    if not pufler:
+        return
+    at = puf_atlasi(bpy)
+    m = bpy.data.materials.new("puf")
+    m.use_nodes = True
+    nt = m.node_tree
+    for nd in list(nt.nodes):
+        if nd.type != "OUTPUT_MATERIAL":
+            nt.nodes.remove(nd)
+    cikis = [nd for nd in nt.nodes if nd.type == "OUTPUT_MATERIAL"][0]
+    uv = nt.nodes.new("ShaderNodeTexCoord")
+    oi = nt.nodes.new("ShaderNodeObjectInfo")
+    ay = nt.nodes.new("ShaderNodeSeparateXYZ")
+    ar = nt.nodes.new("ShaderNodeSeparateColor")
+    topla = nt.nodes.new("ShaderNodeMath")
+    topla.operation = "ADD"
+    bol = nt.nodes.new("ShaderNodeMath")
+    bol.operation = "DIVIDE"
+    bol.inputs[1].default_value = float(OL.PUF_KARE)
+    taban = nt.nodes.new("ShaderNodeMath")
+    taban.operation = "MULTIPLY"
+    taban.inputs[1].default_value = float(OL.PUF_KARE)
+    bir = nt.nodes.new("ShaderNodeCombineXYZ")
+    tx = nt.nodes.new("ShaderNodeTexImage")
+    tx.image = at
+    tx.interpolation = "Closest"
+    tx.extension = "CLIP"
+    carp = nt.nodes.new("ShaderNodeMix")
+    carp.data_type = "RGBA"
+    carp.blend_type = "MULTIPLY"
+    cs = {x.identifier: x for x in carp.inputs}
+    cs["Factor_Float"].default_value = 1.0
+    # oyunda parcacik yonlu golgelenmez (yalniz isik seviyesi): kameraya donuk
+    # kare isigi arkadan alinca kararmasin diye yayinik + gecirgen yari yariya
+    dif = nt.nodes.new("ShaderNodeBsdfDiffuse")
+    gec = nt.nodes.new("ShaderNodeBsdfTranslucent")
+    ikisi = nt.nodes.new("ShaderNodeMixShader")
+    ikisi.inputs["Fac"].default_value = 0.5
+    sef = nt.nodes.new("ShaderNodeBsdfTransparent")
+    kar = nt.nodes.new("ShaderNodeMixShader")
+    # u = (uv.x + kare) / 8; kare = R * 8 (R anahtarli: kare / 8 + 1/16)
+    nt.links.new(uv.outputs["UV"], ay.inputs["Vector"])
+    nt.links.new(oi.outputs["Color"], ar.inputs["Color"])
+    nt.links.new(ar.outputs["Red"], taban.inputs[0])
+    flo = nt.nodes.new("ShaderNodeMath")
+    flo.operation = "FLOOR"
+    nt.links.new(taban.outputs["Value"], flo.inputs[0])
+    nt.links.new(ay.outputs["X"], topla.inputs[0])
+    nt.links.new(flo.outputs["Value"], topla.inputs[1])
+    nt.links.new(topla.outputs["Value"], bol.inputs[0])
+    nt.links.new(bol.outputs["Value"], bir.inputs["X"])
+    nt.links.new(ay.outputs["Y"], bir.inputs["Y"])
+    nt.links.new(bir.outputs["Vector"], tx.inputs["Vector"])
+    gri = nt.nodes.new("ShaderNodeCombineColor")
+    nt.links.new(ar.outputs["Green"], gri.inputs["Red"])
+    nt.links.new(ar.outputs["Green"], gri.inputs["Green"])
+    nt.links.new(ar.outputs["Green"], gri.inputs["Blue"])
+    nt.links.new(tx.outputs["Color"], cs["A_Color"])
+    nt.links.new(gri.outputs["Color"], cs["B_Color"])
+    renk_ = [x for x in carp.outputs if x.identifier == "Result_Color"][0]
+    nt.links.new(renk_, dif.inputs["Color"])
+    nt.links.new(renk_, gec.inputs["Color"])
+    nt.links.new(dif.outputs["BSDF"], ikisi.inputs[1])
+    nt.links.new(gec.outputs["BSDF"], ikisi.inputs[2])
+    nt.links.new(tx.outputs["Alpha"], kar.inputs["Fac"])
+    nt.links.new(sef.outputs["BSDF"], kar.inputs[1])
+    nt.links.new(ikisi.outputs["Shader"], kar.inputs[2])
+    nt.links.new(kar.outputs["Shader"], cikis.inputs["Surface"])
+    me = bpy.data.meshes.new("puf_kare")
+    me.from_pydata([(-0.5, -0.5, 0), (0.5, -0.5, 0), (0.5, 0.5, 0), (-0.5, 0.5, 0)], [], [(0, 1, 2, 3)])
+    lay = me.uv_layers.new()
+    for j, (u_, v_) in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))):
+        lay.data[j].uv = (u_, v_)
+    me.materials.append(m)
+    for e in pufler:
+        for j, p in enumerate(OL.puf(e["nokta"], e["en"], e["boy"], "%s:%s" % (e.get("kim", ""), e["t"]))):
+            iz = OL.puf_izi(p)
+            ob = bpy.data.objects.new("puf_%s_%d" % (e.get("kim", ""), j), me)
+            bpy.context.scene.collection.objects.link(ob)
+            ob.scale = (p["kenar"],) * 3
+            ob.visible_shadow = False                     # oyunda parcacigin golgesi yok
+            dk = ob.constraints.new("COPY_ROTATION")      # kamera yonunde (LOOKAT_XYZ degil)
+            dk.target = kam
+            ob.hide_render = True
+            ob.keyframe_insert("hide_render", frame=0)
+            onceki = None
+            for f, t in enumerate(harita):
+                an = OL.puf_anlik(p, iz, e["t"], t)
+                if an is None:
+                    if onceki is not None:
+                        ob.hide_render = True
+                        ob.keyframe_insert("hide_render", frame=f + 1)
+                        break
+                    continue
+                yer, kare = an
+                if onceki is None:
+                    ob.hide_render = False
+                    ob.keyframe_insert("hide_render", frame=f + 1)
+                ob.location = yer
+                ob.keyframe_insert("location", frame=f + 1)
+                # her karede: anahtarlar arasi dogrusal karisim kareyi erken degistirirdi
+                ob.color = ((kare + 0.5) / OL.PUF_KARE, p["gri"], 0.0, 1.0)
+                ob.keyframe_insert("color", frame=f + 1)
+                onceki = kare
 
 
 def kivilcim_kur(bpy, efektler, fps, doku_malzemesi, harita=None, zemin=None, vurgu=None):

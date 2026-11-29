@@ -910,6 +910,11 @@ geçidin yeri Claude'un önerisi. Önizleme `arac/kulube_onizle.py`, kilit
   karlı (kullanıcı: "Yollar, Çatılar"; `FILM_KARLANAN`): kar bloğun üstü açık yüzlerine iner, havada
   kar yok. Fenerlerin çevresi oyundaki gibi karsız. Yalnız çizim: kar zemin sayılmaz (oyunda da tek
   katman ayağı tutmuyor). Kar katmanı altındaki bloğun patlama grubuna girer. Kilit `test/kar_ortusu.mjs`.
+- **Can ve ölüm (2026-11-29, 6. madde):** `arac/olum.py`. Oka vurulan yaratık oyunun canı, ok hasarı,
+  zırhı ve koruma süresiyle can kaybeder, 10 tik kırmızı yanar; can bitince durur, sol yanına devrilir,
+  1 sn sonra "puf" diye kaybolur (sayılar Java 26.3 JAR'ından, REFERANS_MOJANG_KILAVUZ.md "Ölüm ve
+  yaralanma"). Ölen yaratığın yürüyüş, bakış ve üreteç olayları sessizce düşer; elle yazılmış eylemi
+  HATA. Ok ölmekte olanın içinden geçer. `"can"` yalnız yaratıkta. Kilit `test/olum.mjs`.
 
 **Akıcı hareket — `addon/arac/hareket.py` (v7.99.16).** Kullanıcı:
 *"robotik dövüşlerden ya da hareketlerden memnun değilim."* Senaryoda

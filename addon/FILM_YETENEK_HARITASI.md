@@ -56,6 +56,13 @@ her blok "başka sürümle çizilmiş" uyarısı verirdi). Eski ve yeni kod
     - Savuşturan 0,12 sn önce savunma duruşuna geçer (0,35 sn). Savuşturmada buz kırığı çıkar, savuşturan hafifçe ırkilir. Geri dönen ok atanını vurunca savuşturanın `dusur`u uygulanır.
     - Bilinmeyen aktör ya da aynı adlı iki ok çizimden önce HATA verir.
     - Sesler (2026-11-25, ilk yazışta oklar sessizdi): bırakışta ince savrulma, saplanınca yumuşak darbe ve buz çıtırtısı, savuşturmada metal tıngırtısı (kitaplıkta kiriş vızlaması yok).
+  - **Can ve ölüm (2026-11-29, `arac/olum.py`, kilit `test/olum.mjs`; Part 2 planı: okçular creeper'ları vuruyor, Pipos buz oklarını iskeletlere geri savuşturuyor):**
+    - Yaratığın canı oyununki (creeper, iskelet, zombi 20; örümcek 16; zombinin zırhı 2). Aktörde `"can": n` yazılırsa o; yalnız yaratıkta, insanda HATA.
+    - Ok hasarı oyunun formülüyle: `ceil(hız × 2)`; buz oku (~1,5 blok/tik) 3–4. Kritik ok (tam gerilmiş oyuncu yayı) ek alır; rastgelesi okun adından tohumlu.
+    - Son tam isabetten sonraki 10 tik içinde gelen ok yalnız aradaki fark kadar hasar verir. Yaralanan yaratık 10 tik kırmızı yanar (oyunun katmanı: rengin %69,8'i kalır, %30,2 kırmızı); elindeki eşya yanmaz.
+    - Can bitince yaratık durur: yürüyüşü, bakışı ve sürü/ordu olayları sessizce düşer, elle yazılmış eylemi (ok, patla, tisla...) HATA verir. Sol yanına devrilir (ayak ortası etrafında, oyunda olduğu gibi gövdenin yarısı zemine girer; örümcek sırtüstü), 13,5 tikte yatay. Ölümden kaldırılana kadar kırmızı.
+    - 20 tikte (1 sn) kaybolur ve "puf": oyunun 20 parçacığı, kameraya dönük, `generic_7`'den `generic_0`'a küçülerek yükselir, gölge düşürmez. Ok ölmekte olan yaratığın içinden geçer; ölmüş hedefe ok atmak HATA.
+    - Okun isabet kutusu artık creeper (0,6 × 1,7) ve örümcek (1,4 × 0,9) için kendi boyunda; önceden ikisi oyuncu kutusuyla vuruluyordu.
   - **Creeper patlaması ve gedik (2026-11-25, `arac/gedik.py`, kilit `test/gedik.mjs`; 3. madde):**
     - `{"t", "aktor": "c1", "patla": [x, y]}` (ya da `[x, y, z]`; `"guc"` 3, yüklü creeper 6; `"tohum"`). Creeper o anda noktada (0,6 blok içinde) ve tam şişmiş olmalı: önce `tisla` 1,5 sn (oyunda 30 tik). Yoksa, creeper değilse ya da nokta bir bloğun içindeyse (creeper'ın boyu 1,7 blok) çizimden önce HATA.
     - Oyunun patlaması (REFERANS_MOJANG_KILAVUZ.md "Creeper patlaması"): 1352 ışın, blokların direnciyle kırılan bloklar. Creeper kaybolur; parlama, duman, surun dokusunda uçan parçalar, sarsıntı, patlama sesi.
@@ -366,6 +373,12 @@ film bire bir eskisi (1. bölüm ve Part 1 bayraksız, testler kilitliyor).
   3. Kamera denetimi oku konu saymıyor. Okun nereden gelip nereye gittiğini plan seçer.
   4. Önizleme (2026-11-25, düşük örnek, 2 kare): savunma duruşu ve geri dönen ışıyan ok karede seçiliyor. Buz kırığı parçaları seçilmedi; gerçek sahnenin ilk önizlemesinde yakın planda bakılacak.
   5. Filmde olmayanlar: atış sapması (ıska için `sapma`), saplanan okun titremesi ve gövdeye saplı ok. İsabet eden ok kaybolur.
+- **Can ve ölüm — BAĞLANDI (2026-11-29, `arac/olum.py`, kilit `test/olum.mjs`):** ayarlar yukarıda, "Hamle". Kalan ve bilinenler:
+  1. Yalnız ok hasar veriyor. Yakın dövüşün (sur askerleri zombilere karşı, 7. madde) hasarı yazılmadı.
+  2. İnsan aktörün canı yok; oka vurulan insan eskisi gibi darbe tepkisi ya da `dusur` alır, kırmızı yanmaz (1. bölüm bire bir).
+  3. Ölüm sesi yok: oyundaki ölüm çığlığı Mojang sesi, kitaplığımızda karşılığı seçilmedi. Poof oyunda da sessiz.
+  4. Koruma süresinde hasar vermeyen ok oyunda geri seker; filmde temas noktasında biter. Poof parçacıkları bloklara çarpmaz.
+  5. Önizleme (2026-11-29, 1 kare, 960 × 540): yatan kırmızı creeper ve öbürünün pufu seçiliyor. İlk çizimde puf parçacıkları yere gölge düşürüyordu; kapatıldı.
 - **Creeper patlaması ve gedik — BAĞLANDI (2026-11-25, `arac/gedik.py`, kilit `test/gedik.mjs`):** ayarlar yukarıda, "Hamle". Kalan ve bilinenler:
   1. Çukurun kenarları 1,5–2,5 blok yüksek: yürüyüş (0,6 blok) ve zıplama (tepe 1,25) aşamıyor. Sonraki creeper'ların ve zombilerin oyuğa nereden gireceği Part 2'nin sahnesi yazılırken kurulacak (hanedanın doğusunda kuzey kenardan dolaşıp bir zıplama yetiyor, ölçüldü).
   2. Patlamanın itmesi hareket denetiminde `ani_kalkis` (deneme senaryosunda 248 blok/sn²): darbe ve ok itmesiyle aynı açık madde.

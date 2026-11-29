@@ -51,7 +51,10 @@ YERCEKIMI = 0.05           # blok/tik^2
 OK_YARI = 0.25             # ok kutusu 0.5 x 0.5
 GERME_SURE = 1.0           # 20 tik: iskelet birakir, yay tam gerili (guc 1.0)
 # tur -> (en, boy, goz) blok (EntityTypes); None: insan aktor (oyuncu)
-BOYUT = {None: (0.6, 1.8, 1.62), "iskelet": (0.6, 1.99, 1.74), "zombi": (0.6, 1.95, 1.74)}
+# creeper 0.6 x 1.7 (goz varsayilani boyun 0,85'i), orumcek 1.4 x 0.9 (goz 0.65):
+# EntityTypes (olum.py ile, 2026-11-29); oncesinde ikisi oyuncu kutusuyla vuruluyordu
+BOYUT = {None: (0.6, 1.8, 1.62), "iskelet": (0.6, 1.99, 1.74), "zombi": (0.6, 1.95, 1.74),
+         "creeper": (0.6, 1.7, 1.445), "orumcek": (1.4, 0.9, 0.65)}
 SAVUSTURMA_MENZIL = 1.1    # blok, savusturanin govde ekseninden
 SAVUSTURMA_ONCE = 0.12     # sn: ok gelmeden savunma durusu
 SAVUSTURMA_SURE = 0.35     # sn: savunma durusunun boyu
@@ -200,6 +203,11 @@ class OkDunyasi:
         while self.bekleyen and self.bekleyen[0]["t"] <= t + 1e-9:
             o = self.bekleyen.pop(0)
             a = self.aktorler[o["aktor"]]
+            if isinstance(o["ok"], str):
+                can = getattr(self.aktorler[o["ok"]], "can", None)
+                if can is not None and can.olum is not None:
+                    raise ValueError("ok: %s %.3f sn'de olmus, %s ona %.3f sn'de atamaz"
+                                     % (o["ok"], can.olum, a.ad, o["t"]))
             hedef = hedef_noktasi(self.aktorler[o["ok"]]) if isinstance(o["ok"], str) else list(o["ok"])
             sap = o.get("sapma", [0, 0, 0])
             hedef = [hedef[i] + sap[i] for i in range(3)]
@@ -284,6 +292,9 @@ class OkDunyasi:
         for h in self.aktorler.values():
             if not h.gorunur or (h.ad == ok.atan and not ok.cikti):
                 continue
+            can = getattr(h, "can", None)
+            if can is not None and can.olum is not None and t >= can.olum - 1e-9:
+                continue                    # olmekte olan yaratiga ok carpmaz (oyunda isAlive)
             u = _kesisim(p0, p1, h)
             if u is not None and (en[0] is None or u < en[0]):
                 en = (u, "isabet", h, None)

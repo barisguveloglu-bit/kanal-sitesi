@@ -160,6 +160,36 @@ Buz okunun görünüşü bizim: ölçü oyunun okununki (uç 3,6 px önde, kuyru
 10,8 px arkada; 16 × 0,9 = 14,4 px), kesit ve doku kodla. Kristal uç ve
 kanatlar ışıyor; hiçbir piksel Mojang'ın değil.
 
+## Ölüm ve yaralanma (2026-11-29)
+
+Part 2 planı (kullanıcı onaylı): okçular creeper'ları vuruyor, Pipos buz
+oklarını iskeletlere geri savuşturuyor. Aynı JAR'dan (aynı SHA-1) `javap -c -p`
+ile okundu; JAR yalnız geçici klasöre indi ve silindi. Film aracında
+`arac/olum.py`, kilit `test/olum.mjs`.
+
+| ne | sınıf | okunan |
+|---|---|---|
+| ok hasarı | `AbstractArrow.onHitEntity` | `ceil(hız × baseDamage)` (hız float'a çevrilir), `baseDamage` 2,0; kritik okta `+ nextInt(hasar / 2 + 2)` |
+| mob oku | `AbstractArrow.setBaseDamageFromMob` | `hız × 2 + triangle(zorluk × 0,11, 0,57425)` |
+| zırh | `CombatRules.getDamageAfterAbsorb` | `f = clamp(zırh − hasar / (2 + sertlik / 4), zırh × 0,2, 20)`; hasar × (1 − f / 25) |
+| can | `Attributes.MAX_HEALTH`, `Spider.createAttributes`, `Zombie.createAttributes` | varsayılan 20; örümcek 16; zombinin zırhı 2 |
+| koruma | `LivingEntity.hurtServer` | `damageCooldownTime > 10` iken hasar yalnız `lastHurt`'ten büyükse ve farkı kadar; değilse `lastHurt` = hasar, sayaç 20, `hurtTime` 10; ölmekte olan yaratık hasar almaz |
+| kırmızı | `LivingEntityRenderer`, `OverlayTexture`, `entity.fsh` | `hurtTime > 0 \|\| deathTime > 0`; satır 3 ARGB `0xB2FF0000`; `mix(katman, renk, katman.a)` |
+| devrilme | `LivingEntityRenderer.setupRotations` | `YP(180 − gövde)` sonra `ZP(f × getFlipDegrees)`, `f = sqrt((deathTime − 1) / 20 × 1,6)`, en çok 1; 90°, `SpiderRenderer` 180° |
+| ölüm | `LivingEntity.tickDeath` | `deathTime` her tik +1; 20'de olay 60 (poof) ve kaldırılır |
+| poof | `LivingEntity.makePoofParticles` | 20 parçacık; hız Gauss × 0,02; yer `getRandomX(1) − hız × 10`, `getRandomY() − hız × 10` |
+| parçacık | `ExplodeParticle`, `Particle.tick`, `QuadParticleRenderState` | hız += (r × 2 − 1) × 0,05; gri 0,7 + 0,3 r; `quadSize` 0,1 × (r₁ r₂ × 6 + 1), köşeler ±1 (kenar 2 katı); ömür `int(16 / (r × 0,8 + 0,2)) + 2`; yerçekimi −0,1 (`yd −= 0,04 × g`), sürtünme 0,9 |
+| kare | `ParticleResources$MutableSpriteSet`, `particles/poof.json` | `yaş × 7 / ömür`; sıra `generic_7` (en büyük) → `generic_0` (tek piksel) |
+| boylar | `EntityTypes` | creeper 0,6 × 1,7 (göz varsayılanı boyun 0,85'i); örümcek 1,4 × 0,9 (göz 0,65) |
+
+Ölen yaratık **sol yanına** devrilir: `setupRotations` karesinde yaratığın
+sağı +X (sağ kol `scale(−1, −1, 1)` sonrası +5'te), `ZP` yukarıyı −X'e
+çevirir. Pivot ayak ortası, bu yüzden gövdenin yarısı zemine girer (oyunda
+da öyle). **Filmde olmayanlar:** zorluk (mob okunun üçgen payı alınmadı,
+taban 2,0), koruma süresinde seken ok (filmde temas noktasında biter),
+parçacığın bloklara çarpması. Poof dokuları MCprep'in (Mojang): çizim
+anında okunur, depoya girmez.
+
 ## Creeper patlaması (2026-11-25)
 
 Kullanıcı: *"Sırada 3. madden devam et"* (surda creeper patlaması ve gedik).
