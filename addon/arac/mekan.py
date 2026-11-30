@@ -128,6 +128,37 @@ class Mekan:
         """Ayak izinin dort kosesinin en yuksek yuzeyi (Minecraft gibi)."""
         return max(self.yuzey(x + dx, y + dy, ust, t) for dx in (-yari, yari) for dy in (-yari, yari))
 
+    def tavan(self, x, y, bas, yari=0.3, t=None, yukari=4.0):
+        """Ayak izinin ustunde, `bas` (basin tepesi) yuksekliginden yukaridaki
+        en alcak kati kutu tabani (blok) ya da None (2026-11-30, pencereden
+        atlayis). Zipla tavana carpar: Minecraft'ta yukari giden kutu bir bloga
+        degince orada durur, dusey hiz sifirlanir (Entity.move,
+        restituteMovementAfterCollisions; oyuncunun sekmesi 0). Zaten icine
+        girilmis kutu sayilmaz (oyunda da carpisma yalniz yeni degilen kutuya).
+        Kenar tam blok sinirindaysa komsu sutun sayilmaz (degmek carpmak degil)."""
+        en = None
+        y_ = yari - 1e-6
+        sutunlar = {}
+        for dx in (-y_, y_):
+            for dy in (-y_, y_):
+                px, py = x + dx, y + dy
+                bx, bz = math.floor(px), math.floor(-py)
+                s = sutunlar.setdefault((bx, bz), [math.inf, -math.inf, math.inf, -math.inf])
+                fx, fz = px - bx, -py - bz
+                s[0], s[1] = min(s[0], fx), max(s[1], fx)
+                s[2], s[3] = min(s[2], fz), max(s[3], fz)
+        for (bx, bz), (fx0, fx1, fz0, fz1) in sutunlar.items():
+            for by in self.sutun.get((bx, bz), ()):
+                if by + 1 <= bas + 1e-9 or by > bas + yukari:
+                    continue
+                for k in self.kutular((bx, by, bz), t):
+                    # ayak izinin bu sutundaki parcasi kutuyla kesisiyor mu
+                    if k[0] < fx1 and k[3] > fx0 and k[2] < fz1 and k[5] > fz0:
+                        h = by + k[1]
+                        if h >= bas - 1e-9 and (en is None or h < en):
+                            en = h
+        return en
+
     def ufuk_yuksekligi(self, x, y):
         """(x, y) cizilen ufuk duzleminin ustundeyse duzlemin yuksekligi,
         degilse None. Bloklarin bittigi yerde zemin bu duzlem (2026-11-29,
@@ -207,7 +238,7 @@ class ZamanliMekan(Mekan):
                   "chiseled_stone_bricks", "stone", "andesite", "polished_andesite")
     YER_ALTI_YARICAP = 7          # patlamanin en uzak isini ~5,2 blok (guc 3,9)
 
-    def __init__(self, taban, patlamalar, kapilar=()):
+    def __init__(self, taban, patlamalar, kapilar=(), kirmalar=()):
         import gedik as G
         self.ad, self.bloklar, self.bilgi = taban.ad, taban.bloklar, taban.bilgi
         self.renkler = taban.renkler
@@ -219,11 +250,34 @@ class ZamanliMekan(Mekan):
         if self.ufuk.get("tur") == "halka":
             self.ufuk["r"] = max(self.ufuk["r"], self._zemin_kenari() - 1.0)
         self.kalkis, self.gelis, self.yer_alti, self.patlamalar = {}, {}, {}, []
+        self.kirilanlar = []
         for e in patlamalar:
             self._yer_alti_ekle(e)
         for e in patlamalar:
             self._patlat(e, G)
         self._kapilar(kapilar)
+        self._kirmalar(kirmalar)
+
+    def _kirmalar(self, kirmalar):
+        """Blok kirma olaylari ("blok_kir", pencere 2026-11-30): bloklar olay
+        aninda kalkar (oyunda kirilan blok aninda hava olur). O anda orada blok
+        olmali; kapi kirilmaz (kapi olayi var). Kirilanlar efekt icin
+        kirilanlar'a yazilir: [{"t", "p", "q"}]."""
+        for e in sorted(kirmalar, key=lambda e_: e_["t"]):
+            t = e["t"]
+            once = t - 1e-6
+            for p in e["p"]:
+                q = self._blok(p, once)
+                if q is None:
+                    raise ValueError("blok_kir: %s'de %.2f aninda blok yok" % (p, t))
+                if q["t"].endswith("_door"):
+                    raise ValueError("blok_kir: %s kapi (blok_kapi olayini kullan)" % (p,))
+                aktif = [iv for iv in self.gelis.get(p, ()) if iv[0] <= once < iv[1]]
+                if aktif:
+                    aktif[0][1] = t                 # moloz ya da kapi hali kirildi
+                else:
+                    self.kalkis[p] = t
+                self.kirilanlar.append({"t": t, "p": tuple(p), "q": q})
 
     def _kapilar(self, kapilar):
         """Kapi olaylari ("blok_kapi", koylu_film.py ile 2026-11-29): kapinin
@@ -423,6 +477,29 @@ def kapi_olaylari(senaryo):
     return out
 
 
+def kir_olaylari(senaryo):
+    """senaryonun blok kirma olaylari (pencere, 2026-11-30):
+    {"t", "blok_kir": [x, y, z] ya da [[x, y, z], ...], "yon": [x, y]?, "aktor"?, "tohum"?}
+    -> [{"t", "p": [(x, y, z), ...], "yon", "aktor", "tohum"}]"""
+    out = []
+    for o in senaryo.get("olaylar", []) or []:
+        if "blok_kir" not in o:
+            continue
+        b = o["blok_kir"]
+        if isinstance(b, (list, tuple)) and len(b) == 3 and all(isinstance(v, (int, float)) for v in b):
+            b = [b]
+        if not (isinstance(b, (list, tuple)) and b and all(
+                isinstance(p, (list, tuple)) and len(p) == 3 and all(isinstance(v, (int, float)) for v in p) for p in b)):
+            raise ValueError("blok_kir: [x, y, z] ya da [[x, y, z], ...] olmali (%r)" % (o,))
+        yon = o.get("yon")
+        if yon is not None and not (isinstance(yon, (list, tuple)) and len(yon) == 2 and math.hypot(*yon) > 1e-9):
+            raise ValueError("blok_kir: yon [x, y] (sifir olmayan) olmali (%r)" % (o,))
+        out.append({"t": float(o["t"]), "p": [tuple(int(v) for v in p) for p in b],
+                    "yon": list(yon) if yon is not None else None, "aktor": o.get("aktor"),
+                    "tohum": int(o.get("tohum", 1))})
+    return out
+
+
 def yukle(senaryo):
     """Senaryonun blok mekani (onbellekte), yoksa None. Senaryoda "patla"
     olayi varsa patlamalari islenmis ZamanliMekan (patlama listesine gore
@@ -442,13 +519,15 @@ def yukle(senaryo):
     import gedik as G
     pl = G.patlama_olaylari(senaryo)
     kp = kapi_olaylari(senaryo)
-    if not pl and not kp:
+    kr = kir_olaylari(senaryo)
+    if not pl and not kp and not kr:
         sonuc = _onbellek[ad]
     else:
         anahtar = (ad, tuple((e["t"], tuple(e["nokta"]), e["yaricap"], e["tohum"]) for e in pl),
-                   tuple((e["t"], tuple(e["p"]), e["ac"]) for e in kp))
+                   tuple((e["t"], tuple(e["p"]), e["ac"]) for e in kp),
+                   tuple((e["t"], tuple(e["p"])) for e in kr))
         if anahtar not in _onbellek:
-            _onbellek[anahtar] = ZamanliMekan(_onbellek[ad], pl, kp)
+            _onbellek[anahtar] = ZamanliMekan(_onbellek[ad], pl, kp, kr)
         sonuc = _onbellek[anahtar]
     _hizli[id(senaryo)] = (senaryo, olaylar, len(olaylar or ()), ad, sonuc)
     return sonuc

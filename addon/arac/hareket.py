@@ -155,24 +155,49 @@ def _tikler(z0, v0, n):
     return p, v
 
 
-def yorunge(z0, v0, u):
+def _tavan_adimi(p, v, k, tavan):
+    """k. tikin hareketi tavanla: (yeni konum, hiz). Yukari giden ayak
+    tavan[k]'yi (o tikte ayagin cikabilecegi en yuksek yer: tavan - boy)
+    asarsa orada durur ve dusey hiz sifirlanir (Entity.move ->
+    restituteMovementAfterCollisions); sonra yercekimi ve surtunme."""
+    q = p + v
+    c = tavan[k] if (tavan is not None and k < len(tavan)) else None
+    if c is not None and v > 0 and q > c:
+        q, v = max(p, c), 0.0
+    return q, (v - YERCEKIMI_TIK) * SURTUNME_TIK
+
+
+def yorunge(z0, v0, u, tavan=None):
     """Havaya kalkistan (ziplama v0 = ZIPLA_TIK, kenardan dusme v0 = 0)
-    u saniye sonra (z, dusey hiz blok/sn). Tikler arasi dogrusal."""
+    u saniye sonra (z, dusey hiz blok/sn). Tikler arasi dogrusal.
+    tavan: tik tik ayagin cikabilecegi en yuksek yer (None: tavan yok; hesap
+    bire bir eskisi -- Part 1'in ziplamalari degismez)."""
     n = int(max(0.0, u) * TIK)
     kesir = max(0.0, u) * TIK - n
-    p, v = _tikler(z0, v0, n)
-    return p + v * kesir, v * TIK
+    if tavan is None:
+        p, v = _tikler(z0, v0, n)
+        return p + v * kesir, v * TIK
+    p, v = z0, v0
+    for k in range(n):
+        p, v = _tavan_adimi(p, v, k, tavan)
+    q, _v = _tavan_adimi(p, v, n, tavan)
+    return p + (q - p) * kesir, (q - p) * TIK
 
 
-def ucus_suresi(z0, zh, v0):
+def ucus_suresi(z0, zh, v0, tavan=None):
     """z0'dan v0 ile kalkan aktor inerken zh'ye kac saniyede deger
     (yorunge ile ayni hesap). Zipla hedefe inecek yatay hizi buradan."""
     p, v = z0, v0
     for k in range(400):
-        q = p + v
-        if v < 0 and q <= zh:
+        if tavan is None:
+            q, v_ = p + v, (v - YERCEKIMI_TIK) * SURTUNME_TIK
+            iniyor = v < 0
+        else:
+            q, v_ = _tavan_adimi(p, v, k, tavan)
+            iniyor = q < p
+        if iniyor and q <= zh:
             return (k + (p - zh) / (p - q)) / TIK
-        p, v = q, (v - YERCEKIMI_TIK) * SURTUNME_TIK
+        p, v = q, v_
     return 400.0 / TIK
 
 

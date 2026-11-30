@@ -930,6 +930,11 @@ geçidin yeri Claude'un önerisi. Önizleme `arac/kulube_onizle.py`, kilit
   sallanır (pelerin noktası aktörü tik başına 0,25 izler; açı gövde yönünden; Java 26.3, REFERANS_MOJANG_KILAVUZ.md
   "Pelerin"). Senaryoda ayar yok. Fark aktörün o karede **çizildiği** konumla alınır: tik konumlarının ara değeri
   alınınca karedeki bir sıçrama pelerini yarım tik önce savuruyordu (test bunu da ısırıyor). Kilit `test/pelerin.mjs`.
+- **Pencereden atlayış (2026-11-30, 9. madde):** blok mekânda `{"t", "blok_kir": [[x, y, z], ...], "aktor" ya da "yon"}`
+  blokları o anda kaldırır (`mekan.ZamanliMekan`); camlar `cam_kir` levhası (her parça kendi zeminine iner, pervaza
+  çarpar), öteki bloklar oyunun kırılma parçacıkları (`arac/kirilma.py`). `zipla` tavana çarpar (baş bloğa değince
+  düşey hız 0; Java 26.3): hiç değmeyen zıplamada hesap bire bir eskisi, Part 1 değişmez. Zisa'nın odası 2,94 blok,
+  denizliğe ancak koşarak zıplanır (duran zıplayış `ani_kalkis`). Kilit `test/pencere.mjs`.
 - **Bilinen (2026-11-29, ölçüldü, karar kullanıcının):** film aracı kutu UV'li her küpün dokusunu kendi yerinde
   aynalı çiziyor (bütün aktörler). Ayrıntı FILM_YETENEK_HARITASI.md "Dokular küp küp aynalı".
 

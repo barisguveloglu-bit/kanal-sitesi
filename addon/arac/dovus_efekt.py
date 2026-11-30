@@ -118,13 +118,17 @@ def yer_cizgisi(bas, hedef, t0, sure=ISARET_SURE, aralik=CIZGI_ARALIK):
 # cam kirilmasi
 # ============================================================
 def cam_parcalari(merkez, genislik, yukseklik, normal, t0, tohum=1, hiz=CAM_HIZ,
-                  zemin_z=0.0, hucre=CAM_HUCRE, adim=1.0 / 30.0):
+                  zemin_z=0.0, hucre=CAM_HUCRE, adim=1.0 / 30.0, zemin_f=None, dolu_f=None):
     """Dikey cam levha: merkez (x, y, z), genislik x yukseklik blok, yuzey
     normali `normal` (XY, darbenin gittigi yon). Her hucre bir parca:
     {"bas": (x, y, z), "boy": (en, kal, boy), "aci": derece (levhanin yonu),
      "iz": [(t, x, y, z, don)], "yere": t}
     Darbe noktasina (merkez) yakin parca daha hizli; hepsi darbe yonunde
-    savrulur, yere iner ve orada kalir."""
+    savrulur, yere iner ve orada kalir. zemin_f(x, y, z) verilirse her parca
+    kendi altindaki zemine iner (blok mekanda pencere: kirilma.py); yoksa
+    hepsi zemin_z'ye (eskisi gibi). dolu_f(x, y, z) verilirse yana acilan
+    parca pervaza (dolu bloga) degince yanal hareketi orada kalir, disari
+    cikip duser (pervazin icine gomulmesin; ilk denemede 64 parcanin 2'si)."""
     rnd = random.Random(int(tohum) * 104729 + 17)
     nx, ny = normal[0], normal[1]
     nu = math.hypot(nx, ny) or 1.0
@@ -150,15 +154,24 @@ def cam_parcalari(merkez, genislik, yukseklik, normal, t0, tohum=1, hiz=CAM_HIZ,
             vy = ny * s + yy * yan
             vz = rnd.uniform(-0.2, 1.4) + v * 0.6
             don_hiz = rnd.uniform(-540.0, 540.0)
-            iz, yere = [(t0, x0, y0, z0, 0.0)], None
+            iz, yere, yan_k = [(t0, x0, y0, z0, 0.0)], None, None
             for k in range(1, 400):
                 tt = k * adim
-                x = x0 + vx * tt
-                y = y0 + vy * tt
+                if yan_k is None:
+                    x = x0 + vx * tt
+                    y = y0 + vy * tt
+                else:
+                    x = x0 + nx * s * tt + yx * yan_k
+                    y = y0 + ny * s * tt + yy * yan_k
                 z = z0 + vz * tt - 0.5 * CAM_YERCEKIMI * tt * tt
-                if z <= zemin_z + CAM_KALINLIK / 2:
+                if dolu_f is not None and yan_k is None and dolu_f(x, y, z):
+                    yan_k = yan * (tt - adim)          # pervaza degdi: bir onceki adimin yanal yeri
+                    x = x0 + nx * s * tt + yx * yan_k
+                    y = y0 + ny * s * tt + yy * yan_k
+                zz = zemin_z if zemin_f is None else zemin_f(x, y, iz[-1][3])
+                if z <= zz + CAM_KALINLIK / 2:
                     yere = t0 + tt
-                    iz.append((yere, x, y, zemin_z + CAM_KALINLIK / 2, don_hiz * tt))
+                    iz.append((yere, x, y, zz + CAM_KALINLIK / 2, don_hiz * tt))
                     break
                 iz.append((t0 + tt, x, y, z, don_hiz * tt))
             out.append({"bas": (x0, y0, z0), "boy": (w * 0.92, CAM_KALINLIK, h * 0.92), "aci": aci,

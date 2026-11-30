@@ -72,6 +72,7 @@ import ordu as OR  # noqa: E402
 import asa_ayisigi as AS  # noqa: E402
 import omer_zirh as OZ  # noqa: E402
 import pelerin as PL  # noqa: E402
+import kirilma as KR  # noqa: E402
 import kar_ortusu as KO  # noqa: E402
 import olum as OL  # noqa: E402
 import yay_film as YA  # noqa: E402
@@ -597,6 +598,86 @@ def zemin_yuksekligi(senaryo, x, y, t, yari=AYAK_YARI, ust=None):
                 for dx in (-yari, yari) for dy in (-yari, yari))
 
 
+def ziplama_tavani(M, bas, hedef, z0, v0, zh, t0, boy, yari=AYAK_YARI):
+    """Ziplamanin tik tik tavani (2026-11-30, pencereden atlayis; Zisa'nin
+    ust kati 2,94 blok: oyunun ziplamasi 1,25, bas tavana girerdi).
+    -> (tavan, T): tavan k. tikte ayagin cikabilecegi en yuksek yer (tavan
+    kutusunun tabani - boy) listesi ya da None (hic degmiyor: eski hesap),
+    T ucus suresi. Tavan yatay yolun o tikteki yerinde sorulur (yol T'ye
+    bagli): T oturana kadar yinelenir."""
+    T = H.ucus_suresi(z0, zh, v0)
+    if M is None:
+        return None, T
+    tv = None
+    for _ in range(6):
+        liste, p, v, degdi = [], z0, v0, False
+        for k in range(int(T * H.TIK) + 3):
+            u = min(1.0, (k / H.TIK) / T) if T > 1e-9 else 1.0
+            x = bas[0] + (hedef[0] - bas[0]) * u
+            y = bas[1] + (hedef[1] - bas[1]) * u
+            c = M.tavan(x, y, p + boy, yari=yari, t=t0 + k / H.TIK)
+            liste.append(None if c is None else c - boy)
+            if liste[-1] is not None and v > 0 and p + v > liste[-1]:
+                degdi = True
+            p, v = H._tavan_adimi(p, v, k, liste)
+        if not degdi:
+            return tv, T if tv is not None else H.ucus_suresi(z0, zh, v0)
+        tv = liste
+        T_yeni = H.ucus_suresi(z0, zh, v0, tv)
+        if abs(T_yeni - T) < 1e-9:
+            return tv, T_yeni
+        T = T_yeni
+    return tv, T
+
+
+def kirma_efektleri(senaryo, o, aktorler):
+    """blok_kir olayinin efektleri (kirilma.py; bloklarin kalkmasi
+    mekan.ZamanliMekan). Camlar tek levha "cam_kir" (parcalar her biri kendi
+    dustugu yerin zeminine iner: cicek kutusu ya da sokak), digerleri oyunun
+    blok kirilma parcaciklari ("blok_kir"). Camin sacilacagi yon "yon" ya da
+    "aktor"un camdan uzaga bakan yonu; ikisi de yoksa HATA."""
+    import blok_kur
+    M = MK.yukle(senaryo)
+    if M is None:
+        raise ValueError("blok_kir yalniz blok mekanda (mekan: bataklik/hanedan)")
+    e = MK.kir_olaylari({"olaylar": [o]})[0]
+    t = e["t"]
+    sonra = t + 1e-6
+
+    def zf(x, y, z, yari=0.0):
+        g = M.zemin(x, y, ust=z - MK.ADIM, yari=yari, t=sonra)
+        if g <= MK.YOK + 1:
+            h = M.ufuk_yuksekligi(x, y)
+            return h if h is not None else MK.YOK
+        return g
+    camlar, out = [], []
+    for p in e["p"]:
+        q = M._blok(p, t - 1e-6)
+        if KR.cam_mi(q["t"]):
+            camlar.append(p)
+            continue
+        parc = KR.parcaciklar(p, blok_kur.kutular(q["t"], q.get("s", {})), e["tohum"])
+        for pc in parc:
+            pc["iz"] = KR.iz(pc, lambda x, y, z: zf(x, y, z, KR.PARCACIK_YARI))
+        out.append({"t": t, "tur": "blok_kir", "p": list(p), "blok": q["t"], "parcaciklar": parc})
+    if camlar:
+        xs, zs = [p[0] for p in camlar], [p[2] for p in camlar]
+        orta = ((min(xs) + max(xs) + 1) / 2.0, -(min(zs) + max(zs) + 1) / 2.0)
+        if e["yon"] is not None:
+            yon = e["yon"]
+        elif e["aktor"]:
+            a_ = aktorler[e["aktor"]]
+            yon = [orta[0] - a_.poz[0], orta[1] - a_.poz[1]]
+        else:
+            raise ValueError("blok_kir: camin sacilacagi yon icin \"yon\" ya da \"aktor\" yaz (t %.2f)" % t)
+        lv = KR.cam_levhasi(camlar, yon)
+        parcalar = DE.cam_parcalari(lv["nokta"], lv["genislik"], lv["yukseklik"], lv["normal"], t,
+                                    e["tohum"], zemin_f=lambda x, y, z: zf(x, y, z),
+                                    dolu_f=lambda x, y, z: M.kati_mi([x, y, z], saydam_gecer=False, t=sonra))
+        out.append(dict(lv, t=t, tur="cam_kir", tohum=e["tohum"], butun=False, parcalar=parcalar))
+    return out
+
+
 DUSUS_SES = {"dus": 0.55, "diz_cok": 0.55, "yuzustu": 0.7, "bayil": 0.8}
 # olen yaratigin bu anahtarlari tasiyan olaylari sessizce duser (yuruyus, bakis);
 # baska anahtar (ok, patla, tisla, saldir...) HATA: olu yaratik yapamaz
@@ -972,6 +1053,10 @@ def zaman_cizelgesi(senaryo, setler, anims, suz=True, harita=None, oklar=None):
                     sarsinti.append(o["t"])
             elif "efekt" in o:
                 efektler.append({"t": o["t"], "tur": o["efekt"], "nokta": list(o["nokta"])})
+            if "blok_kir" in o:
+                # pencere (kirilma.py): bloklar mekandan kalkar, camlar savrulur,
+                # digerleri oyunun kirilma parcaciklariyla dagilir
+                efektler.extend(kirma_efektleri(senaryo, o, aktorler))
             if "aktor" not in o:
                 continue                      # sahne olayi (kapi, goz): Blender kurucusu okur
             a = aktorler[o["aktor"]]
@@ -1095,7 +1180,6 @@ def zaman_cizelgesi(senaryo, setler, anims, suz=True, harita=None, oklar=None):
                 z0 = a.zemin if a.zemin is not None else a.kat
                 v0 = H.ZIPLA_TIK * float(o.get("guc", 1.0))
                 zh = zemin_yuksekligi(senaryo, hx, hy, t, ust=z0 + 1.0)
-                T = H.ucus_suresi(z0, zh, v0)
                 # yatay konum kalkistan beri gecen zamana bagli (dusey yorunge
                 # gibi): artimla ilerletilince bir kare once basliyor, hedefi
                 # 0,26 blok asiyordu (olculdu)
@@ -1103,8 +1187,12 @@ def zaman_cizelgesi(senaryo, setler, anims, suz=True, harita=None, oklar=None):
                 # once). Yoksa o kare yerinde kalip sonra hizlaniyordu:
                 # yurumeden atlayista 2,6 -> 0 -> 2,6 blok/sn (denetim, 78)
                 t_k = t - dt if akici else t
+                # tavan (2026-11-30, pencereden atlayis): bas bloga degince
+                # durur; hic degmeyen ziplamada None, hesap bire bir eskisi
+                tv, T = ziplama_tavani(MK.yukle(senaryo), list(a.poz), (hx, hy), z0, v0, zh, t_k,
+                                       OK.boyut(a)[1])
                 a.zipla = {"t0": t_k, "bas": list(a.poz), "hedef": [hx, hy], "T": T}
-                a.havada = {"t0": t_k, "z0": z0, "v0": v0}
+                a.havada = {"t0": t_k, "z0": z0, "v0": v0, "tavan": tv}
                 a.yuru = None
                 a.yuru_v = 0.0
                 a.yuru_yon = None
@@ -1327,7 +1415,8 @@ def zaman_cizelgesi(senaryo, setler, anims, suz=True, harita=None, oklar=None):
                 elif a.havada or hz_ < a.zemin - 1e-6:
                     if not a.havada:              # kenardan yurudu: bir onceki karede dusmeye basladi
                         a.havada = {"t0": t - dt, "z0": a.zemin, "v0": 0.0}
-                    yeni, vz = H.yorunge(a.havada["z0"], a.havada["v0"], t - a.havada["t0"])
+                    yeni, vz = H.yorunge(a.havada["z0"], a.havada["v0"], t - a.havada["t0"],
+                                         a.havada.get("tavan"))
                     if vz <= 0 and yeni <= hz_:
                         if -vz > H.INIS_ESIK and not a.patladi:
                             a.inisler.append({"bas": t, "guc": min(1.0, -vz / 16.0)})
@@ -2775,6 +2864,7 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
     sc.camera = kam
     # olen yaratigin "puf"u (olum.py): kameraya donuk parcaciklar, kamera kurulunca
     puf_kur(bpy, efektler, harita, kam)
+    kirilma_kur(bpy, efektler, harita, kam)
     kam.data.clip_start = 0.05
     rnd = random.Random(7)
     sars_kare = [kare_bul(harita, s) for s in sarsinti]
@@ -5118,6 +5208,97 @@ def puf_kur(bpy, efektler, harita, kam):
                 onceki = kare
 
 
+def kirilma_kur(bpy, efektler, harita, kam):
+    """Kirilan bloklarin oyun parcaciklari (kirilma.py, "blok_kir"): her biri
+    kameraya donuk kare (puf gibi), blogun parcacik dokusunun rastgele bir
+    ceyregi, rengi dokunun 0,6'si; yere iner, omru bitince kaybolur. Konum
+    hikaye zamaninda. Doku MCprep'ten (blok_kur.taban_doku); yoksa HATA."""
+    kirlar = [e for e in efektler if e["tur"] == "blok_kir"]
+    if not kirlar:
+        return
+    import blok_kur
+    var = {os.path.splitext(f)[0] for f in os.listdir(MCPREP_DOKU) if f.endswith(".png")}
+    malz = {}
+
+    def malzeme(blok):
+        ad = next((a for a in (blok_kur.taban_doku(blok), blok, blok + "_side", blok + "_top") if a in var), None)
+        if ad is None:
+            raise ValueError("blok_kir: %s icin parcacik dokusu yok (%s)" % (blok, MCPREP_DOKU))
+        if ad in malz:
+            return malz[ad]
+        m = bpy.data.materials.new("kirilma_" + ad)
+        m.use_nodes = True
+        nt = m.node_tree
+        for nd in list(nt.nodes):
+            if nd.type != "OUTPUT_MATERIAL":
+                nt.nodes.remove(nd)
+        cikis = [nd for nd in nt.nodes if nd.type == "OUTPUT_MATERIAL"][0]
+        tx = nt.nodes.new("ShaderNodeTexImage")
+        tx.image = bpy.data.images.load(os.path.join(MCPREP_DOKU, ad + ".png"))
+        tx.interpolation = "Closest"
+        tx.extension = "CLIP"
+        carp = nt.nodes.new("ShaderNodeMix")
+        carp.data_type = "RGBA"
+        carp.blend_type = "MULTIPLY"
+        cs = {x.identifier: x for x in carp.inputs}
+        cs["Factor_Float"].default_value = 1.0
+        cs["B_Color"].default_value = (KR.RENK, KR.RENK, KR.RENK, 1.0)
+        nt.links.new(tx.outputs["Color"], cs["A_Color"])
+        renk_ = [x for x in carp.outputs if x.identifier == "Result_Color"][0]
+        # puf ile ayni: oyunda parcacik yonlu golgelenmez; yayinik + gecirgen
+        dif = nt.nodes.new("ShaderNodeBsdfDiffuse")
+        gec = nt.nodes.new("ShaderNodeBsdfTranslucent")
+        ikisi = nt.nodes.new("ShaderNodeMixShader")
+        ikisi.inputs["Fac"].default_value = 0.5
+        sef = nt.nodes.new("ShaderNodeBsdfTransparent")
+        kar = nt.nodes.new("ShaderNodeMixShader")
+        nt.links.new(renk_, dif.inputs["Color"])
+        nt.links.new(renk_, gec.inputs["Color"])
+        nt.links.new(dif.outputs["BSDF"], ikisi.inputs[1])
+        nt.links.new(gec.outputs["BSDF"], ikisi.inputs[2])
+        nt.links.new(tx.outputs["Alpha"], kar.inputs["Fac"])
+        nt.links.new(sef.outputs["BSDF"], kar.inputs[1])
+        nt.links.new(ikisi.outputs["Shader"], kar.inputs[2])
+        nt.links.new(kar.outputs["Shader"], cikis.inputs["Surface"])
+        malz[ad] = m
+        return m
+    for n_e, e in enumerate(kirlar):
+        m = malzeme(e["blok"])
+        for j, pc in enumerate(e["parcaciklar"]):
+            me = bpy.data.meshes.new("kirilma_kare")
+            me.from_pydata([(-0.5, -0.5, 0), (0.5, -0.5, 0), (0.5, 0.5, 0), (-0.5, 0.5, 0)], [], [(0, 1, 2, 3)])
+            # dokunun ceyregi: u uo/4..(uo+1)/4, v vo/4..(vo+1)/4 (oyunda v asagi)
+            u0, u1 = pc["uo"] / 4.0, (pc["uo"] + 1.0) / 4.0
+            v0, v1 = pc["vo"] / 4.0, (pc["vo"] + 1.0) / 4.0
+            lay = me.uv_layers.new()
+            for i_, (u_, v_) in enumerate(((u0, 1 - v1), (u1, 1 - v1), (u1, 1 - v0), (u0, 1 - v0))):
+                lay.data[i_].uv = (u_, v_)
+            me.materials.append(m)
+            ob = bpy.data.objects.new("kirilma_%d_%d" % (n_e, j), me)
+            bpy.context.scene.collection.objects.link(ob)
+            ob.scale = (pc["kenar"],) * 3
+            ob.visible_shadow = False                     # oyunda parcacigin golgesi yok
+            dk = ob.constraints.new("COPY_ROTATION")      # kamera yonunde (puf gibi)
+            dk.target = kam
+            ob.hide_render = True
+            ob.keyframe_insert("hide_render", frame=0)
+            onceki = None
+            for f, t in enumerate(harita):
+                yer = KR.anlik(pc, pc["iz"], e["t"], t)
+                if yer is None:
+                    if onceki is not None:
+                        ob.hide_render = True
+                        ob.keyframe_insert("hide_render", frame=f + 1)
+                        break
+                    continue
+                if onceki is None:
+                    ob.hide_render = False
+                    ob.keyframe_insert("hide_render", frame=f + 1)
+                ob.location = yer
+                ob.keyframe_insert("location", frame=f + 1)
+                onceki = yer
+
+
 def kivilcim_kur(bpy, efektler, fps, doku_malzemesi, harita=None, zemin=None, vurgu=None):
     """Temas efektleri. Zamanlar hikaye zamaninda; kareye `harita` cevirir.
       vurus: sari kivilcim (tirpan El-Harkos'tan sekiyor -- "silah islemiyor")
@@ -5351,8 +5532,11 @@ def dovus_efekt_kur(bpy, e, kare, doku_malzemesi, zemin=None):
                 b.inputs[ad_].default_value = v_
         gen, yuk = float(e.get("genislik", 1.0)), float(e.get("yukseklik", 1.0))
         normal = e.get("normal", [0.0, 1.0])
-        z0 = zemin(n[0], n[1], t0) if zemin else 0.0
-        parcalar = DE.cam_parcalari(n, gen, yuk, normal, t0, e.get("tohum", 1), zemin_z=z0)
+        if e.get("parcalar") is not None:
+            parcalar = e["parcalar"]               # blok_kir (kirilma.py): kendi zeminine inen parcalar
+        else:
+            z0 = zemin(n[0], n[1], t0) if zemin else 0.0
+            parcalar = DE.cam_parcalari(n, gen, yuk, normal, t0, e.get("tohum", 1), zemin_z=z0)
         f0 = kare(t0)
         if e.get("butun", True):
             lv = _kup_nesne(bpy, cam, (gen, DE.CAM_KALINLIK, yuk), n, "cam_levha")

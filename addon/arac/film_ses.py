@@ -174,10 +174,22 @@ def ses_kur(senaryo, katmanlar=False):
         # indirmeyi reddetti); metal tingirtilari yuksek perdeyle ust uste.
         if o.get("efekt") == "isaret":
             ef.ekle(oku("forceField_001.ogg"), film_t(t), 0.55, 1.25)
-        if o.get("efekt") == "cam_kir":
+        kir_cam = kir_diger = False
+        if o.get("blok_kir") is not None:
+            # pencere (kirilma.py): kirilan camlar cam_kir'in sesini, oteki
+            # bloklar (saksi) kisa bir tas kirilmasini verir
+            M_ = F.MK.yukle(senaryo)
+            for p in F.MK.kir_olaylari({"olaylar": [o]})[0]["p"]:
+                if F.KR.cam_mi(M_._blok(tuple(p), t - 1e-6)["t"]):
+                    kir_cam = True
+                else:
+                    kir_diger = True
+        if o.get("efekt") == "cam_kir" or kir_cam:
             for j, hz in enumerate((1.7, 1.95, 1.55)):
                 ef.ekle(oku("impactMetal_light_00%d.ogg" % j), film_t(t) + 0.025 * j, 0.75, hz)
             ef.ekle(oku("impactMining_000.ogg"), film_t(t), 0.45, 1.6)
+        if kir_diger:
+            ef.ekle(oku("impactMining_000.ogg"), film_t(t + 0.03), 0.55, 1.4)
         if o.get("efekt") == "patlama" or o.get("patla") is not None:
             ef.ekle(oku("lowFrequency_explosion_000.ogg"), film_t(t), 1.3)
             ef.ekle(oku("lowFrequency_explosion_001.ogg"), film_t(t), 0.9, 0.8)

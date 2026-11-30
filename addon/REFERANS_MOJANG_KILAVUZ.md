@@ -292,6 +292,49 @@ alınır (oyunda da çizilen konum). Pelerin kendi modelimiz (10 × 20,5 × 0,75
 `omer_zirh`), açı oyununki. Zırhın kendi geometrisi olduğu için göğüs
 zırhı kayması uygulanmadı.
 
+## Tavana çarpma (2026-11-30)
+
+9. madde, pencereden atlayış: Zisa'nın üst katı 2,94 blok, oyunun
+zıplaması (1,25 blok) başı tavana sokuyordu. Aynı JAR'dan (aynı SHA-1)
+`javap -c -p` ile okundu; JAR geçici klasöre indi ve silindi. Film aracında
+`hareket._tavan_adimi`, `blender_film.ziplama_tavani`, `mekan.Mekan.tavan`;
+kilit `test/pencere.mjs`.
+
+| ne | sınıf | okunan |
+|---|---|---|
+| çarpışma | `Entity.move` | hareket kutusu bloklara göre kırpılır; dikey kırpılınca `verticalCollision` |
+| hız | `Entity.restituteMovementAfterCollisions` | dikey çarpışmada düşey hız `(0 − vy) × 1 × sekme`; sekme `getEntityBounciness` (Entity'de 0): düşey hız 0 |
+| sonra | `LivingEntity.travelInAir` | hareketten sonra `(vy − 0,08) × 0,98`: tavana değen tikin ardından −0,0784 |
+
+**Filmin kuralı:** tavan ayak izinin (0,6 × 0,6) üstündeki, başın
+tepesinden yukarıdaki en alçak katı kutunun tabanı; kutunun kenarına tam
+değmek çarpmak sayılmaz, zaten içine girilmiş kutu sayılmaz (oyunda da
+çarpışma yalnız yeni değilen kutuya). Yatay yol hedefe doğrusal (zıplamanın
+eski kuralı); tavan yolun o tikteki yerinde sorulur. Hiç değmeyen zıplamada
+hesap bire bir eskisi (Part 1'in iki zıplamalı sahnesi ölçüldü).
+
+## Blok kırılması (2026-11-30)
+
+9. madde. Aynı JAR'dan. Film aracında `arac/kirilma.py`, olay `blok_kir`
+(`mekan.kir_olaylari`), kilit `test/pencere.mjs`.
+
+| ne | sınıf | okunan |
+|---|---|---|
+| dağılım | `ClientLevel.addDestroyBlockEffect` | bloğun şekil kutularının her biri için kenar en çok 1, eksen başına max(2, ceil(kenar / 0,25)) bölme; her hücrenin ortasında bir `TerrainParticle`, hız argümanı (u − 0,5, v − 0,5, w − 0,5) |
+| hız | `Particle(level, x, y, z, xd, yd, zd)` | her bileşene (r × 2 − 1) × 0,4; büyüklük (r + r + 1) × 0,15 × 0,4'e ölçeklenir, düşey + 0,1 |
+| ömür | `Particle(level, x, y, z)` | int(4 / (r × 0,9 + 0,1)) tik |
+| boy | `SingleQuadParticle`, `TerrainParticle` | 0,1 × (r × 0,5 + 0,5) × 2, yarısı: köşeler ± boy (kenar 0,1–0,2 blok); kameraya dönük |
+| renk | `TerrainParticle` | 0,6 × boya (boyasız blokta 0,6); doku bloğun parçacık dokusunun çeyreği (uo, vo = r × 3; u uo/4 … (uo + 1)/4) |
+| tik | `Particle.tick`, `Particle.move` | yaş++ ≥ ömür ise silinir; yd −= 0,04 (yer çekimi 1); hareket; hız × 0,98; yerdeyse yatay × 0,7; düşey hareketi tamamen kesilen parçacık durur (`stoppedByCollision`) |
+
+**Filmin kuralı:** cam bloklar oyunun parçacıkları yerine filmin cam
+levhasıyla kırılır (`dovus_efekt.cam_parcalari`, 2026-11-08'den beri
+`cam_kir`); blok mekânda her parça kendi düştüğü yerin zeminine iner ve yana
+açılan parça pervaza değince yanal hareketi orada kalır. Parçacıklar tohumlu,
+duvara çarpmaz, yalnız zemine iner (puf gibi). Ses kitaplığımızdan (Mojang'ın
+sesi kullanılmıyor): cam için `cam_kir`'in sesi, öteki bloklar için kısa taş
+kırılması.
+
 ## Creeper patlaması (2026-11-25)
 
 Kullanıcı: *"Sırada 3. madden devam et"* (surda creeper patlaması ve gedik).
