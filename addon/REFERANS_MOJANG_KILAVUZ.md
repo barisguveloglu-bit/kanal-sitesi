@@ -261,6 +261,37 @@ tRNS'de), 5'i RGBA: film aracı onları saf Python okur (Pillow'la piksel
 piksel aynı, ölçüldü). **Filmde olmayan:** mutsuz köylünün baş sallaması,
 köylünün kapıyı kendisinin açması (`InteractWithDoor`; filmde kapı olayı).
 
+## Pelerin (2026-11-30)
+
+Komutan Ömer'in zırhının pelerini (taslak 3 onaylı; kullanıcı: *"Her şeyi
+onaylıyorum"*). Aynı JAR'dan (aynı SHA-1) `javap -c -p` ile okundu; JAR
+geçici klasöre indi ve silindi. Film aracında `arac/pelerin.py`, kilit
+`test/pelerin.mjs`.
+
+| ne | sınıf | okunan |
+|---|---|---|
+| gecikme | `ClientAvatarState.moveCloak` | her eksende fark = konum − pelerin noktası; \|fark\| > 10 ise noktaya atlar (önceki değer de), değilse nokta += fark × 0,25 |
+| sıra | `AbstractClientPlayer.tick` | `avatarState.tick(position(), deltaMovement)` hareketten ÖNCE: pelerin bir önceki tikin sonundaki konuma yaklaşır; `walkDistO = walkDist` aynı yerde |
+| açı | `AvatarRenderer.extractCapeState` | d = pelerin − konum (ikisi de kısmi tikle ara değerli), f = gövde yönü: `capeFlap` = clamp(d.y × 10, −6, 32); `capeLean` = (d.x sin f − d.z cos f) × 100 × (1 − elitra), clamp(0, 150); `capeLean2` = (−d.x cos f − d.z sin f) × 100, clamp(−20, 20); sonra `capeFlap` += sin(yürüme × 6) × 32 × bob (kırpmadan sonra) |
+| model | `PlayerCapeModel.createCapeLayer` | gövdenin alt parçası `cape`: `texOffs(0, 0)` `addBox(−5, 0, −1, 10, 16, 1)`, doku ölçeği (1, 0,5); yer (0, 0, 2), dönüş (0, π, 0); doku 64 × 64 |
+| dönüş | `PlayerCapeModel.setupAnim`, `ModelPart.rotateBy` | `Model.setupAnim` önce `resetPose`; `cape.rotateBy(Y(−π) X(6 + lean/2 + flap) Z(lean2/2) Y(180 − lean2/2))`; `rotateBy` = dinlenme × q, ZYX Euler (joml `getEulerAnglesZYX`). Dinlenmeye göre: X(6 + lean/2 + flap) Z(lean2/2) Y(−lean2/2) |
+| bob | `AbstractClientPlayer.updateBob` (`aiStep` başında) | hedef: yerde, ölmeyen, yüzmeyen için min(0,1, \|hız yatay\|), değilse 0; `bob += (hedef − bob) × 0,4`; binerken `resetBob` |
+| yürüme | `LocalPlayer.move` | `walkDist += length(Δx, Δz) × 0,6` — YALNIZ `LocalPlayer`; `RemotePlayer`'da artmaz (başka oyuncunun pelerininde adım çırpması yok) |
+| katman | `CapeLayer.submit` | görünmez ya da pelerin kapalıysa yok; göğüste kanat (elitra) varsa yok; göğüs zırhı varsa (0, −0,053125, 0,06875) blok kayar; `NO_OVERLAY` (kırmızı yanmaz) |
+
+Ölçülen: 4,3 blok/sn yürüyüşte gecikme 4 tik (0,25'lik yaklaşmanın denge
+noktası), `capeLean` = 400 × hız (blok/tik) = 86, pelerin 6 + 43 = 49°,
+adım çırpması ± 3,2°.
+
+**Filmin kuralı:** aktör oyuncunun kendi karakteri gibi (`LocalPlayer`,
+üçüncü şahıs kamera): adım çırpması var. İlk karede görünen aktör önceden de
+aynı hızla geliyordu (40 tik geriye uzatılır; pelerin ilk karede oturmuş
+durur). Görünür olan aktör yeni varlık sayılır (oyunda yeni varlığın
+pelerini konumuna atlar). Pelerin farkı aktörün o karede çizildiği konumla
+alınır (oyunda da çizilen konum). Pelerin kendi modelimiz (10 × 20,5 × 0,75,
+`omer_zirh`), açı oyununki. Zırhın kendi geometrisi olduğu için göğüs
+zırhı kayması uygulanmadı.
+
 ## Creeper patlaması (2026-11-25)
 
 Kullanıcı: *"Sırada 3. madden devam et"* (surda creeper patlaması ve gedik).

@@ -71,6 +71,7 @@ import alin as AL  # noqa: E402
 import ordu as OR  # noqa: E402
 import asa_ayisigi as AS  # noqa: E402
 import omer_zirh as OZ  # noqa: E402
+import pelerin as PL  # noqa: E402
 import kar_ortusu as KO  # noqa: E402
 import olum as OL  # noqa: E402
 import yay_film as YA  # noqa: E402
@@ -1381,6 +1382,9 @@ def zaman_cizelgesi(senaryo, setler, anims, suz=True, harita=None, oklar=None):
                                      "en": en_, "boy": boy_, "kim": a.ad})
                 ek_["kirmizi"] = a.can.kirmizi_mi(t)
                 ek_["olum"] = round(a.can.devrilme(t), 4)
+            if a.v.get("zirh"):
+                # pelerin.py: bob'un hedefi yalniz yerdeyken (updateBob: onGround)
+                ek_["yerde"] = a.havada is None and a.dikey <= 1e-6
             a.kayit.append(dict(ek_, **{"t": t, "x": a.poz[0], "y": a.poz[1], "z": a.z, "aci": a.aci,
                             "eylem": dict(a.eylem) if a.eylem and "anim" in a.eylem else None,
                             "tepki": [dict(r) for r in a.tepki], "mesafe": a.mesafe,
@@ -2140,6 +2144,7 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
     kok_nesne = {}
     kemik_nesne = {}
     silah_nesneleri = {}
+    pelerin_nesne = {}        # aktor -> (pelerin bos nesnesi, pivot); pelerin.py
     asa_malzeme = {}          # aktor -> Ay Isigi Asasi'nin malzemesi (parlayacaksa; asa_kur)
     aktor_model = {}
     aktor_parcalari = {}      # aktor -> cizilen orgu nesneleri (oda: kotunun isik baglamasi)
@@ -2185,7 +2190,9 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
         if sil:
             silah_sira = len(parcalar)
             parcalar.append((B.Model(B.oku(sil[0])), sil[1], 0.0, sil[2], None))
+        zirh_sira = None
         if not a.yaratik and zirh:
+            zirh_sira = len(parcalar)
             parcalar.append(zirh)
         # Ice-man'in asasi parlayacaksa malzemesi aktore ozel (isimasi anahtarlanir)
         asa_parlar = (YF.silah_adi(a.v, a.yaratik) == AS.AD
@@ -2220,6 +2227,16 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
                 ob = bpy.data.objects.new("%s_%s_m" % (ad, kem), me)
                 sc.collection.objects.link(ob)
                 ob.parent = kn[hedef]
+                if sira == zirh_sira and kem == PL.KEMIK:
+                    # pelerin.py: govdenin alt kemigi, kendi pivotu etrafinda
+                    # oyunun pelerin formuluyle doner (asagida kare kare)
+                    if ad not in pelerin_nesne:
+                        pe = bpy.data.objects.new("%s_%s" % (ad, PL.KEMIK), None)
+                        pe.rotation_mode = "QUATERNION"
+                        sc.collection.objects.link(pe)
+                        pe.parent = kn[hedef]
+                        pelerin_nesne[ad] = (pe, B.ic(b["pivot"]))
+                    ob.parent = pelerin_nesne[ad][0]
                 aktor_parcalari.setdefault(ad, []).append(ob)
                 if sira == silah_sira:              # zirh parcalari silahla gizlenmez
                     silah_nesneleri[ad].append(ob)
@@ -2533,6 +2550,8 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
         # olen yaratigin kendi pozu (sisme, kollar) olum aninda donar (oyunda
         # Creeper.tick yalniz isAlive iken sisirir; yapay zeka durur)
         olum_t = a.can.olum if a.can is not None else None
+        # pelerin.py: oyunun pelerin formulu, hikaye zamaninda tik tik
+        pel_iz = PL.iz(a.kayit) if ad in pelerin_nesne else None
         for f, k in enumerate(a.kayit[:len(kam_iz)]):
             t_poz = k["t"] if olum_t is None else min(k["t"], olum_t)
             # adim cokmesi (akici): sert bacak acilinca govde iner, iki ayak yerde.
@@ -2550,6 +2569,16 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
                 tampona(kok, "rotation_euler", f + 1, (0, -math.radians(k["olum"]), z_))
             else:
                 tampona(kok, "rotation_euler", f + 1, (0, 0, z_))
+            if pel_iz is not None:
+                # AvatarRenderer.extractCapeState + PlayerCapeModel.setupAnim:
+                # dinlenmeye gore X(6 + lean/2 + flap) Z(lean2/2) Y(-lean2/2)
+                pe, pv_pe = pelerin_nesne[ad]
+                l_pe, q_pe, _o_pe = yerel(None, PL.donus(*pel_iz[f]), (0, 0, 0), pv=pv_pe).decompose()
+                onq = tampon.get((pe, "rotation_quaternion"))
+                if onq and sum(x * y for x, y in zip(onq[-1][1], q_pe)) < 0:
+                    q_pe = -q_pe                    # kuaterniyon isaret surekliligi
+                tampona(pe, "rotation_quaternion", f + 1, q_pe)
+                tampona(pe, "location", f + 1, l_pe)
             if ad in kirmizi_dugum and k.get("kirmizi", False) != onceki_kirmizi:
                 kirmizi_dugum[ad].default_value = OL.KIRMIZI_PAYI if k.get("kirmizi") else 0.0
                 kirmizi_dugum[ad].keyframe_insert("default_value", frame=f + 1)

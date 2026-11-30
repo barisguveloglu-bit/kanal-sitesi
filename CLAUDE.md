@@ -926,6 +926,10 @@ geçidin yeri Claude'un önerisi. Önizleme `arac/kulube_onizle.py`, kilit
 - **Köylü ve kapı (2026-11-29, 8. madde):** `arac/koylu_film.py`. `"yaratik": "koylu"` (+ `tip`, `meslek`,
   `seviye`), dokusu `$KOYLU_DOKU`'dan çizim anında; blok mekânda `"kat": 1`. Kapı: `{"t", "blok_kapi": [x, y, z]
   (alt yarı), "ac": bool}` (`mekan.kapi_olaylari`). Kilit `test/koylu_film.mjs`.
+- **Ömer'in pelerini (2026-11-30):** `arac/pelerin.py`. `"zirh": "omer"` taşıyan aktörün pelerini oyunun formülüyle
+  sallanır (pelerin noktası aktörü tik başına 0,25 izler; açı gövde yönünden; Java 26.3, REFERANS_MOJANG_KILAVUZ.md
+  "Pelerin"). Senaryoda ayar yok. Fark aktörün o karede **çizildiği** konumla alınır: tik konumlarının ara değeri
+  alınınca karedeki bir sıçrama pelerini yarım tik önce savuruyordu (test bunu da ısırıyor). Kilit `test/pelerin.mjs`.
 - **Bilinen (2026-11-29, ölçüldü, karar kullanıcının):** film aracı kutu UV'li her küpün dokusunu kendi yerinde
   aynalı çiziyor (bütün aktörler). Ayrıntı FILM_YETENEK_HARITASI.md "Dokular küp küp aynalı".
 
