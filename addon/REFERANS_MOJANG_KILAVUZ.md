@@ -235,14 +235,14 @@ klasöre indi ve silindi. Film aracında `arac/kalkan_film.py`, kilit
 | blok | `Items.SHIELD` `BlocksAttacks` | gecikme 0,25 sn; tek indirim: yatay 90°, bütün türler, taban 0, katsayı 1 (tam karşılar); `BYPASSES_SHIELD`; ses `SHIELD_BLOCK` |
 | açı | `LivingEntity.applyItemBlocking` | `acos(baş yönü (eğimsiz) · kaynağa yatay yön)`; delici ok karşılanmaz |
 | ok | `AbstractArrow.onHitEntity`, `ProjectileDeflection.REVERSE` | hız × −0,5, yaw + 170…190; `deflect` ölçeği 0,2: hız × −0,1 |
-| itme | `LivingEntity.blockedByItem`, `knockback` | saldıran `knockback(0,5)`: yatay hız/2 − 0,5, yerdeyse düşey min(0,4, düşey/2 + 0,5) |
+| itme | `LivingEntity.blockedByItem`, `knockback` | saldıran `knockback(0,5)`: yatay hız/2 − 0,5, yerdeyse düşey min(0,4, düşey/2 + 0,5). **Filmde kullanılmıyor** (aşağıda) |
 | sürtünme | `LivingEntity.travelInAir` | sürtünme hareketten önce, bir önceki tikin yer durumuyla: yerde 0,6 × 0,91, havada 0,91; düşey (vy − 0,08) × 0,98 |
 | menzil | `Mob.DEFAULT_ATTACK_REACH`, `getAttackBoundingBox` | `√2,04 − 0,6`: saldıranın kutusu yatayda bu kadar şişer, hedefin kutusuyla kesişmeli |
 | zombi | `Zombie.createAttributes` | `ATTACK_DAMAGE` 3, `ARMOR` 2 |
 
 **Filmin kuralı:** blok ve ITEM duruşunda kolun animasyon `xRot`'u 0
 sayılır; itilen yaratığın yapay zekâsı itilirken yürümez. Kalkanla
-vuruş oyunda yok, filmde de yok.
+vuruş oyunda yok, filmde de yok. **Geri itme yerine sendeleme (kullanıcı, 2026-11-30):** *"normal oyundayken kalkanla bir zombi sana vurduğu zaman zombi zıplar ya, o mekanik olmasın, gerçekçi değil bence; onun yerine sendelesin."* Karşılanan saldıran yerden kesilmez; ölçüler (0,6 blok, 0,55 sn, 0,8 sn'de toparlanma) Claude'un önerisi, açılar 1. bölümün `sendele` film pozundan; oyunda sendeleme yok.
 
 ## Köylü filmde (2026-11-29)
 

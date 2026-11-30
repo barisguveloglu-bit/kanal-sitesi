@@ -454,7 +454,8 @@ class Aktor:
         if KF.kalkanli_mi(v) and self.yaratik:
             raise ValueError("%s: kalkan insan aktorun esyasi (yaratikta yok)" % ad)
         self.kalkan_aralik = []
-        self.geri_it = None      # {"t0", "bas", "yon", "iz"}: kalkana vurup geri itilen saldirgan
+        self.sendele = None      # {"t0", "bas", "yon"}: kalkana vurup sendeleyen saldirgan (yolu)
+        self.sendele_t0 = None   # son sendelemenin ani (pozu yolundan uzun surer)
         if self.yaratik:
             self.set = v.get("set")
         else:
@@ -1073,8 +1074,10 @@ def zaman_cizelgesi(senaryo, setler, anims, suz=True, harita=None, oklar=None):
                 if (h.kalkan_aralik and KF.etkin(t, h.kalkan_aralik)
                         and KF.bloklar(h.aci, (getattr(h, "bas", None) or [0.0])[0], h.poz, a.poz)):
                     yb = math.hypot(a.poz[0] - h.poz[0], a.poz[1] - h.poz[1]) or 1.0
-                    a.geri_it = {"t0": t, "bas": list(a.poz), "iz": KF.geri_itme_izi(),
+                    # kullanici (2026-11-30): oyunun geri sicramasi yerine sendeleme
+                    a.sendele = {"t0": t, "bas": list(a.poz),
                                  "yon": ((a.poz[0] - h.poz[0]) / yb, (a.poz[1] - h.poz[1]) / yb)}
+                    a.sendele_t0 = t
                     efektler.append({"t": t, "tur": "kalkan_blok", "kim": h.ad,
                                      "nokta": [(a.poz[0] + h.poz[0]) / 2, (a.poz[1] + h.poz[1]) / 2, h.z + 1.2]})
                     if akici:
@@ -1262,17 +1265,16 @@ def zaman_cizelgesi(senaryo, setler, anims, suz=True, harita=None, oklar=None):
             onceki = list(a.poz)
             if a.can is not None and a.can.olum is not None:
                 a.yuru, a.eylem, a.zipla, a.hedef_aci = None, None, None, None
-            if a.geri_it is not None:
-                # kalkana vurup geri itilen saldirgan (kalkan_film.geri_itme_izi):
-                # yol ve yukseklik oyunun tik fizigiyle, itilirken yurumez
-                g_ = KF.iz_anlik(a.geri_it["iz"], a.geri_it["t0"], t)
-                if g_ is None:
-                    a.geri_it, a.dikey = None, 0.0
-                else:
-                    a.poz = [a.geri_it["bas"][0] + a.geri_it["yon"][0] * g_[0],
-                             a.geri_it["bas"][1] + a.geri_it["yon"][1] * g_[0]]
-                    a.dikey = g_[1]
-                    a.yuru, a.eylem, a.zipla = None, None, None
+            if a.sendele is not None:
+                # kalkana vurup sendeleyen saldirgan (kalkan_film.sendeleme_yolu;
+                # kullanici: oyunun geri sicramasi degil): yerden kesilmez, yurumez
+                u_ = t - a.sendele["t0"]
+                d_ = KF.sendeleme_yolu(u_)
+                a.poz = [a.sendele["bas"][0] + a.sendele["yon"][0] * d_,
+                         a.sendele["bas"][1] + a.sendele["yon"][1] * d_]
+                a.yuru, a.eylem, a.zipla = None, None, None
+                if u_ >= KF.SENDELE_SURE:
+                    a.sendele = None
             e = a.eylem
             if e and "kacin" in e:
                 u = min(1.0, (t - e["bas"]) / e["sure"])
@@ -1474,6 +1476,8 @@ def zaman_cizelgesi(senaryo, setler, anims, suz=True, harita=None, oklar=None):
             if a.v.get("zirh"):
                 # pelerin.py: bob'un hedefi yalniz yerdeyken (updateBob: onGround)
                 ek_["yerde"] = a.havada is None and a.dikey <= 1e-6
+            if a.sendele_t0 is not None and t - a.sendele_t0 < KF.SENDELE_BITIS:
+                ek_["sendele"] = a.sendele_t0       # kalkan_film.sendeleme_pozu (Blender)
             a.kayit.append(dict(ek_, **{"t": t, "x": a.poz[0], "y": a.poz[1], "z": a.z, "aci": a.aci,
                             "eylem": dict(a.eylem) if a.eylem and "anim" in a.eylem else None,
                             "tepki": [dict(r) for r in a.tepki], "mesafe": a.mesafe,
@@ -2728,15 +2732,23 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
                 poz, katman = kare_pozu(a, k, kemikler_a, anims_a, setler)
                 ekler = kare_ekleri(a, k, katman)
             son_kol = {}
+            # kalkana vurup sendeleyen (kalkan_film.sendeleme_pozu): bel, bas ve
+            # kollar; zombinin ezilen kollarina da eklenir
+            sd_ek = KF.sendeleme_pozu(k["t"] - k["sendele"]) if k.get("sendele") is not None else {}
             for kem in kemikler_a:
                 (eu, ps, ol), _ = poz[kem]
                 ek = ekler.get(kem)
+                if kem in sd_ek:
+                    ek = [(ek[i] if ek else 0.0) + sd_ek[kem][i] for i in range(3)]
                 if ek:
                     eu = [eu[i] + ek[i] for i in range(3)]
                 l, q, o3 = yerel(kem, eu, ps, ol, pv=pv_a.get(kem)).decompose()
                 if kem in ezme:
                     # zombi kollari, iskeletin yay durusu: oyunun durusu tum katmanlari ezer
-                    l, q, o3 = yerel(kem, ezme[kem], (0, 0, 0), (1, 1, 1), pv=pv_a.get(kem)).decompose()
+                    ez_ = ezme[kem]
+                    if kem in sd_ek:
+                        ez_ = [ez_[i] + sd_ek[kem][i] for i in range(3)]
+                    l, q, o3 = yerel(kem, ez_, (0, 0, 0), (1, 1, 1), pv=pv_a.get(kem)).decompose()
                 for an, t_an, wgt in ([] if kem in ezme else katman):
                     if an not in anims_a or wgt <= 0:
                         continue

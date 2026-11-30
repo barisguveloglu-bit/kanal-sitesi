@@ -885,6 +885,21 @@ mikrofonla anlattı, özeti onayladı):**
   onaylandı: (1) okçunun oku hedefe giden alçak yaydan atılır (oyunda nişan
   elle), (2) sur askerlerinin oku buz okunun biçiminde, oyunun normal ok
   renklerinde, (3) ölümde ses yok (oyundaki ölüm sesi Mojang'ın).
+  **Kalkana vuran zombi sendeler, sıçramaz (kullanıcı, 2026-11-30):** *"normal
+  oyundayken kalkanla bir zombi sana vurduğu zaman zombi zıplar ya, o mekanik
+  olmasın, gerçekçi değil bence; onun yerine sendelesin, bence daha iyi."*
+  Filmde oyunun geri itmesi (2,58 blok geri, 1,15 blok havalanarak) kalktı:
+  saldıran yerden kesilmeden sendeler. Sendelemenin ölçüleri (ne kadar geri,
+  ne kadar sürede, gövde ve kolların açısı) Claude'un önerisi; ilk sahne
+  önizlemesinde kullanıcıya sunulacak.
+  **Surun önündeki ordu Ice-man'in ordusunun yalnız çeyreği (kullanıcı,
+  2026-11-30):** *"surun arkasındaki onca asker sadece çeyreği, daha büyük
+  ordusu var; burayı fethedecek bunları getirmiş; eğer ordusunu getirseydi
+  mantıksız olurdu; çeyrek ile de bu işi halledebilir diye düşündü."* (Sesli
+  yazımda "turun" ve "çehre" geçiyor; "surun" ve "çeyrek" diye okundu.)
+  Ice-man'in bütün ordusu daha büyük; hanedanı almaya çeyreğini getirdi,
+  çeyreğin yeteceğini düşündü. Görünen orduya dokunmuyor (bayağı büyük kalıyor);
+  ordunun asıl büyüklüğü ve bunun filmde söylenip söylenmeyeceği açık.
 
 - **Kulübeye eklenenler (kullanıcı):** asıl kulübede olmayan **yatak** ve
   **kitaplık** bizim eklememiz — kulübe *"bunlar eklenmiş şekilde"* olacak.

@@ -35,9 +35,10 @@ KURAL UYDURULMADI. Java 26.3 istemci JAR'indan javap ile okundu
   menzil   Mob.DEFAULT_ATTACK_REACH = sqrt(2,04) - 0,6: saldiranin kutusu
            yatayda bu kadar sisirilir, hedefin kutusuyla kesismeli
 FILMIN KURALI: blok durusunda ve ITEM'de kolun animasyon xRot'u 0 sayilir
-(film setinin kol salinimi kalkan koluna karismaz); geri itilmenin havadaki ve
-yerdeki surtunmesi LivingEntity.travel'in degerleri (hava 0,91, yer 0,546,
-yercekimi 0,08, hava direnci 0,98), yapay zekanin itilirken yurumesi yok.
+(film setinin kol salinimi kalkan koluna karismaz). Oyunun geri itmesi filmde
+YOK (kullanici, 2026-11-30: "zombi ziplar ya, o mekanik olmasin, gercekci
+degil; onun yerine sendelesin"): karsilanan saldiran yerden kesilmeden
+sendeler (asagida, sendeleme_yolu ve sendeleme_pozu); sendelerken yurumez.
 Kalkanin dokusu Mojang'in: arac_kur.sh resmi JAR'dan kurar, DEPOYA GIRMEZ.
 """
 import math
@@ -47,7 +48,6 @@ AD = "kalkan"
 GECIKME = 0.25                                 # BlocksAttacks.blockDelaySeconds
 ACI = 90.0                                     # DamageReduction.horizontalBlockingAngle
 SEKME = -0.5 * 0.2                             # REVERSE * deflect olcegi
-GERI_ITME = 0.5                                # blockedByItem
 MENZIL = math.sqrt(2.04) - 0.6                 # Mob.DEFAULT_ATTACK_REACH
 ZOMBI_HASAR = 3.0                              # Zombie.createAttributes ATTACK_DAMAGE
 TASIMA = {"donus": (0.0, 90.0, 0.0), "oteleme": (10.0, 6.0, 12.0), "olcek": 1.0}
@@ -115,40 +115,45 @@ def menzilde_mi(saldiran, hedef):
     return abs(sp[0] - hp[0]) < sinir and abs(sp[1] - hp[1]) < sinir
 
 
-def geri_itme_izi(guc=GERI_ITME):
-    """knockback(guc) sonrasi tik tik (yatay yol, yukseklik): yerden kalkar.
-    LivingEntity.travelInAir: surtunme hareketten ONCE, bir onceki tikin
-    yer durumuyla secilir (yerde 0,6 * 0,91 = 0,546, havada 0,91); hareketten
-    sonra dusey hiz (vy - 0,08) * 0,98. Vuruldugunda yerde: ilk tik 0,546."""
-    vx, vy = guc, min(0.4, guc)               # yerdeyken dusey min(0,4, 0/2 + guc)
-    x = y = 0.0
-    iz = [(0.0, 0.0)]
-    yerde = True
-    for _ in range(200):
-        f = 0.546 if yerde else 0.91
-        x += vx
-        y += vy
-        yerde = y <= 0.0
-        if yerde:
-            y, vy = 0.0, 0.0
-        else:
-            vy = (vy - 0.08) * 0.98
-        vx *= f
-        iz.append((x, y))
-        if yerde and vx < 0.003:
-            break
-    return iz
+# ---------------------------------------------------------------- sendeleme
+# Kullanici (2026-11-30): "normal oyundayken kalkanla bir zombi sana vurdugu
+# zaman zombi ziplar ya, o mekanik olmasin, gercekci degil bence; onun yerine
+# sendelesin." Filmde oyunun geri itmesi (blockedByItem -> knockback(0,5):
+# 2,58 blok geri, 1,15 blok havalanarak) YOK. Saldiran yerden kesilmez: bel,
+# bas ve kollar darbeyle hemen geri kacar, ayaklar yumusakca geri gider.
+# OLCULER CLAUDE'UN ONERISI (oyunda sendeleme yok), ilk sahne onizlemesinde
+# kullaniciya sunulacak.
+SENDELE_YOL = 0.6          # blok: geri
+SENDELE_SURE = 0.55        # sn: ayaklarin yolu (3u^2 - 2u^3: durarak baslar, durarak biter)
+SENDELE_TEPE = 0.06        # sn: govde, bas, kollar darbeyle hemen
+SENDELE_BITIS = 0.8        # sn: toparlanma (kosinusle sifira iner)
+# acilar 1. bolumun "sendele" film pozunun tepesi (film_poz.py: bel geri,
+# kollar dengeye acilir): ayni gorsel dil. Tepe darbeyle hemen (0,06 sn).
+SENDELE_ACI = {"waist": [-18.0, 0.0, 4.0], "head": [-15.0, 0.0, 0.0],
+               "rightArm": [-20.0, 0.0, 45.0], "leftArm": [-20.0, 0.0, -45.0]}
 
 
-def iz_anlik(iz, t0, t):
-    """t aninda (yatay yol, yukseklik) ya da None (bitti)"""
-    k = (t - t0) * 20.0
-    if k < 0 or k >= len(iz) - 1:
-        return None
-    i = int(k)
-    w = k - i
-    a, b = iz[i], iz[i + 1]
-    return (a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w)
+def sendeleme_yolu(u):
+    """darbeden u sn sonra geri gidilen yol (blok). Yumusak baslangic: hareket
+    denetiminin ani kalkis siniri (18 blok/sn^2) asilmaz (en cok 6 yol / sure^2)."""
+    if u <= 0.0:
+        return 0.0
+    if u >= SENDELE_SURE:
+        return SENDELE_YOL
+    s = u / SENDELE_SURE
+    return SENDELE_YOL * s * s * (3.0 - 2.0 * s)
+
+
+def sendeleme_pozu(u):
+    """darbeden u sn sonra eklenen acilar {kemik: [x, y, z]} derece (Java
+    isaretiyle: bel ve bas geri, kollar dengeye yana acilir)."""
+    if u < 0.0 or u >= SENDELE_BITIS:
+        return {}
+    if u < SENDELE_TEPE:
+        a = u / SENDELE_TEPE
+    else:
+        a = 0.5 * (1.0 + math.cos(math.pi * (u - SENDELE_TEPE) / (SENDELE_BITIS - SENDELE_TEPE)))
+    return {k: [v * a for v in vs] for k, vs in SENDELE_ACI.items()}
 
 
 # ---------------------------------------------------------------- model

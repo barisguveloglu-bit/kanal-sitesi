@@ -921,7 +921,8 @@ geçidin yeri Claude'un önerisi. Önizleme `arac/kulube_onizle.py`, kilit
   Sayılar REFERANS_MOJANG_KILAVUZ.md "Okçu". Kilit `test/okcu.mjs`.
 - **Kalkan (2026-11-29, 7. madde):** `arac/kalkan_film.py`. İnsan aktörde `"kalkan": true` (sol elde oyunun
   kalkanı), `"kalkan_kaldir": sn` blok duruşu; 0,25 sn sonra 90° içinden geleni karşılar: ok hızının −0,1'iyle
-  seker, `"saldir": "<hedef>"` ile vuran zombi oyunun geri itilmesiyle uçar. Doku `arac_kur.sh` ile resmî
+  seker, `"saldir": "<hedef>"` ile vuran zombi **sendeler** (kullanıcı, 2026-11-30: oyunun geri sıçraması "gerçekçi
+  değil"; yerden kesilmez, 0,6 blok geri, açılar 1. bölümün `sendele` pozundan; `sendeleme_yolu`/`_pozu`). Doku `arac_kur.sh` ile resmî
   JAR'dan (`$KALKAN_DOKU`), depoya girmez. Kilit `test/kalkan.mjs`.
 - **Köylü ve kapı (2026-11-29, 8. madde):** `arac/koylu_film.py`. `"yaratik": "koylu"` (+ `tip`, `meslek`,
   `seviye`), dokusu `$KOYLU_DOKU`'dan çizim anında; blok mekânda `"kat": 1`. Kapı: `{"t", "blok_kapi": [x, y, z]
