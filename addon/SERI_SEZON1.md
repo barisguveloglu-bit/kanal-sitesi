@@ -898,8 +898,9 @@ mikrofonla anlattı, özeti onayladı):**
   mantıksız olurdu; çeyrek ile de bu işi halledebilir diye düşündü."* (Sesli
   yazımda "turun" ve "çehre" geçiyor; "surun" ve "çeyrek" diye okundu.)
   Ice-man'in bütün ordusu daha büyük; hanedanı almaya çeyreğini getirdi,
-  çeyreğin yeteceğini düşündü. Görünen orduya dokunmuyor (bayağı büyük kalıyor);
-  ordunun asıl büyüklüğü ve bunun filmde söylenip söylenmeyeceği açık.
+  çeyreğin yeteceğini düşündü. Görünen orduya dokunmuyor (bayağı büyük kalıyor).
+  **Filmde söylenmez, arka plan bilgisi (kullanıcı, 2026-11-30):** *"Arka plan
+  bilgisi olarak kalsın."* Ordunun asıl büyüklüğü açık.
 
 - **Kulübeye eklenenler (kullanıcı):** asıl kulübede olmayan **yatak** ve
   **kitaplık** bizim eklememiz — kulübe *"bunlar eklenmiş şekilde"* olacak.
