@@ -43,8 +43,8 @@ kararı: *"bu iki evren farklı evrenler."*
 | **Pipos** (Barış'ın akıl hocası) | ? | Adı **Pipos** (kullanıcı, 2026-11-01). Barış'ın akıl hocası; Barış'ta bir potansiyel gördüğü için onu seçti, Barış için **manevi baba gibi**. Silahsız: *"akıl hocası için sadece yumruk düşündüm"*. **Dövüş sanatının adı: Kaplan sanatı** (kullanıcı). Üslup (kullanıcı): *"yumruk seti disiplinli olsun, dövüş stili akıllıca, bilgelik içeren dövüş stili olsun; savunması daha baskın, saldırısı geri planda olan"* — ve düzeltmesi: *"savunma önde olsun dedik de o kadar da abartılı önde olmasın; son saldırı hiç olmazsa ne olacak, o zaman dövüş bitmez, sürekli savunma yapar"*. Yani savunma önde ama ölçülü, **her dövüş bir bitiriş saldırısıyla biter**. El-Harkos'un saldırgan `yumruk` setinden ayrı, kendi seti. Ayrıntılı taslak (onay bekliyor): `DOVUS_KAPLAN_SANATI.md`. Kullanıcının bir arkadaşı animasyonda yer almak istedi; skini kullanıcı yaptı, **sarı renkler ağırlıklı** (altın-siyah, beyaz başlık, göğüste altın amblem). `kaynak_doku/film_aktor/pipos.png`, 64×64, geniş kol, md5 `ace916170b14a953f954880b3a06336d`. Oyunun aktör listesine **girmedi**: oraya alfabetik eklenir ve mevcut aktörlerin `pa:skin` sırasını kaydırabilirdi; şimdilik yalnız film. |
 | **Mikami** (Barış'ın çocukluk arkadaşı) | ? | **Adı Mikami** (kullanıcı, 2026-11-08: *"çocukluk arkadaşının adı bundan sonra Mikami, bundan sonra öyle diyeceğiz"*). Barış'ın çocukluk arkadaşı (kullanıcı, 2026-11-01). Kraliyet büyüsü ama asa yok: *"büyücülerin genelde bir asası olur ya onda farklı onun silahları var"*. Silahları iki tabanca, **Ebony & Ivory** (arkadaşının seçimi): sağ elde siyah, sol elde beyaz. Skini kullanıcı yaptı, arkadaşının isteğiyle **Dante'ye benzetildi**: gümüş-beyaz saç, mavi göz, koyu bordo uzun ceket, lacivert gömlek. `kaynak_doku/film_aktor/cocukluk_arkadasi.png`, 64×64, geniş kol, md5 `aad31c91f2c7e7485e5cfda3e4d94142`; aktör listesine girmedi (aynı sebep). Tabanca modeli **kendi küp modelimiz** (`arac/ikiz_tabanca.py`, Capcom'un modeli ya da dokusu alınmadı); biçimi ve boyu Claude'un taslağı, onay bekliyor. Silahlı dövüş film aracında henüz yok. |
 | **Wither iskeleti** (adı açık) | 3 | **Yeni karakter (kullanıcı, 2026-11-30):** *"wither iskelet, fakat normal iskeletlerden farkı şu: 2000 yıldır turnuvalarda savaşıyor Nether'da; ve 1. sezon ana kötümüz Nether krallığı ile iyi olduğu için bazı adamlar istemiş ve bunu seçmiş; yanında da kılıcı var."* Yüzündeki izler: *"kapıştı arenada, lavlı bir yer; iri yarı bir zoglin boğazından tutup lava doğru itmeye çalışmış fakat başarılı olamamış — tam başarılı değil ama yarım başarılı."* ("yarım başarılı": yüzünün bir yarısı lava değip yandı diye okundu, doğrulanmadı.) Görünüş: kullanıcının gönderdiği görsel (6 yönden skin ve kılıç). **Skin ve kılıç kullanıcının kendi yaptığı** (seçenekli soruda *"Ben yaptım"*); skinin 64×64 PNG'si ve kılıcın dokusu bekleniyor (görsel yalnız çizim, skin dosyası değil). Koyu gri-siyah taş dokulu beden, kırmızı gözler, yüzün bir yarısı ve göğsün ortasına inen şerit beyaz (iz), yanında alev biçimli kırmızı kılıç (kabzada kırmızı taş). **Beden görseldeki gibi** (kullanıcı: *"gönderdiğim görseli dikkatlice incele"*): oyuncu bedeni, Steve tipi geniş kol (kollar bacaklar kadar, 4 piksel), Barış ve Ömer'le aynı film gövdesi. **3. bölümde çıkıyor** (kullanıcı): *"3. bölümde Nether'ın genel olarak hikayesini göreceğimiz için, Satanachia tarafından, onu da göreceğiz."* **Açık:** adı. |
-| **Tuakann** | 3 (geçmiş) | **Nether'ın imparatoru** (kullanıcı, 2026-12-01); kendini Nether Kralı ilan etti. Nether milliyetçiliğini faşizmle birleştiren karizmatik lider; meşru tanımayanlara karşı haçlı seferleri. Bir sefere giderken öldü, krallık oğluna kaldı. Satanachia onun komutanıydı. Ayrıntı: "Nether'ın geçmişi — Tuakann". Görünüşü açık. |
-| **Tuakann'ın oğlu** (adı açık) | 3 (geçmiş) | Babasından krallığı devraldı (kullanıcı, 2026-12-01). Satanachia onu zayıf buldu, öldürmeye kalkıştı; Satanachia'nın kini ona. Bugün yaşıyor mu, tahtta mı: açık. |
+| **Tuakann** | 3 (geçmiş) | **Nether'ın imparatoru** (kullanıcı, 2026-12-01); kendini Nether Kralı ilan etti. Nether milliyetçiliğini faşizmle birleştiren karizmatik lider; meşru tanımayanlara karşı haçlı seferleri. Bir sefere giderken öldü, krallık oğluna kaldı. Satanachia onun komutanıydı. Döneminde Nether'daki bütün moblar tek çatı altında: Nether'ın altın çağlarından biri. Ayrıntı: "Nether'ın geçmişi — Tuakann". Görünüşü açık. |
+| **Tuakann'ın oğlu** (adı açık) | 3 (geçmiş) | Babasından krallığı devraldı (kullanıcı, 2026-12-01). Satanachia onu zayıf buldu, öldürmeye kalkıştı; Satanachia'nın kini ona. Satanachia haklı çıktı: oğul savaşlardan kaçtı, babasının ideolojisini sürdürmedi; komutanlar onu korkak saydı, dağıldı, iç savaşlar başladı (**batış çağı**). Bugün Nether'da birden fazla krallık var. Oğul bugün yaşıyor mu, eski krallıktan kalanları o mu yönetiyor: açık. |
 
 **Ice-man skini:** kullanıcının kendi yaptığı skin (*"üzerinde biraz
 çalıştım ve yaptım"*) — dış varlık değil, depoya girdi:
@@ -338,11 +338,37 @@ dediği). Silahı zaten kayıtlı: Ay Işığı Asası.
     indirdi. Tam hamle yaparken bütün muhafızlar onu durdurmaya çalıştı ve
     **yanlışlıkla lava düştü**. İdam değil, kaza.
   - **Kin:** Tuakann'ın oğluna.
-  - **Açık (sorulacak, uydurulmaz):** oğul bugün yaşıyor ve tahtta mı;
-    ana kötünün dost olduğu "Nether krallığı" onun krallığı mı; bunlar ne
-    zaman oldu (wither iskeletinin 2000 yılına ve Barış'ın çağına göre);
-    arkadaşları neden reddetti; Tuakann neden öldü; oğlun adı; Satanachia'nın
-    o dönemdeki görünüşü.
+  - **Sonrası — batış çağı (kullanıcı, 2026-12-01, aynı gün devamı).**
+    Kullanıcının sözü, olduğu gibi:
+    > *"Tuakann döneminde Nether'daki [her] mob aynı çatı altında toplanmıştı;
+    > Nether'ın altın çağlarından bir tanesiydi. O öldükten sonra maalesef
+    > batış çağı başladı ve Satanachia['nın] tahmin ettiği gibi oldu: pek
+    > düzgün yönetememişti, hatta savaşlardan kaçıyordu, babasının ideolojisi
+    > gibi değildi. Emir altında olan her bir komutan imparatoruna saygı duymak
+    > yerine onun bir korkak olduğunu düşünüyordu. O şekilde yavaş yavaş hepsi
+    > dağıldı, iç savaşlar başladı ve şu anki durum: tek bir krallık olmak
+    > yerine birden fazla krallık var. Hâlâ tabii bazı üyeler var fakat eskisi
+    > kadar güçlü değiller. Tabii ileriki sezonlarda krallık değişecek, aklımda
+    > birisi var, onu geçireceğim. Ben her bir bölüm yayınladığımda ileriki
+    > bölümler için, sezonlar için karakter düşünüyorum, tasarlıyorum."*
+    (Köşeli ayraçlar yazım düzeltmesi.)
+    - **Tuakann dönemi:** Nether'daki bütün moblar **tek çatı altında**;
+      Nether'ın **altın çağlarından biri**.
+    - **Oğlun dönemi — batış çağı:** Satanachia'nın tahmin ettiği gibi oldu.
+      Oğul iyi yönetemedi, **savaşlardan kaçtı**, babasının ideolojisini
+      sürdürmedi. Komutanlar onu **korkak** saydı, saygı duymadı; yavaş yavaş
+      dağıldılar, **iç savaşlar** başladı.
+    - **Bugün:** tek krallık yerine **birden fazla krallık**. Eski krallığın
+      bazı üyeleri hâlâ var ama eskisi kadar güçlü değil.
+    - **İleriki sezonlar:** krallık değişecek; kullanıcının aklında bunu
+      yapacak bir karakter var, **henüz anlatmadı, uydurulmaz**. Kullanıcı her
+      bölüm yayınlandıkça ileriki bölümler ve sezonlar için karakter
+      tasarlıyor.
+  - **Açık (sorulacak, uydurulmaz):** oğul bugün yaşıyor mu, eski krallıktan
+    kalanları o mu yönetiyor; ana kötünün dost olduğu "Nether krallığı"
+    bugünkü krallıklardan hangisi; bunlar ne zaman oldu (wither iskeletinin
+    2000 yılına ve Barış'ın çağına göre); Tuakann neden öldü; oğlun adı;
+    Satanachia'nın o dönemdeki görünüşü.
   - **Claude'un gözlemi (bağlantı kurulmadı, karar kullanıcının):** lav iki
     kez var: Satanachia lavda öldü, wither iskeletinin yüzü arenada lavla
     yandı.
