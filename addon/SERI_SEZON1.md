@@ -397,9 +397,15 @@ dediği). Silahı zaten kayıtlı: Ay Işığı Asası.
     - **Bugünkü kral: Tuakann'ın büyük büyük torunu** (Tuakann → oğul →
       torun → ... → büyük büyük torun). Nether halklarının ömrü
       *"birazcık uzun"*.
-    - Hesap (Claude, doğrulanmadı): 15.000 yıla dört-beş kuşak düşüyor; her
-      kral ortalama birkaç bin yıl yaşamış olur. Ömrün ölçüsü açık.
-  - **Açık (sorulacak, uydurulmaz):** Nether halklarının ömrü ne kadar; ana
+    - **Ömür: ortalama 1.500 yıl** (kullanıcı, 2026-12-01: *"ortalama 1.500
+      yıl falan"*).
+    - **Çelişki (Claude'un hesabı, kullanıcıya soruldu, karar bekliyor):**
+      1.500 yıllık ömürle 15.000 yıl en az ~10 kuşak eder. "Büyük büyük torun"
+      ise Tuakann'dan sonra dört kuşak demek: torun, büyük torun ve büyük büyük
+      torun 15.000 yılın neredeyse tamamını taşırsa her biri ~5.000 yıl yaşamış
+      olur. Üçünden biri değişmeli: "büyük büyük torun" uzak torun anlamında
+      okunur, ömür uzar ya da süre kısalır.
+  - **Açık (sorulacak, uydurulmaz):** yukarıdaki ömür / kuşak çelişkisi; ana
     kötünün dost olduğu "Nether krallığı" bugünkü krallıklardan hangisi
     (Tuakann soyunun krallığı mı); Satanachia oğulun öldürüldüğünü biliyor mu,
     kini soya (bugünkü krala) geçiyor mu; Tuakann neden öldü; oğlun, torunun
