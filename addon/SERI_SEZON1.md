@@ -44,7 +44,8 @@ kararı: *"bu iki evren farklı evrenler."*
 | **Mikami** (Barış'ın çocukluk arkadaşı) | ? | **Adı Mikami** (kullanıcı, 2026-11-08: *"çocukluk arkadaşının adı bundan sonra Mikami, bundan sonra öyle diyeceğiz"*). Barış'ın çocukluk arkadaşı (kullanıcı, 2026-11-01). Kraliyet büyüsü ama asa yok: *"büyücülerin genelde bir asası olur ya onda farklı onun silahları var"*. Silahları iki tabanca, **Ebony & Ivory** (arkadaşının seçimi): sağ elde siyah, sol elde beyaz. Skini kullanıcı yaptı, arkadaşının isteğiyle **Dante'ye benzetildi**: gümüş-beyaz saç, mavi göz, koyu bordo uzun ceket, lacivert gömlek. `kaynak_doku/film_aktor/cocukluk_arkadasi.png`, 64×64, geniş kol, md5 `aad31c91f2c7e7485e5cfda3e4d94142`; aktör listesine girmedi (aynı sebep). Tabanca modeli **kendi küp modelimiz** (`arac/ikiz_tabanca.py`, Capcom'un modeli ya da dokusu alınmadı); biçimi ve boyu Claude'un taslağı, onay bekliyor. Silahlı dövüş film aracında henüz yok. |
 | **Wither iskeleti** (adı açık) | 3 | **Yeni karakter (kullanıcı, 2026-11-30):** *"wither iskelet, fakat normal iskeletlerden farkı şu: 2000 yıldır turnuvalarda savaşıyor Nether'da; ve 1. sezon ana kötümüz Nether krallığı ile iyi olduğu için bazı adamlar istemiş ve bunu seçmiş; yanında da kılıcı var."* Yüzündeki izler: *"kapıştı arenada, lavlı bir yer; iri yarı bir zoglin boğazından tutup lava doğru itmeye çalışmış fakat başarılı olamamış — tam başarılı değil ama yarım başarılı."* ("yarım başarılı": yüzünün bir yarısı lava değip yandı diye okundu, doğrulanmadı.) Görünüş: kullanıcının gönderdiği görsel (6 yönden skin ve kılıç). **Skin ve kılıç kullanıcının kendi yaptığı** (seçenekli soruda *"Ben yaptım"*); skinin 64×64 PNG'si ve kılıcın dokusu bekleniyor (görsel yalnız çizim, skin dosyası değil). Koyu gri-siyah taş dokulu beden, kırmızı gözler, yüzün bir yarısı ve göğsün ortasına inen şerit beyaz (iz), yanında alev biçimli kırmızı kılıç (kabzada kırmızı taş). **Beden görseldeki gibi** (kullanıcı: *"gönderdiğim görseli dikkatlice incele"*): oyuncu bedeni, Steve tipi geniş kol (kollar bacaklar kadar, 4 piksel), Barış ve Ömer'le aynı film gövdesi. **3. bölümde çıkıyor** (kullanıcı): *"3. bölümde Nether'ın genel olarak hikayesini göreceğimiz için, Satanachia tarafından, onu da göreceğiz."* **Açık:** adı. |
 | **Tuakann** | 3 (geçmiş) | **Nether'ın imparatoru** (kullanıcı, 2026-12-01); kendini Nether Kralı ilan etti. Nether milliyetçiliğini faşizmle birleştiren karizmatik lider; meşru tanımayanlara karşı haçlı seferleri. Bir sefere giderken öldü, krallık oğluna kaldı. Satanachia onun komutanıydı. Döneminde Nether'daki bütün moblar tek çatı altında: Nether'ın altın çağlarından biri. **15.000 yıl önce** yaşadı. Ayrıntı: "Nether'ın geçmişi — Tuakann". **Görünüş (kullanıcı, 2026-12-01):** kullanıcının gönderdiği görsel (10 görünüş: üst sıra taçlı ve pelerinli, alt sıra taçsız ve pelerinsiz; yanında balta). Kullanıcının sözü: *"Tuakann görünümü taçlı ve taçsız; hep pelerini var"* — iki hâl var (taçlı, taçsız), **pelerin her ikisinde de**; görseldeki pelerinsiz sıra yalnız skini göstermek için okundu. Pelerin: *"Nether krallığındaki sadece krallara vermek için tasarlanan bir pelerin"*. Görselden okunan (Claude'un tarifi, kullanıcı doğrulamadı): piglin yüzü (çıkıntılı pembe burun, alt çeneden yukarı kıvrılan krem dişler), bir göz beyaz-koyu yeşil, öbürü kırmızı-siyah; başın bir yarısı (karakterin solu) kemik renginde, yeşil lekeli, zombileşmiş piglin gibi; altın taç (önde büyük, yanlarda küçük zümrüt; mazgallı üst kenar; iki yanda koyu kızıl-kahve boynuz; boynuzlar tacın parçası, taçsız sırada yok); koyu kızıl zırh, altın desenler, gri (netherite rengi) omuzluk ve göğüslük, altın çizmeler; siyah pelerin, koyu kızıl kenar, üstte ve altta turuncu üçgen süs, ortada kızıl-altın bir arma (sarı gözlü, sarı çerçeveli ağızlı bir yüz, iki yanında kızıl alev/boynuz biçimleri); altın balta (iki yanda altın ağız, sapı kızıl-altın baklava desenli). Beden oyuncu bedeni, geniş kol; görseldeki dış katman Wither iskeletindeki gibi 3B kabartma. **Açık:** görseli kimin yaptığı, baltanın adı, filme nasıl alınacağı. |
-| **Tuakann'ın oğlu** (adı açık) | 3 (geçmiş) | Babasından krallığı devraldı (kullanıcı, 2026-12-01). Satanachia onu zayıf buldu, öldürmeye kalkıştı; Satanachia'nın kini ona. Satanachia haklı çıktı: oğul savaşlardan kaçtı, babasının ideolojisini sürdürmedi; komutanlar onu korkak saydı, dağıldı, iç savaşlar başladı (**batış çağı**). Bugün Nether'da birden fazla krallık var. Oğul bugün yaşıyor mu, eski krallıktan kalanları o mu yönetiyor: açık. |
+| **Tuakann'ın oğlu** (adı açık) | 3 (geçmiş) | Babasından krallığı devraldı (kullanıcı, 2026-12-01). Satanachia onu zayıf buldu, öldürmeye kalkıştı; Satanachia'nın kini ona. Satanachia haklı çıktı: oğul savaşlardan kaçtı, babasının ideolojisini sürdürmedi; komutanlar onu korkak saydı, dağıldı, iç savaşlar başladı (**batış çağı**). Bugün Nether'da birden fazla krallık var. **Babasından 4 yıl sonra öldü:** içerideki askerler ve komutanlar isyan edip onu kraliyet odasında öldürdü (kullanıcı, 2026-12-01). Krallık onun oğluna geçti. |
+| **Bugünkü Nether kralı** (adı açık) | 3 | **Tuakann'ın büyük büyük torunu** (kullanıcı, 2026-12-01: *"şu anki dönemimizdeki kral Tuakann['ın] büyük büyük torunu; sadece ömürleri birazcık uzun"*). Tuakann soyunun bugünkü kralı; eski krallıktan kalanların başı. Görünüşü ve ana kötüyle ilişkisi açık. |
 
 **Ice-man skini:** kullanıcının kendi yaptığı skin (*"üzerinde biraz
 çalıştım ve yaptım"*) — dış varlık değil, depoya girdi:
@@ -385,11 +386,25 @@ dediği). Silahı zaten kayıtlı: Ay Işığı Asası.
     > görmüş olabilirler."*
     ("Tuakan" yazımı kullanıcının metninde böyle; ad kayıtta "Tuakann".)
     Filmde nasıl kullanılacağı (anlatıcı mı, yalnız arka plan mı): açık.
-  - **Açık (sorulacak, uydurulmaz):** oğul bugün yaşıyor mu, eski krallıktan
-    kalanları o mu yönetiyor; ana kötünün dost olduğu "Nether krallığı"
-    bugünkü krallıklardan hangisi; Tuakann neden öldü; oğlun adı;
-    Satanachia'nın ruhu 15.000 yıl nerede kaldı; Satanachia'nın o dönemdeki
-    görünüşü.
+  - **Oğulun ölümü ve soy (kullanıcı, 2026-12-01).** Kullanıcının sözü:
+    > *"Tuakann['ın] oğlu öldü, babasının ölümünden 4 yıl sonra. Nedeni: isyan
+    > edilip içerideki askerler ve komutanlar oğlunun kraliyet odasına girerek,
+    > orada öldürdüler. Ve krallık onun oğluna geçti. Şu anki dönemimizdeki
+    > kral Tuakann['ın] büyük büyük torunu; sadece ömürleri birazcık uzun."*
+    - Oğul babasından **4 yıl sonra** öldü: **içerideki askerler ve
+      komutanlar isyan edip kraliyet odasında öldürdü.**
+    - Krallık oğulun **oğluna** (Tuakann'ın torununa) geçti; soy sürdü.
+    - **Bugünkü kral: Tuakann'ın büyük büyük torunu** (Tuakann → oğul →
+      torun → ... → büyük büyük torun). Nether halklarının ömrü
+      *"birazcık uzun"*.
+    - Hesap (Claude, doğrulanmadı): 15.000 yıla dört-beş kuşak düşüyor; her
+      kral ortalama birkaç bin yıl yaşamış olur. Ömrün ölçüsü açık.
+  - **Açık (sorulacak, uydurulmaz):** Nether halklarının ömrü ne kadar; ana
+    kötünün dost olduğu "Nether krallığı" bugünkü krallıklardan hangisi
+    (Tuakann soyunun krallığı mı); Satanachia oğulun öldürüldüğünü biliyor mu,
+    kini soya (bugünkü krala) geçiyor mu; Tuakann neden öldü; oğlun, torunun
+    ve bugünkü kralın adları; Satanachia'nın ruhu 15.000 yıl nerede kaldı;
+    Satanachia'nın o dönemdeki görünüşü.
   - **Claude'un gözlemi (bağlantı kurulmadı, karar kullanıcının):** lav iki
     kez var: Satanachia lavda öldü, wither iskeletinin yüzü arenada lavla
     yandı.
