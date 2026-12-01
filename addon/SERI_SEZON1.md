@@ -372,6 +372,19 @@ dediği). Silahı zaten kayıtlı: Ay Işığı Asası.
   - **Kraliyet pelerini (kullanıcı, 2026-12-01):** Tuakann'ın pelerini
     *"Nether krallığındaki sadece krallara vermek için tasarlanan bir
     pelerin"*. Görünüşü Tuakann satırında.
+  - **Nether halklarının ırksal üstünlüğü (kullanıcı, 2026-12-01):** *"henüz
+    parçalanmış bile olsalar yine de güçlüler, çünkü ırksal olarak avantajlılar:
+    sıcaklıklara, yaklaşık 600 dereceye kadar [dayanıklılar]; ateş büyülerine
+    yatkınlar."* Bugünkü parçalı Nether bu yüzden hâlâ güçlü.
+  - **Tuakann için söz (kullanıcının yazdığı, 2026-12-01; olduğu gibi):**
+    > *"Sıradan bir Nether vatandaşı olarak tüm hayatınız boyunca diyar
+    > bölünmüştü ve bu adamın diyarı birleştirmek ve (sözde) daha iyi bir
+    > toplum yaratmak için gerçekten çaba sarf ettiğini görüyorsunuz.
+    > Umutsuzluğa kapılan insanlar, Tuakan'ı bir umut ışığı, takip etmek
+    > istedikleri, kendilerine liderlik etmesini istedikleri biri olarak
+    > görmüş olabilirler."*
+    ("Tuakan" yazımı kullanıcının metninde böyle; ad kayıtta "Tuakann".)
+    Filmde nasıl kullanılacağı (anlatıcı mı, yalnız arka plan mı): açık.
   - **Açık (sorulacak, uydurulmaz):** oğul bugün yaşıyor mu, eski krallıktan
     kalanları o mu yönetiyor; ana kötünün dost olduğu "Nether krallığı"
     bugünkü krallıklardan hangisi; Tuakann neden öldü; oğlun adı;
