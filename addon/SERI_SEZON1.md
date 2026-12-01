@@ -46,6 +46,8 @@ kararı: *"bu iki evren farklı evrenler."*
 | **Tuakann** | 3 (geçmiş) | **Nether'ın imparatoru** (kullanıcı, 2026-12-01); kendini Nether Kralı ilan etti. Nether milliyetçiliğini faşizmle birleştiren karizmatik lider; meşru tanımayanlara karşı haçlı seferleri. Bir sefere giderken öldü, krallık oğluna kaldı. Satanachia onun komutanıydı. Döneminde Nether'daki bütün moblar tek çatı altında: Nether'ın altın çağlarından biri. **15.000 yıl önce** yaşadı. Ayrıntı: "Nether'ın geçmişi — Tuakann". **Görünüş (kullanıcı, 2026-12-01):** kullanıcının gönderdiği görsel (10 görünüş: üst sıra taçlı ve pelerinli, alt sıra taçsız ve pelerinsiz; yanında balta). Kullanıcının sözü: *"Tuakann görünümü taçlı ve taçsız; hep pelerini var"* — iki hâl var (taçlı, taçsız), **pelerin her ikisinde de**; görseldeki pelerinsiz sıra yalnız skini göstermek için okundu. Pelerin: *"Nether krallığındaki sadece krallara vermek için tasarlanan bir pelerin"*. Görselden okunan (Claude'un tarifi, kullanıcı doğrulamadı): piglin yüzü (çıkıntılı pembe burun, alt çeneden yukarı kıvrılan krem dişler), bir göz beyaz-koyu yeşil, öbürü kırmızı-siyah; başın bir yarısı (karakterin solu) kemik renginde, yeşil lekeli, zombileşmiş piglin gibi; altın taç (önde büyük, yanlarda küçük zümrüt; mazgallı üst kenar; iki yanda koyu kızıl-kahve boynuz; boynuzlar tacın parçası, taçsız sırada yok); koyu kızıl zırh, altın desenler, gri (netherite rengi) omuzluk ve göğüslük, altın çizmeler; siyah pelerin, koyu kızıl kenar, üstte ve altta turuncu üçgen süs, ortada kızıl-altın bir arma (sarı gözlü, sarı çerçeveli ağızlı bir yüz, iki yanında kızıl alev/boynuz biçimleri); altın balta (iki yanda altın ağız, sapı kızıl-altın baklava desenli). Beden oyuncu bedeni, geniş kol; görseldeki dış katman Wither iskeletindeki gibi 3B kabartma. **Açık:** görseli kimin yaptığı, baltanın adı, filme nasıl alınacağı. |
 | **Tuakann'ın oğlu** (adı açık) | 3 (geçmiş) | Babasından krallığı devraldı (kullanıcı, 2026-12-01). Satanachia onu zayıf buldu, öldürmeye kalkıştı; Satanachia'nın kini ona. Satanachia haklı çıktı: oğul savaşlardan kaçtı, babasının ideolojisini sürdürmedi; komutanlar onu korkak saydı, dağıldı, iç savaşlar başladı (**batış çağı**). Bugün Nether'da birden fazla krallık var. **Babasından 4 yıl sonra öldü:** içerideki askerler ve komutanlar isyan edip onu kraliyet odasında öldürdü (kullanıcı, 2026-12-01). Krallık onun oğluna geçti. |
 | **Bugünkü Nether kralı** (adı açık) | 3 | **Tuakann'ın uzak torunu**, aradan birçok kuşak geçti ("büyük büyük" kullanıcının kısaltması; ömür ortalama 1.500 yıl). Kullanıcı, 2026-12-01: *"şu anki dönemimizdeki kral Tuakann['ın] büyük büyük torunu; sadece ömürleri birazcık uzun"*). Tuakann soyunun bugünkü kralı; eski krallıktan kalanların başı. Görünüşü ve ana kötüyle ilişkisi açık. |
+| **End Kraliçesi** (adı açık) | ? | **"İlk Ejderha Terbiyecisi"** (kullanıcı, 2026-12-01): bir Ender Ejderhası'nı evcilleştiren ilk kişi; bununla End'in savaş lordlarına üstün gelip otoritesini kabul ettirdi. Ayrıntı: "End — ejderha, kraliçe ve kahin". Bugün yaşıyor mu, ırkı, görünüşü: açık. |
+| **Kurdos** | ? | **Dragonseer (Ejderha Kahini)** (kullanıcı, 2026-12-01): ejderhanın gözlerinden dünyayı görebilir, kimin ejderha terbiyecisi olacağına karar verir. Irkı, görünüşü, bugün yaşıyor mu: açık. |
 
 **Ice-man skini:** kullanıcının kendi yaptığı skin (*"üzerinde biraz
 çalıştım ve yaptım"*) — dış varlık değil, depoya girdi:
@@ -712,6 +714,38 @@ virüsünü üretiyor.
   - **Taslak harita (Claude, 2026-11-22):** claude.ai'de özel sayfa
     ("Karanlık Tırpan Dünyası"). Yeri kayıtlı olan yalnız hanedanın Doğu
     bölgesine yakınlığı; öbür yerlerin konumu Claude'un önerisi.
+- **End — ejderha, kraliçe ve kahin (kullanıcı, 2026-12-01; yazılı mesaj).**
+  Kullanıcının sözü, olduğu gibi:
+  > *"Siyasi Güç ve Üstünlük Sembolü. Eskiden End krallıkları kendi aralarında
+  > savaşırken, bir ejderhayı evcilleştirebilmek en büyük askeri avantajdı.
+  > End kraliçesi, bir Ender Ejderhasını evcilleştiren ilk kişi ("İlk Ejderha
+  > Terbiyecisi") olarak diğer savaş lordlarına üstünlük sağlamış ve
+  > otoritesini kabul ettirmişti.*
+  > *• Kehanet ve Ruhani Bağ. Ejderha ile End halkı arasında mistik bir bağ
+  > vardır. Örneğin Dragonseer (Ejderha Kahini) unvanına sahip kurdos,
+  > ejderhanın gözlerinden dünyayı görebilir ve kimin ejderha terbiyecisi
+  > olacağına karar verir. Ayrıca ejderhanın varlığı, End Kristalleriyle
+  > doğrudan bağlantılıdır; kristaller aynı anda yalnızca tek bir ejderhayı
+  > besleyebilir, biri öldüğünde ancak yeni bir yumurtadan yenisi
+  > doğabilir."*
+  - **Eskiden:** End krallıkları kendi aralarında savaştı; ejderha
+    evcilleştirmek en büyük askerî avantajdı.
+  - **End Kraliçesi:** bir Ender Ejderhası'nı evcilleştiren ilk kişi, unvanı
+    **"İlk Ejderha Terbiyecisi"**. Bununla öbür savaş lordlarına üstün geldi,
+    otoritesini kabul ettirdi.
+  - **Ejderha ile End halkı arasında mistik bir bağ** var.
+  - **Kurdos — Dragonseer (Ejderha Kahini):** ejderhanın gözlerinden dünyayı
+    görebilir; **kimin ejderha terbiyecisi olacağına o karar verir.** (Ad
+    kullanıcının metninde küçük harfle "kurdos"; özel ad diye okundu.)
+  - **End Kristalleri:** ejderhanın varlığı kristallere bağlı. Kristaller
+    **aynı anda yalnız tek bir ejderhayı** besleyebilir; ejderha ölünce
+    yenisi **ancak yeni bir yumurtadan** doğar. (Oyundakine yakın: oyunda da
+    ejderha kristallerle iyileşir, ölünce yumurta kalır.)
+  - **Açık (sorulacak, uydurulmaz):** End Kraliçesi bugün yaşıyor ve
+    hüküm sürüyor mu, ırkı (Endra mı), adı; insanlarla müttefik End krallığı
+    onun krallığı mı; Kurdos'un ırkı ve bugün yaşayıp yaşamadığı; bugünkü
+    ejderha ve terbiyecisi; Zisa'nın babasını göçe zorlayan iç karışıklığın
+    bununla bağı; bu olayların ne zaman olduğu.
 - **Bayraklar (kullanıcı, 2026-11-02):** her topluluğun **kendi bayrağı**
   olmalı: insan hanedanları, Nether'dakiler, End'dekiler (*"her birinin bir
   bayrağı olmalı, biz bunu düşünmedik"*). Tasarım henüz yok.
