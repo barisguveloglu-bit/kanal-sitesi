@@ -48,6 +48,7 @@ kararı: *"bu iki evren farklı evrenler."*
 | **Bugünkü Nether kralı** (adı açık) | 3 | **Tuakann'ın uzak torunu**, aradan birçok kuşak geçti ("büyük büyük" kullanıcının kısaltması; ömür ortalama 1.500 yıl). Kullanıcı, 2026-12-01: *"şu anki dönemimizdeki kral Tuakann['ın] büyük büyük torunu; sadece ömürleri birazcık uzun"*). Tuakann soyunun bugünkü kralı; eski krallıktan kalanların başı. Görünüşü ve ana kötüyle ilişkisi açık. |
 | **End Kraliçesi** (adı açık) | ? | **"İlk Ejderha Terbiyecisi"** (kullanıcı, 2026-12-01): bir Ender Ejderhası'nı evcilleştiren ilk kişi; bununla End'in savaş lordlarına üstün gelip otoritesini kabul ettirdi. Ayrıntı: "End — ejderha, kraliçe ve kahin". **End Krallıkları Savaşı**'nda öne çıktı, **Ender Gözcüleri**'ni kurdu; gücü kahinin onayına değil kendi düzenine, liderliğine ve ejderhalarla tarihsel bağına dayanıyor (kullanıcı, 2026-12-02). Bugün yaşıyor mu, ırkı, görünüşü: açık. |
 | **Kurdos** | ? | **Dragonseer (Ejderha Kahini)** (kullanıcı, 2026-12-01): ejderhanın gözlerinden dünyayı görebilir, kimin ejderha terbiyecisi olacağına karar verir. Savaşta ruhani/hayalet ejderhalar çağırabilir; gücü daha çok ejderhalarla manevi bağına dayanıyor (kullanıcı, 2026-12-02). Irkı, görünüşü, bugün yaşıyor mu: açık. |
+| **End Dansçısı, Ender Lordu** (adı açık) | ? | **Kadim bir Enderman** (kullanıcı, 2026-12-02): devasa, kemik yapılı, zırhlı, dört ayak üzerinde hızlı, büyük bir kılıçla dövüşüyor; lanetleri temizleyebiliyor. Endstone Deltaları'ndaki End Dansçısı medeniyetini yönetti; savaşta Ender Gözcüleri'yle Boşluk Krallığı'na karşı müttefik. Ayrıntı: "End — ejderha, kraliçe ve kahin". Bugün yaşıyor mu: açık. |
 
 **Ice-man skini:** kullanıcının kendi yaptığı skin (*"üzerinde biraz
 çalıştım ve yaptım"*) — dış varlık değil, depoya girdi:
@@ -763,11 +764,56 @@ virüsünü üretiyor.
       kahinde. "Ejderhalar" çoğulu, kristal kuralıyla (aynı anda tek
       ejderha) çelişmesin diye zaman içinde art arda gelen ejderhalar ve
       kahinin hayalet ejderhaları diye okundu.
-  - **Açık (sorulacak, uydurulmaz):** Ender Gözcüleri ne (ordu, muhafız, tarikat); kraliçe bugün de terbiyeci mi; End Kraliçesi bugün yaşıyor ve
+  - **End Dansçısı, Ender Lordu (adı açık; kullanıcı, 2026-12-02, yazılı
+    mesaj).** Kullanıcının sözü, olduğu gibi:
+    > *"• Yetenek ve Unvanları: "End Dansçısı" ve "Ender Lordu" unvanlarına
+    > sahiptir; lanetleri temizleyebilme gücüyle öne çıkar.*
+    > *Görünüm ve Hareket Tarzı: Dört ayak üzerinde hızlı hareket eden, kemik
+    > yapısında devasa ve zırhlı bir kadim Enderman'dir; bu çevikliğini büyük
+    > bir kılıçla birleştirir.*
+    > *Endstone Deltaları'ndaki kabilevi End Dansçısı medeniyetini yönetmiş,
+    > Ender Krallıkları Savaşı'nda Boşluk Krallığı'na karşı Ender Gözcüleri
+    > ile ittifak kurmuş."*
+    - **Kadim bir Enderman:** devasa, kemik yapılı, zırhlı; **dört ayak
+      üzerinde** hızlı hareket ediyor; **büyük bir kılıçla** dövüşüyor.
+    - Unvanları **"End Dansçısı"** ve **"Ender Lordu"**; **lanetleri
+      temizleyebiliyor.**
+    - **Endstone Deltaları**'ndaki kabile düzenindeki **End Dansçısı
+      medeniyetini** yönetti.
+    - Savaşta **Ender Gözcüleri ile müttefik**, **Boşluk Krallığı**'na karşı.
+      Savaşın bir tarafı böylece belli: kraliçe, Gözcüler ve End Dansçıları
+      Boşluk Krallığı'na karşı.
+    - Savaşın adı kullanıcının iki mesajında farklı: *"End Krallıkları
+      Savaşı"* (2026-12-02, ilk) ve *"Ender Krallıkları Savaşı"* (bu mesaj;
+      haritanın başlığı da "The Ender Kingdoms"). Hangisi: açık.
+    - Kayıttan çıkan (Claude): Enderman'ler bu evrende akıllı, kendi
+      medeniyetleri ve hükümdarları olan bir halk.
+  - **Açık (sorulacak, uydurulmaz):** Ender Gözcüleri ne (ordu, muhafız, tarikat); End Dansçısı'nın adı ve bugün yaşayıp yaşamadığı; savaşın adı (End mi Ender mi); kraliçe bugün de terbiyeci mi; End Kraliçesi bugün yaşıyor ve
     hüküm sürüyor mu, ırkı (Endra mı), adı; insanlarla müttefik End krallığı
     onun krallığı mı; Kurdos'un ırkı ve bugün yaşayıp yaşamadığı; bugünkü
     ejderha ve terbiyecisi; Zisa'nın babasını göçe zorlayan iç karışıklığın
     bununla bağı; bu olayların ne zaman olduğu.
+- **Nether ve End haritaları — TASLAK (kullanıcı, 2026-12-02).** Kullanıcı
+  aklındaki haritayı bir yapay zekâya çizdirdi (*"aklımdaki haritayı
+  çizdirmeye çalıştım, o da çizdi; fakat adları İngilizce, bir de bazı
+  yerleri yanlış yapmış; haritayı sonra hallederiz"*). Görseller depoya
+  alınmadı (depo herkese açık). Hangi yerin yanlış olduğu ve Türkçe adlar
+  **açık**; harita işi sonraya bırakıldı. Görsellerdeki adlar, olduğu gibi:
+  - **Nether:** Wither Forest, The Regal Domain, Acrid Steppes, Nether
+    Wastes, Sovereign Peninsula, The Great Ocean of Fire, Soulsand Valley,
+    Scarlet Woods, The Scorched Sea, Crimson Wastes, Basalt Deltas, Magma
+    Serpent Hunting Grounds, Warped Wilderness, Treacherous Wastelands,
+    Sulfur Flats.
+  - **End ("The Ender Kingdoms"):** Shattered Blades Island, Meteorite Sea,
+    Shulker Kingdom, The Moon Kingdom, Domain of the Endermite Princess,
+    Domain of the Endermite Prince, Orchid City, Chorus Bay, Endermite Sea,
+    The Void Islands, The Umbral Kingdom, Lightborne Isles, Aeromancers
+    Enclave, The Gateways, Obsidian Sea, The Endstone Deltas, Dragonspire,
+    Ender Watchers Hideout, End Witch Coven, Dragon Tower, Dragon Nesting
+    Grounds, The Gloom Peninsula, Tomb of the Dragon King.
+  - Claude'un 2026-11-22 taslak haritasındaki (claude.ai, "Karanlık Tırpan
+    Dünyası") Nether ve End yerleşimi Claude'un önerisiydi; harita işine
+    dönülünce kullanıcının bu haritaları esas alınır.
 - **Bayraklar (kullanıcı, 2026-11-02):** her topluluğun **kendi bayrağı**
   olmalı: insan hanedanları, Nether'dakiler, End'dekiler (*"her birinin bir
   bayrağı olmalı, biz bunu düşünmedik"*). Tasarım henüz yok.
