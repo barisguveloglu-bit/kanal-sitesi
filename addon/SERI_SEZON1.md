@@ -46,8 +46,8 @@ kararı: *"bu iki evren farklı evrenler."*
 | **Tuakann** | 3 (geçmiş) | **Nether'ın imparatoru** (kullanıcı, 2026-12-01); kendini Nether Kralı ilan etti. Nether milliyetçiliğini faşizmle birleştiren karizmatik lider; meşru tanımayanlara karşı haçlı seferleri. Bir sefere giderken öldü, krallık oğluna kaldı. Satanachia onun komutanıydı. Döneminde Nether'daki bütün moblar tek çatı altında: Nether'ın altın çağlarından biri. **15.000 yıl önce** yaşadı. Ayrıntı: "Nether'ın geçmişi — Tuakann". **Görünüş (kullanıcı, 2026-12-01):** kullanıcının gönderdiği görsel (10 görünüş: üst sıra taçlı ve pelerinli, alt sıra taçsız ve pelerinsiz; yanında balta). Kullanıcının sözü: *"Tuakann görünümü taçlı ve taçsız; hep pelerini var"* — iki hâl var (taçlı, taçsız), **pelerin her ikisinde de**; görseldeki pelerinsiz sıra yalnız skini göstermek için okundu. Pelerin: *"Nether krallığındaki sadece krallara vermek için tasarlanan bir pelerin"*. Görselden okunan (Claude'un tarifi, kullanıcı doğrulamadı): piglin yüzü (çıkıntılı pembe burun, alt çeneden yukarı kıvrılan krem dişler), bir göz beyaz-koyu yeşil, öbürü kırmızı-siyah; başın bir yarısı (karakterin solu) kemik renginde, yeşil lekeli, zombileşmiş piglin gibi; altın taç (önde büyük, yanlarda küçük zümrüt; mazgallı üst kenar; iki yanda koyu kızıl-kahve boynuz; boynuzlar tacın parçası, taçsız sırada yok); koyu kızıl zırh, altın desenler, gri (netherite rengi) omuzluk ve göğüslük, altın çizmeler; siyah pelerin, koyu kızıl kenar, üstte ve altta turuncu üçgen süs, ortada kızıl-altın bir arma (sarı gözlü, sarı çerçeveli ağızlı bir yüz, iki yanında kızıl alev/boynuz biçimleri); altın balta (iki yanda altın ağız, sapı kızıl-altın baklava desenli). Beden oyuncu bedeni, geniş kol; görseldeki dış katman Wither iskeletindeki gibi 3B kabartma. **Açık:** görseli kimin yaptığı, baltanın adı, filme nasıl alınacağı. |
 | **Tuakann'ın oğlu** (adı açık) | 3 (geçmiş) | Babasından krallığı devraldı (kullanıcı, 2026-12-01). Satanachia onu zayıf buldu, öldürmeye kalkıştı; Satanachia'nın kini ona. Satanachia haklı çıktı: oğul savaşlardan kaçtı, babasının ideolojisini sürdürmedi; komutanlar onu korkak saydı, dağıldı, iç savaşlar başladı (**batış çağı**). Bugün Nether'da birden fazla krallık var. **Babasından 4 yıl sonra öldü:** içerideki askerler ve komutanlar isyan edip onu kraliyet odasında öldürdü (kullanıcı, 2026-12-01). Krallık onun oğluna geçti. |
 | **Bugünkü Nether kralı** (adı açık) | 3 | **Tuakann'ın uzak torunu**, aradan birçok kuşak geçti ("büyük büyük" kullanıcının kısaltması; ömür ortalama 1.500 yıl). Kullanıcı, 2026-12-01: *"şu anki dönemimizdeki kral Tuakann['ın] büyük büyük torunu; sadece ömürleri birazcık uzun"*). Tuakann soyunun bugünkü kralı; eski krallıktan kalanların başı. Görünüşü ve ana kötüyle ilişkisi açık. |
-| **End Kraliçesi** (adı açık) | ? | **"İlk Ejderha Terbiyecisi"** (kullanıcı, 2026-12-01): bir Ender Ejderhası'nı evcilleştiren ilk kişi; bununla End'in savaş lordlarına üstün gelip otoritesini kabul ettirdi. Ayrıntı: "End — ejderha, kraliçe ve kahin". Bugün yaşıyor mu, ırkı, görünüşü: açık. |
-| **Kurdos** | ? | **Dragonseer (Ejderha Kahini)** (kullanıcı, 2026-12-01): ejderhanın gözlerinden dünyayı görebilir, kimin ejderha terbiyecisi olacağına karar verir. Irkı, görünüşü, bugün yaşıyor mu: açık. |
+| **End Kraliçesi** (adı açık) | ? | **"İlk Ejderha Terbiyecisi"** (kullanıcı, 2026-12-01): bir Ender Ejderhası'nı evcilleştiren ilk kişi; bununla End'in savaş lordlarına üstün gelip otoritesini kabul ettirdi. Ayrıntı: "End — ejderha, kraliçe ve kahin". **End Krallıkları Savaşı**'nda öne çıktı, **Ender Gözcüleri**'ni kurdu; gücü kahinin onayına değil kendi düzenine, liderliğine ve ejderhalarla tarihsel bağına dayanıyor (kullanıcı, 2026-12-02). Bugün yaşıyor mu, ırkı, görünüşü: açık. |
+| **Kurdos** | ? | **Dragonseer (Ejderha Kahini)** (kullanıcı, 2026-12-01): ejderhanın gözlerinden dünyayı görebilir, kimin ejderha terbiyecisi olacağına karar verir. Savaşta ruhani/hayalet ejderhalar çağırabilir; gücü daha çok ejderhalarla manevi bağına dayanıyor (kullanıcı, 2026-12-02). Irkı, görünüşü, bugün yaşıyor mu: açık. |
 
 **Ice-man skini:** kullanıcının kendi yaptığı skin (*"üzerinde biraz
 çalıştım ve yaptım"*) — dış varlık değil, depoya girdi:
@@ -741,7 +741,29 @@ virüsünü üretiyor.
     **aynı anda yalnız tek bir ejderhayı** besleyebilir; ejderha ölünce
     yenisi **ancak yeni bir yumurtadan** doğar. (Oyundakine yakın: oyunda da
     ejderha kristallerle iyileşir, ölünce yumurta kalır.)
-  - **Açık (sorulacak, uydurulmaz):** End Kraliçesi bugün yaşıyor ve
+  - **Kraliçe ve kahin netleşti (kullanıcı, 2026-12-02; yazılı mesaj).**
+    Kullanıcının sözü, olduğu gibi:
+    > *"Kraliçe kaynağı: kraliçe, End Krallıkları Savaşı döneminde ilk
+    > ejderha terbiyecisi olarak öne çıkan ve Ender Gözcüleri'ni kuran
+    > liderdir. Gücü, doğrudan bir kahin onayından ziyade kendi kurduğu düzen,
+    > liderliği ve ejderhalarla kurduğu tarihsel bağla şekillenir.*
+    > *• Kahin, Ender Ejderhası'nın gözünden görebilen ve kimin terbiyeci
+    > olacağına karar veren figürdür. Savaşta ruhani/hayalet ejderhalar
+    > çağırabilir ama gücü daha çok ejderhalarla kurduğu bu manevi
+    > bağlantıya dayanır."*
+    - Eski savaşın adı: **End Krallıkları Savaşı**.
+    - **Kraliçe** o savaşta ilk ejderha terbiyecisi olarak öne çıktı ve
+      **Ender Gözcüleri**'ni kurdu. Gücü **kahinin onayına bağlı değil**:
+      kendi kurduğu düzen, liderliği ve ejderhalarla tarihsel bağı.
+    - **Kahin** ejderhanın gözünden görür, terbiyeciyi seçer; savaşta
+      **ruhani/hayalet ejderhalar** çağırabilir; gücü daha çok ejderhalarla
+      manevi bağına dayanır.
+    - Claude'un okuması (doğrulanmadı): iktidar ikiye bölünüyor; siyasi
+      otorite kraliçede ve Gözcüler'de, ruhani yetki (terbiyeci seçimi)
+      kahinde. "Ejderhalar" çoğulu, kristal kuralıyla (aynı anda tek
+      ejderha) çelişmesin diye zaman içinde art arda gelen ejderhalar ve
+      kahinin hayalet ejderhaları diye okundu.
+  - **Açık (sorulacak, uydurulmaz):** Ender Gözcüleri ne (ordu, muhafız, tarikat); kraliçe bugün de terbiyeci mi; End Kraliçesi bugün yaşıyor ve
     hüküm sürüyor mu, ırkı (Endra mı), adı; insanlarla müttefik End krallığı
     onun krallığı mı; Kurdos'un ırkı ve bugün yaşayıp yaşamadığı; bugünkü
     ejderha ve terbiyecisi; Zisa'nın babasını göçe zorlayan iç karışıklığın
