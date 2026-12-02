@@ -796,7 +796,10 @@ virüsünü üretiyor.
 - **Nether ve End haritaları — TASLAK (kullanıcı, 2026-12-02).** Kullanıcı
   aklındaki haritayı bir yapay zekâya çizdirdi (*"aklımdaki haritayı
   çizdirmeye çalıştım, o da çizdi; fakat adları İngilizce, bir de bazı
-  yerleri yanlış yapmış; haritayı sonra hallederiz"*). Görseller depoya
+  yerleri yanlış yapmış; haritayı sonra hallederiz"*). **Gelecek sezonlar
+  için önceden çizdirildi ve şimdilik yeterli** (kullanıcı, aynı gün: *"bir
+  tık gelecekteki sezonların haritasını çizdirdim, bu yeterli olur diye
+  düşündüm"*). Görseller depoya
   alınmadı (depo herkese açık). Hangi yerin yanlış olduğu ve Türkçe adlar
   **açık**; harita işi sonraya bırakıldı. Görsellerdeki adlar, olduğu gibi:
   - **Nether:** Wither Forest, The Regal Domain, Acrid Steppes, Nether
