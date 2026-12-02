@@ -413,6 +413,22 @@ dediği). Silahı zaten kayıtlı: Ay Işığı Asası.
     kini soya (bugünkü krala) geçiyor mu; Tuakann neden öldü; oğlun, torunun
     ve bugünkü kralın adları; Satanachia'nın ruhu 15.000 yıl nerede kaldı;
     Satanachia'nın o dönemdeki görünüşü.
+  - **Nether Empire ve grupları (kullanıcı, 2026-12-02; yazılı liste).**
+    Kullanıcının listesi, olduğu gibi:
+    > *Nether Empire • Wither Knights · Imperial Loyalists · Piglin Kingdom ·
+    > Blaze Kingdom · Soulsand Servitors · Unburnt Rebellion · Illager Clans:
+    > nehen Clan, Kulcan Clan, Noletin Clan, Morde Clan · Haze Howlers ·
+    > Crimson Order*
+    - **Adlar bilerek İngilizce** (kullanıcı: *"çoğu İngilizce, çünkü
+      Türkçesi bir garip olurdu, İngilizcesi daha güzel"*). Çevrilmez;
+      altyazıda ve konuşmada bu yazımla kullanılır.
+    - Dört klan (nehen, Kulcan, Noletin, Morde) listede "Illager Clans"ın
+      altında; Illager klanları diye okundu, doğrulanmadı. "nehen" kullanıcının
+      metninde küçük harfle.
+    - **Açık:** liste Tuakann dönemindeki imparatorluğun parçaları mı, bugünkü
+      gruplar mı (ikisi de olabilir); Satanachia hangi gruptandı; Tuakann
+      soyunun bugünkü krallığı hangisi (Imperial Loyalists mı, Piglin Kingdom
+      mı); ana kötünün dost olduğu grup; wither iskeleti hangi grupta.
   - **Claude'un gözlemi (bağlantı kurulmadı, karar kullanıcının):** lav iki
     kez var: Satanachia lavda öldü, wither iskeletinin yüzü arenada lavla
     yandı.
