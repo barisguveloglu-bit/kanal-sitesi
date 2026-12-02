@@ -830,6 +830,19 @@ virüsünü üretiyor.
     Enclave, The Gateways, Obsidian Sea, The Endstone Deltas, Dragonspire,
     Ender Watchers Hideout, End Witch Coven, Dragon Tower, Dragon Nesting
     Grounds, The Gloom Peninsula, Tomb of the Dragon King.
+  - **Nether'da grupların toprakları (Claude'un önerisi, 2026-12-02;
+    kullanıcı haritayı görünce: *"Harita güzel olmuş"*).** Kullanıcının
+    Nether haritasının üstüne çizildi (bölgeler ve adlar onun, dağılım
+    Claude'un); görsel depoda değil. Dağılım:
+    Imperial Loyalists → The Regal Domain + Sovereign Peninsula (**Tuakann'ın
+    başkenti The Regal Domain'de**) · Wither Knights → Wither Forest · Piglin
+    Kingdom → Nether Wastes + Crimson Wastes · Crimson Order → Scarlet Woods ·
+    Blaze Kingdom → Basalt Deltas · Haze Howlers → Acrid Steppes · Soulsand
+    Servitors → Soulsand Valley · Unburnt Rebellion → Treacherous Wastelands ·
+    Illager Clans → Warped Wilderness · Sulfur Flats sahipsiz / tartışmalı
+    (piglinlerle blaze'ler arasında). Lav denizleri (Great Ocean of Fire,
+    Scorched Sea) ve Magma Serpent Hunting Grounds kimsenin değil.
+    Kullanıcı bir yeri değiştirmek isterse burası güncellenir.
   - Claude'un 2026-11-22 taslak haritasındaki (claude.ai, "Karanlık Tırpan
     Dünyası") Nether ve End yerleşimi Claude'un önerisiydi; harita işine
     dönülünce kullanıcının bu haritaları esas alınır.
