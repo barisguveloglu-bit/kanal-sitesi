@@ -16,8 +16,17 @@
    4. yildirimlar: yazili liste zamana gore; {"sayi", "tohum"} ayni tohumla
       ayni, firtina duvarinin yonunde ve uzakliginda
    5. gok gurultusu: uzaklik / 343 sn sonra, uzakta daha kisik
-   6. mutasyon: kayma, omur ve ses hizi bozulunca ilgili kontrol dusuyor */
+   6. mutasyon: kayma, omur ve ses hizi bozulunca ilgili kontrol dusuyor
+   7. cati altina kar yagmaz (2026-12-03): kar kutusu kamerayla gidiyor,
+      kamera odadayken kar odanin icine yagiyordu. mekan.cati_haritasi her
+      sutunun en ust kati yuzeyi; firtina_kar_kur onun altindaki taneyi
+      siliyor. Zisa'nin ust kati odasi catinin altinda, sokak acik; sutunun
+      EN USTU alinmazsa (en alttaki blok) oda acik cikar. Silme secimi tasinmis
+      noktalarda: konum orada yeniden okunur (Blender'da olculdu: son_ yeniden
+      kullanilinca 4000 tanenin 3439'unda cati yanlis, kameranin dibindeki
+      tane gizlenmiyor; duzeltmeden sonra cati alti 0, 3 bloktan yakin 0) */
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 
 let hata = false;
 const kontrol = (ad, gecti, detay = "") => {
@@ -115,6 +124,18 @@ try:
     mut["ses"] = round(FR.gurultu_gecikmesi([343.0, 0.0], [0.0, 0.0]), 6)
 finally:
     FR.SES_HIZI = eski
+import mekan as MK
+M_ = MK.yukle({"mekan": "hanedan"})
+c_ = M_.cati_haritasi()
+out["cati"] = {"oda": M_.cati(-56.5, 0.5, c_), "zemin_kat": M_.cati(-57.5, -0.4, c_), "sokak": M_.cati(-48.0, 1.0, c_),
+               "sur": M_.cati(84.6, 5.6, c_), "disari": M_.cati(900.0, 0.0, c_), "YOK": MK.YOK}
+for v in M_.sutun.values():
+    v.reverse()
+try:
+    mut["cati"] = M_.cati(-56.5, 0.5, M_.cati_haritasi())
+finally:
+    for v in M_.sutun.values():
+        v.reverse()
 out["mut"] = mut
 print(json.dumps(out))
 `;
@@ -165,6 +186,24 @@ console.log("6. mutasyon: test isiriyor");
 kontrol("ana kayma rastgele(21) olunca kayma kontrolu dusuyor", r.mut.kayma > 5, String(r.mut.kayma));
 kontrol("omur life 3 olunca parlama kontrolu dusuyor", r.mut.omur === false, String(r.mut.omur));
 kontrol("ses hizi 1000 olunca gecikme kontrolu dusuyor", r.mut.ses !== 1, String(r.mut.ses));
+
+console.log("7. cati altina kar yagmaz");
+const c = r.cati;
+kontrol("Zisa'nin evinde ust kat ve zemin kat catinin altinda (en ust yuzey >= 8, tavan)", c.oda >= 8 && c.zemin_kat >= 8,
+        JSON.stringify([c.oda, c.zemin_kat]));
+kontrol("sokak (0,9375) ve sur ustu (10) acik; haritanin disi YOK", c.sokak === 0.9375 && c.sur === 10 && c.disari === c.YOK,
+        JSON.stringify([c.sokak, c.sur, c.disari]));
+const bf = readFileSync(KOK + "arac/blender_film.py", "utf8");
+const govde = bf.slice(bf.indexOf("def firtina_kar_kur("), bf.indexOf("\ndef ", bf.indexOf("def firtina_kar_kur(") + 10));
+kontrol("firtina_kar_kur catinin altindaki taneyi siliyor (cati_haritasi, Z < cati, silme secimine katiliyor)",
+        /cati_haritasi\(\)/.test(govde) && /L\.new\(ayir_\.outputs\["Z"\], altta\.inputs\[0\]\)/.test(govde) &&
+        /altta\.operation = "LESS_THAN"/.test(govde) && /L\.new\(altta\.outputs\[0\], veya2\.inputs\[1\]\)/.test(govde) &&
+        /veya = veya2/.test(govde));
+kontrol("silme secimi tasinmis noktada, konum yeniden okunuyor (son_ ikinci kez tasir: yakin ve cati yanlis tanede)",
+        /yer_ = N\.new\("GeometryNodeInputPosition"\)/.test(govde) &&
+        ["uzak", "uv0", "ayir_"].every((d) => govde.includes(`L.new(yer_.outputs[0], ${d}.inputs[0])`)) &&
+        !/L\.new\(son_\.outputs\[0\], (uzak|uv0|ayir_)\./.test(govde));
+kontrol("mutasyon: sutunun en alttaki blogu alininca oda acik cikiyor (kontrol dusuyor)", r.mut.cati < 8, String(r.mut.cati));
 
 console.log(hata ? "\n>>> SORUN VAR" : "\n>>> Firtina: yildirim oyunun bicim ve zamanlamasiyla, gok gurultusu uzaklikla gecikiyor");
 process.exit(hata ? 1 : 0);

@@ -4146,7 +4146,12 @@ def firtina_kar_kur(bpy, senaryo, harita, kam):
     yerlestir = N.new("GeometryNodeSetPosition")
     L.new(nokta.outputs[0], yerlestir.inputs["Geometry"])
     L.new(son_.outputs[0], yerlestir.inputs["Position"])
-    # silinecekler: sira >= gorunen ya da kameraya yakin
+    # silinecekler: sira >= gorunen ya da kameraya yakin. Secim silme dugumunde,
+    # yani TASINMIS noktalarda hesaplanir: orada konum zaten dunyadaki yer (son_
+    # yeniden kullanilirsa tasima ikinci kez uygulanir, yakinlik ve cati yanlis
+    # tanede sorulur; 2026-12-03'e kadar boyleydi, kameranin dibindeki tane
+    # gizlenmiyordu)
+    yer_ = N.new("GeometryNodeInputPosition")
     sira = N.new("GeometryNodeInputIndex")
     fazla = N.new("ShaderNodeMath")
     fazla.operation = "GREATER_THAN"
@@ -4154,7 +4159,7 @@ def firtina_kar_kur(bpy, senaryo, harita, kam):
     L.new(sayi.outputs[0], fazla.inputs[1])
     uzak = N.new("ShaderNodeVectorMath")
     uzak.operation = "DISTANCE"
-    L.new(son_.outputs[0], uzak.inputs[0])
+    L.new(yer_.outputs[0], uzak.inputs[0])
     L.new(kam_bilgi.outputs["Location"], uzak.inputs[1])
     yakin = N.new("ShaderNodeMath")
     yakin.operation = "LESS_THAN"
@@ -4164,6 +4169,46 @@ def firtina_kar_kur(bpy, senaryo, harita, kam):
     veya.operation = "MAXIMUM"
     L.new(fazla.outputs[0], veya.inputs[0])
     L.new(yakin.outputs[0], veya.inputs[1])
+    # cati altindaki tane de silinir (2026-12-03): blok mekanda her sutunun en
+    # ust kati yuzeyi (mekan.cati_haritasi) bir goruntude; kar kutusu kamerayla
+    # gittigi icin kamera odadayken kar odanin icine yagiyordu
+    M_ = MK.yukle(senaryo)
+    cati_ = M_.cati_haritasi() if M_ is not None else None
+    if cati_:
+        img = bpy.data.images.new("firtina_cati", cati_["en"], cati_["boy"], alpha=False,
+                                  float_buffer=True)
+        img.colorspace_settings.name = "Non-Color"
+        piks = []
+        for h_ in cati_["h"]:
+            piks += (h_, h_, h_, 1.0)
+        img.pixels.foreach_set(piks)
+        img.pack()
+        uv0 = N.new("ShaderNodeVectorMath")
+        uv0.operation = "SUBTRACT"
+        L.new(yer_.outputs[0], uv0.inputs[0])
+        uv0.inputs[1].default_value = (float(cati_["x0"]), float(cati_["y0"]), 0.0)
+        uv1 = N.new("ShaderNodeVectorMath")
+        uv1.operation = "DIVIDE"
+        L.new(uv0.outputs[0], uv1.inputs[0])
+        uv1.inputs[1].default_value = (float(cati_["en"]), float(cati_["boy"]), 1.0)
+        doku = N.new("GeometryNodeImageTexture")
+        doku.interpolation = "Closest"              # hucre hucre, yuksekligi karistirmasin
+        doku.extension = "EXTEND"                   # kenar hucresi YOK: haritanin disi acik
+        doku.inputs["Image"].default_value = img
+        L.new(uv1.outputs[0], doku.inputs["Vector"])
+        kirmizi = N.new("FunctionNodeSeparateColor")
+        L.new(doku.outputs["Color"], kirmizi.inputs["Color"])
+        ayir_ = N.new("ShaderNodeSeparateXYZ")
+        L.new(yer_.outputs[0], ayir_.inputs[0])
+        altta = N.new("ShaderNodeMath")
+        altta.operation = "LESS_THAN"
+        L.new(ayir_.outputs["Z"], altta.inputs[0])
+        L.new(kirmizi.outputs["Red"], altta.inputs[1])
+        veya2 = N.new("ShaderNodeMath")
+        veya2.operation = "MAXIMUM"
+        L.new(veya.outputs[0], veya2.inputs[0])
+        L.new(altta.outputs[0], veya2.inputs[1])
+        veya = veya2
     sil = N.new("GeometryNodeDeleteGeometry")
     sil.domain = "POINT"
     L.new(yerlestir.outputs[0], sil.inputs["Geometry"])

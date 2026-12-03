@@ -159,6 +159,37 @@ class Mekan:
                             en = h
         return en
 
+    def cati_haritasi(self):
+        """Her sutunun en ust kati yuzeyi (2026-12-03, firtina kari ic mekana
+        yagiyordu): firtina_kar_kur bu yuksekligin altindaki kar tanesini siler,
+        Minecraft'ta da yagis bir sutunun en ust engelinde durur. Gecirgen
+        sekiller (kapi, fener, cicek) sayilmaz. Patlamadan onceki bloklar: catisi
+        olan sutunu patlama acmiyor (gedigin ustu duruyor). -> {"x0", "y0", "en",
+        "boy", "h"}: hucre (i, j) Blender X [x0+i, x0+i+1], Y [y0+j, y0+j+1];
+        h satir satir (j = 0 en guney), bos sutun ve 1 hucrelik kenar YOK."""
+        if not self.sutun:
+            return None
+        xs = [bx for bx, _ in self.sutun]
+        ys = [-bz - 1 for _, bz in self.sutun]
+        x0, y0 = min(xs) - 1, min(ys) - 1
+        en, boy = max(xs) - x0 + 2, max(ys) - y0 + 2
+        h = [YOK] * (en * boy)
+        for (bx, bz), liste in self.sutun.items():
+            for by in reversed(liste):
+                ks = self.kutular((bx, by, bz))
+                if ks:
+                    h[(-bz - 1 - y0) * en + (bx - x0)] = by + max(k[4] for k in ks)
+                    break
+        return {"x0": x0, "y0": y0, "en": en, "boy": boy, "h": h}
+
+    def cati(self, x, y, harita=None):
+        """Blender (x, y) sutununun en ust kati yuzeyi (cati_haritasi'ndan)."""
+        c = harita or self.cati_haritasi()
+        i, j = math.floor(x) - c["x0"], math.floor(y) - c["y0"]
+        if not (0 <= i < c["en"] and 0 <= j < c["boy"]):
+            return YOK
+        return c["h"][j * c["en"] + i]
+
     def ufuk_yuksekligi(self, x, y):
         """(x, y) cizilen ufuk duzleminin ustundeyse duzlemin yuksekligi,
         degilse None. Bloklarin bittigi yerde zemin bu duzlem (2026-11-29,
