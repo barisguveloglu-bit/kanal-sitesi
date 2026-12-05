@@ -414,3 +414,47 @@ kararı; fenerin çevresi oyundaki gibi karsız.
 tam küpten geçmez, her adımda 1 azalır); oyunun ışık motoru (`LightEngine`)
 okunmadı, yaprağın ve suyun ışığı fazladan kısması yok. Ova düzlemi karın
 ortalama rengi (MCprep `snow.png`, sRGB 249, 254, 254).
+
+## Piglin (2026-12-05)
+
+Kullanıcı: *"3. bölümde anlaşılacak bir tane sahne: piglinler, bir tanesi
+çapa atıyor, kafasının üstünde soru işareti var."* Aynı Java 26.3 istemci
+JAR'ından `javap -c -p` ile ve varlık dosyalarından okundu; JAR depoya
+girmedi. Film aracında `arac/piglin_film.py`, kilit `test/piglin_lav.mjs`.
+
+| ne | kaynak | okunan |
+|---|---|---|
+| model | `AdultPiglinModel.createBodyLayer` | `PlayerModel.createMesh` (geniş kol; ceket, kol, pantolon katmanları 0,25) + `AbstractPiglinModel.addHead`: baş 10 × 8 × 8, burun 4 × 4 × 1, iki diş 1 × 2 × 1; kulaklar (±4,5, −6, 0)'da 1 × 5 × 4, ±30°; şapka boş |
+| kulak | `AbstractPiglinModel.setupAnim` | `a = yaş × 0,1 + yürüme × 0,5`, `g = 0,08 + yürüme hızı × 0,4`; sol zRot `−30° − cos(1,2 a) g`, sağ zRot `30° + cos(a) g` |
+| çapa | `items/golden_hoe.json` → `item/handheld.json` | `thirdperson_righthand`: dönüş (0, −90, 55), öteleme (0, 4, 0,5), ölçek 0,85; model `ItemModelGenerator` (her opak piksel 1 px kalın) |
+| savuruş | `HumanoidModel.setupAttackAnimation`, `SwingAnimation.DEFAULT` | WHACK, 6 tik: gövde yRot `sin(√s 2π) 0,2`; kol xRot `−= sin(outQuart(s) π) 1,2 + sin(s π)(0,7 − baş xRot) 0,75`; kol yRot `+= 2 × gövde`; kol zRot `+= −0,4 sin(s π)` |
+| elde | `HumanoidModel.poseRightArm` (ITEM) | kol xRot `× 0,5 − π/10` |
+| boy | `EntityTypes` PIGLIN | 0,6 × 1,95, göz 1,79 |
+| can | `Piglin.createAttributes` | 16 |
+| soru işareti | `textures/font/ascii.png` ('?' hücresi), `Font` | 5 × 7 glif; gölge 1 px sağa ve aşağı, renk / 4 |
+
+**Filmin kuralı:** oyunda çapayı yere indiren bir hareket yok (oyuncu
+havada savurur); filmde savuruş sırasında bel öne eğilir (`BEL_EGIM`
+65°). Takılma, çekiştirme (bel 4° geri, kol ucu yerinde tutar) ve
+bırakma oyunda yok. Soru işareti oyunun yazı tipi, ama oyunda böyle bir
+işaret yok: filmin anlatımı.
+
+## Nether ve lav (2026-12-05)
+
+Lav koyu sahnesi için (Satanachia'nın eridiği yer). Aynı JAR'ın veri
+paketinden ve `javap` ile; film aracında `arac/lav_koyu.py`, kilit
+`test/piglin_lav.mjs`.
+
+| ne | kaynak | okunan |
+|---|---|---|
+| boyut | `data/minecraft/dimension_type/the_nether.json` | tavan var, gök ışığı yok, `skybox` none; sis başı 10, sonu 96 blok; ortam ışığı 0,1 |
+| biyom | `data/minecraft/worldgen/biome/nether_wastes.json` | sis rengi #330808 |
+| lav sisi | `LavaFogEnvironment` | renk `0xFF991A00` (0,6 / 0,1 / 0); sis 0,25 → 1,0 blok; ateşe dayanıklılıkta 0 → 5,0; seyircide −8 → görüş uzaklığının yarısı |
+| lav dokusu | `textures/block/lava_still.png.mcmeta` | 16 × 320, 20 kare, `frametime` 2, kareler 0..19..1 |
+| lav yüzeyi | sıvı modeli | kaynak bloğun üstü 14/16 (komşusu lav değilse) |
+
+**Filmin kuralı:** lav altı çekimi ateşe dayanıklılıktaki görüşle (5 blok;
+yoksa 1 blokta hiçbir şey görünmez). Oyunun sisi doğrusal, Cycles hacmi
+üstel: yoğunluk 0,3 ile 2 ve 3 blokta geçirgenlik 0,55 ve 0,41 (oyun 0,60
+ve 0,40). Satanachia'nın iskeleti (iri insan, 1,5 kat; renkler, duruş)
+oyunda yok: Claude'un önerisi.

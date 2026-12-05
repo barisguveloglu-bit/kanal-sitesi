@@ -77,6 +77,7 @@ import kar_ortusu as KO  # noqa: E402
 import olum as OL  # noqa: E402
 import yay_film as YA  # noqa: E402
 import koylu_film as KY  # noqa: E402
+import piglin_film as PG  # noqa: E402
 import kalkan_film as KF  # noqa: E402
 
 KOK = B.KOK
@@ -2177,6 +2178,9 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
     elif MK.yukle(senaryo) is not None:
         mekan_kur(bpy, MK.yukle(senaryo), klasor, kare=lambda t_: kare_bul(harita, t_) + 1,
                   kar=KO.ayar(senaryo))
+        lav_canlandir(bpy, harita)
+        if (MK.yukle(senaryo).bilgi or {}).get("boyut") == "nether":
+            nether_kur(bpy, sc, gunes, ay, MK.yukle(senaryo).bilgi)
     else:
         # ---- zemin ----
         zemin_kur(bpy, senaryo, doku_malzemesi,
@@ -2463,6 +2467,10 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
     asa_kur(bpy, senaryo, harita, asa_malzeme, kemik_nesne, blender_nokta)
     # insan okcunun yayi (yay_film.py): germe kareleriyle, sag elde
     yay_kur(bpy, senaryo, aktorler, kemik_nesne, aktor_ince, kam_iz)
+    # piglinin altin capasi (piglin_film.py): handheld gorunumuyle sag elde
+    capa_kur(bpy, senaryo.get("olaylar", []), aktorler, kemik_nesne, kam_iz)
+    # basin ustunde soru isareti (piglin_film.py "soru" olayi)
+    soru_kur(bpy, senaryo, harita, aktorler, kok_nesne)
     # sur askerinin kalkani (kalkan_film.py): sol elde, kaldirinca blok hali
     kalkan_kur(bpy, aktorler, kemik_nesne, aktor_ince, kam_iz)
 
@@ -2723,6 +2731,10 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
                 if yr:
                     kemikler_a = [kem for kem in kemikler_a if kem in kn]
                     ezme = YF.kol_ezmesi(yr, t_poz, senaryo.get("olaylar", []), ad, k.get("bas", (0.0, 0.0)))
+                    if yr["tur"] == "piglin":
+                        # AbstractPiglinModel.setupAnim: kulaklar yasla ve yurumeyle salinir
+                        kemikler_a = kemikler_a + [kem for kem in PG.KULAKLAR if kem in kn]
+                        ezme = dict(ezme, **PG.kulaklar(t_poz, *sayac[f]))
                 elif YA.okcu_mu(a.v):
                     # yay_film.py: gererken iki kol ileri (BOW_AND_ARROW), degilse sag kol -18 (ITEM)
                     ezme = YA.kol_durusu(k["t"], senaryo.get("olaylar", []), ad, k.get("bas", (0.0, 0.0)))
@@ -2874,6 +2886,7 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
     kam = bpy.data.objects.new("kamera", bpy.data.cameras.new("kamera"))
     sc.collection.objects.link(kam)
     sc.camera = kam
+    soru_kameraya(bpy, kam)
     # olen yaratigin "puf"u (olum.py): kameraya donuk parcaciklar, kamera kurulunca
     puf_kur(bpy, efektler, harita, kam)
     kirilma_kur(bpy, efektler, harita, kam)
@@ -2951,6 +2964,8 @@ def blender_filmi(senaryo, klasor, onizleme=False, tek_kare=None, adim=1, aralik
                 tampona(kam.data.dof, "aperture_fstop", f + 1, (fs_,))
             tampona(kam.data.dof, "focus_distance", f + 1, (d,))
     toplu_anahtar(bpy, tampon, kam)
+    # birakilan capa takili kaldigi yerde (anahtarlar yazildiktan sonra okunur)
+    capa_birak_kur(bpy, senaryo, aktorler, kam_iz)
 
     # ---- Satanachia'nin ruhu: siyah bulutlu kure (senaryo "ruh") ----
     ruh_kur(bpy, senaryo, harita)
@@ -3640,6 +3655,142 @@ def yay_kur(bpy, senaryo, aktorler, kemik_nesne, aktor_ince, kam_iz):
                     ob.hide_render = not gor
                     ob.keyframe_insert("hide_render", frame=f + 1)
                     onceki[i] = gor
+
+
+def capa_kur(bpy, olaylar, aktorler, kemik_nesne, kam_iz):
+    """piglinin elinde altin capa (piglin_film.py): MCprep'in golden_hoe
+    dokusu, her opak piksel 1 px kup, oyunun el zinciri + handheld.json
+    gorunumu (yay_film.kupler). Silah gizliyken gorunmez."""
+    piglinler = [ad for ad, a in aktorler.items() if a.yaratik and a.yaratik["tur"] == PG.TUR]
+    if not piglinler:
+        return
+    yol = PG.capa_doku_yolu()
+    if not os.path.isfile(yol):
+        raise ValueError("capa dokusu yok: %s (MCprep, arac/arac_kur.sh)" % yol)
+    im = bpy.data.images.load(yol)
+    w, h = im.size
+    px = list(im.pixels)
+    alfa = [[px[((h - 1 - v) * w + u) * 4 + 3] > 0.5 for u in range(w)] for v in range(h)]
+    me = bpy.data.meshes.new("altin_capa")
+    ks, ps, uv = [], [], []
+    for pts, u_ in YA.kupler(alfa, w, False, PG.CAPA_GORUNUM):
+        i0 = len(ks)
+        ks.extend(pts)
+        ps.append((i0, i0 + 1, i0 + 2, i0 + 3))
+        uv.extend(u_)
+    me.from_pydata(ks, [], ps)
+    lay = me.uv_layers.new()
+    for j, dd in enumerate(lay.data):
+        dd.uv = uv[j]
+    m = bpy.data.materials.new("altin_capa")
+    m.use_nodes = True
+    tx = m.node_tree.nodes.new("ShaderNodeTexImage")
+    tx.image = im
+    tx.interpolation = "Closest"
+    bs = m.node_tree.nodes["Principled BSDF"]
+    m.node_tree.links.new(tx.outputs["Color"], bs.inputs["Base Color"])
+    bs.inputs["Roughness"].default_value = 0.6
+    me.materials.append(m)
+    sc = bpy.context.scene
+    for ad in piglinler:
+        ob = bpy.data.objects.new("%s_capa" % ad, me)
+        sc.collection.objects.link(ob)
+        ob.parent = kemik_nesne[ad]["rightItem"]
+        ob["capa_aktor"] = ad
+        tb = PG.birakma_ani(olaylar, ad)
+        onceki = None
+        for f, k in enumerate(aktorler[ad].kayit[:len(kam_iz)]):
+            gor = k.get("silah", True) and (tb is None or k["t"] < tb)
+            if gor != onceki:
+                ob.hide_render = not gor
+                ob.keyframe_insert("hide_render", frame=f + 1)
+                onceki = gor
+
+
+def capa_birak_kur(bpy, senaryo, aktorler, kam_iz):
+    """"birak": capa birakildigi karede eldeki yerinde kalir (takili). Anahtarlar
+    yazildiktan SONRA: son elde kareye gidilir, capanin dunya matrisi okunur,
+    ayni orgu o matrisle sabit nesne olur; birakma karesinden itibaren gorunur."""
+    sc = bpy.context.scene
+    for ob in [o for o in bpy.data.objects if o.get("capa_aktor")]:
+        ad = ob["capa_aktor"]
+        tb = PG.birakma_ani(senaryo.get("olaylar", []), ad)
+        if tb is None:
+            continue
+        kayit = aktorler[ad].kayit[:len(kam_iz)]
+        son = max([f for f, k in enumerate(kayit) if k["t"] < tb] or [0])
+        sc.frame_set(son + 1)
+        yer = bpy.data.objects.new("%s_capa_takili" % ad, ob.data)
+        sc.collection.objects.link(yer)
+        yer.matrix_world = ob.matrix_world.copy()
+        yer["capa_takili"] = ad
+        yer.hide_render = True
+        yer.keyframe_insert("hide_render", frame=1)
+        yer.hide_render = False
+        yer.keyframe_insert("hide_render", frame=son + 2)
+    sc.frame_set(1)
+
+
+def soru_kur(bpy, senaryo, harita, aktorler, kok_nesne):
+    """"soru": sn olayi: aktorun basinin ustunde piksel soru isareti
+    (piglin_film.SORU_GLIF, Minecraft yazisinin golgesiyle). Filmin kurali:
+    0,16 sn'de buyuyerek belirir, hafifce suzulur, 0,12 sn'de kaybolur;
+    kameraya doner (kamera kurulunca soru_kameraya)."""
+    olaylar = [o for o in senaryo.get("olaylar", []) if o.get("soru") and o.get("aktor") in aktorler]
+    if not olaylar:
+        return
+    sc = bpy.context.scene
+
+    def malzeme(ad, renk, isik):
+        m = bpy.data.materials.new(ad)
+        m.use_nodes = True
+        bs = m.node_tree.nodes["Principled BSDF"]
+        bs.inputs["Base Color"].default_value = renk + (1.0,)
+        bs.inputs["Emission Color"].default_value = renk + (1.0,)
+        bs.inputs["Emission Strength"].default_value = isik
+        return m
+    on = malzeme("soru_on", PG.SORU_RENK, PG.SORU_ISIK)
+    golge = malzeme("soru_golge", PG.SORU_GOLGE, 0.0)
+    me = bpy.data.meshes.new("soru")
+    ks, ps, mi = [], [], []
+    for (x0, z0, y0, boy, kat) in PG.soru_kupleri():
+        i0 = len(ks)
+        for dx, dy, dz in ((0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0), (0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)):
+            ks.append((x0 + dx * boy, y0 + dy * boy, z0 + dz * boy))
+        for q in ((0, 1, 2, 3), (4, 7, 6, 5), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)):
+            ps.append(tuple(i0 + i for i in q))
+            mi.append(kat)
+    me.from_pydata(ks, [], ps)
+    me.materials.append(on)
+    me.materials.append(golge)
+    for i, pl in enumerate(me.polygons):
+        pl.material_index = mi[i]
+    for n, o in enumerate(olaylar):
+        ob = bpy.data.objects.new("soru_%s_%d" % (o["aktor"], n), me)
+        sc.collection.objects.link(ob)
+        ob.parent = kok_nesne[o["aktor"]]
+        ob["soru_isareti"] = True
+        z0 = PG.soru_yuksekligi(aktorler[o["aktor"]])
+        for f, t in enumerate(harita):
+            olc, dz = PG.soru_zarfi(t, o["t"], float(o["soru"]))
+            on_olc = PG.soru_zarfi(harita[f - 1], o["t"], float(o["soru"]))[0] if f else 0.0
+            son_olc = PG.soru_zarfi(harita[f + 1], o["t"], float(o["soru"]))[0] if f + 1 < len(harita) else 0.0
+            if olc == 0.0 and on_olc == 0.0 and son_olc == 0.0 and f:
+                continue
+            ob.scale = (olc, olc, olc)
+            ob.location = (0.0, 0.0, z0 + dz)
+            ob.keyframe_insert("scale", frame=f + 1)
+            ob.keyframe_insert("location", frame=f + 1)
+
+
+def soru_kameraya(bpy, kam):
+    """soru isaretleri kameraya doner (yalniz dikey eksen etrafinda)"""
+    for ob in bpy.data.objects:
+        if ob.get("soru_isareti"):
+            c = ob.constraints.new("LOCKED_TRACK")
+            c.target = kam
+            c.track_axis = "TRACK_NEGATIVE_Y"
+            c.lock_axis = "LOCK_Z"
 
 
 def kalkan_kur(bpy, aktorler, kemik_nesne, aktor_ince, kam_iz):
@@ -4793,6 +4944,123 @@ def mekan_kur(bpy, M, klasor, kare=None, kar=None):
     me.from_pydata(k, [], y)
     me.materials.append(ufuk)
     sc.collection.objects.link(bpy.data.objects.new("ufuk", me))
+
+
+def lav_canlandir(bpy, harita):
+    """Lavin dokusu oyundaki gibi akar (blok_kur.LAV_*): lava_still.mcmeta,
+    her kare 2 tik, 0..19..1 sirasi. Malzemenin UV'si kare kare kaydirilir
+    (sabit ara deger); hikaye zamaniyla (agir cekimde lav da yavaslar)."""
+    import blok_kur
+    n = blok_kur.KARELI["lava_still"]
+    for m in bpy.data.materials:
+        if not m.name.startswith("lava_still") or not m.use_nodes:
+            continue
+        nt = m.node_tree
+        tx = next((d for d in nt.nodes if d.type == "TEX_IMAGE"), None)
+        if tx is None:
+            continue
+        uv = nt.nodes.new("ShaderNodeUVMap")
+        mp = nt.nodes.new("ShaderNodeMapping")
+        nt.links.new(uv.outputs["UV"], mp.inputs["Vector"])
+        nt.links.new(mp.outputs["Vector"], tx.inputs["Vector"])
+        onceki = None
+        for f, t in enumerate(harita):
+            k = blok_kur.LAV_SIRA[int(t * 20.0 / blok_kur.LAV_KARE_TIK) % len(blok_kur.LAV_SIRA)]
+            if k == onceki:
+                continue
+            mp.inputs["Location"].default_value[1] = -k / float(n)
+            mp.inputs["Location"].keyframe_insert("default_value", frame=f + 1)
+            onceki = k
+        eg = m.node_tree.animation_data.action if m.node_tree.animation_data else None
+        for fc in (eg.fcurves if eg is not None and hasattr(eg, "fcurves") else []):
+            for kp in fc.keyframe_points:
+                kp.interpolation = "CONSTANT"
+
+
+def nether_kur(bpy, sc, gunes, ay, bilgi):
+    """Nether mekani (mekan bilgisi "boyut": "nether", lav_koyu.py):
+    gok yok, gunes yok; arka plan biyomun sis rengi (nether_wastes #330808).
+    Lav varsa altina sis hacmi (lav alti gorusu), iskelet varsa iskelet."""
+    import lav_koyu as LK
+    h = LK.NETHER_SIS.lstrip("#")
+    renk = tuple(MK.dogrusal(int(h[i:i + 2], 16) / 255.0) for i in (0, 2, 4))
+    w = sc.world.node_tree
+    for d in list(w.nodes):
+        if d.type == "TEX_SKY":
+            w.nodes.remove(d)
+    w.nodes["Background"].inputs["Color"].default_value = renk + (1.0,)
+    w.nodes["Background"].inputs["Strength"].default_value = 1.0
+    gunes.data.energy = 0.0
+    ay.data.energy = 0.0
+    if bilgi.get("lav_kutusu"):
+        lav_hacmi_kur(bpy, bilgi["lav_kutusu"])
+    if bilgi.get("iskelet"):
+        iskelet_kur(bpy, bilgi["iskelet"])
+
+
+def lav_hacmi_kur(bpy, kutu):
+    """Lavin icindeki sis: kapali kutu, yalniz hacim (yuzeyi saydam).
+    Emisyon = yogunluk x renk: icindeki her sey uzakligi d olan yuzeyi
+    T = e^(-yogunluk d) ile gorur, kalan pay lavin sis rengi (lav_koyu)."""
+    import lav_koyu as LK
+    (x0, y0, z0), (x1, y1, z1) = kutu["min"], kutu["max"]
+    k = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
+         (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
+    y = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    me = bpy.data.meshes.new("lav_hacmi")
+    me.from_pydata(k, [], y)
+    m = bpy.data.materials.new("lav_hacmi")
+    m.use_nodes = True
+    nt = m.node_tree
+    for d in list(nt.nodes):
+        if d.type != "OUTPUT_MATERIAL":
+            nt.nodes.remove(d)
+    cik = next(d for d in nt.nodes if d.type == "OUTPUT_MATERIAL")
+    renk = tuple(MK.dogrusal(c) for c in LK.LAV_SIS_RENK) + (1.0,)
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = renk
+    em.inputs["Strength"].default_value = LK.LAV_SIS_YOGUNLUK
+    yut = nt.nodes.new("ShaderNodeVolumeAbsorption")
+    yut.inputs["Color"].default_value = (0.0, 0.0, 0.0, 1.0)
+    yut.inputs["Density"].default_value = LK.LAV_SIS_YOGUNLUK
+    top = nt.nodes.new("ShaderNodeAddShader")
+    nt.links.new(em.outputs[0], top.inputs[0])
+    nt.links.new(yut.outputs[0], top.inputs[1])
+    nt.links.new(top.outputs[0], cik.inputs["Volume"])
+    me.materials.append(m)
+    ob = bpy.data.objects.new("lav_hacmi", me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def iskelet_kur(bpy, parcalar):
+    """Satanachia'nin kemikleri (lav_koyu.iskelet): voksel orgusu, yuz basina
+    renk (komurlesmis / kemik / kor); kor kendi isigiyla parlar."""
+    import lav_koyu as LK
+    k, y, tur = LK.iskelet_orgusu(parcalar)
+    me = bpy.data.meshes.new("iskelet")
+    me.from_pydata(k, [], y)
+    renk = me.attributes.new("renk", "FLOAT_COLOR", "FACE")
+    kor = me.attributes.new("kor", "FLOAT", "FACE")
+    for i, t in enumerate(tur):
+        renk.data[i].color = tuple(MK.dogrusal(c) for c in LK.ISKELET_RENK[t]) + (1.0,)
+        kor.data[i].value = LK.KOR_ISIK if t == "kor" else 0.0
+    m = bpy.data.materials.new("iskelet")
+    m.use_nodes = True
+    nt = m.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    a_renk = nt.nodes.new("ShaderNodeAttribute")
+    a_renk.attribute_name = "renk"
+    a_kor = nt.nodes.new("ShaderNodeAttribute")
+    a_kor.attribute_name = "kor"
+    nt.links.new(a_renk.outputs["Color"], bsdf.inputs["Base Color"])
+    nt.links.new(a_renk.outputs["Color"], bsdf.inputs["Emission Color"])
+    nt.links.new(a_kor.outputs["Fac"], bsdf.inputs["Emission Strength"])
+    bsdf.inputs["Roughness"].default_value = 0.9
+    me.materials.append(m)
+    ob = bpy.data.objects.new("iskelet", me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
 
 
 def boyali_doku(dosya, renk, klasor):

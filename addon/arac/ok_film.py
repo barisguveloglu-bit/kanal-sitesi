@@ -54,7 +54,8 @@ GERME_SURE = 1.0           # 20 tik: iskelet birakir, yay tam gerili (guc 1.0)
 # creeper 0.6 x 1.7 (goz varsayilani boyun 0,85'i), orumcek 1.4 x 0.9 (goz 0.65):
 # EntityTypes (olum.py ile, 2026-11-29); oncesinde ikisi oyuncu kutusuyla vuruluyordu
 BOYUT = {None: (0.6, 1.8, 1.62), "iskelet": (0.6, 1.99, 1.74), "zombi": (0.6, 1.95, 1.74),
-         "creeper": (0.6, 1.7, 1.445), "orumcek": (1.4, 0.9, 0.65), "koylu": (0.6, 1.95, 1.62)}
+         "creeper": (0.6, 1.7, 1.445), "orumcek": (1.4, 0.9, 0.65), "koylu": (0.6, 1.95, 1.62),
+         "piglin": (0.6, 1.95, 1.79)}       # piglin: EntityTypes (piglin_film.py)
 SAVUSTURMA_MENZIL = 1.1    # blok, savusturanin govde ekseninden
 SAVUSTURMA_ONCE = 0.12     # sn: ok gelmeden savunma durusu
 SAVUSTURMA_SURE = 0.35     # sn: savunma durusunun boyu

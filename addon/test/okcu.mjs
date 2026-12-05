@@ -138,8 +138,8 @@ m = mutant("arac/yay_film.py", "y_esik", [("KARE_ESIK = (0.65, 0.9)", "KARE_ESIK
 mut["esik"] = m.kare(0.6)
 m = mutant("arac/yay_film.py", "y_bir", [("            if bas <= t < o[\\"t\\"]:", "            if bas <= t <= o[\\"t\\"] + 0.15:")])
 mut["birakis"] = m.durum(1.2, ol, "o1")
-m = mutant("arac/yay_film.py", "y_el", [("                _olcek(GORUNUM[\\"olcek\\"]), _otele(-0.5, -0.5, -0.5)):",
-                                         "                _olcek(GORUNUM[\\"olcek\\"])):")])
+m = mutant("arac/yay_film.py", "y_el", [("                _olcek(gorunum[\\"olcek\\"]), _otele(-0.5, -0.5, -0.5)):",
+                                         "                _olcek(gorunum[\\"olcek\\"])):")])
 mut["el"] = [round(v * 16, 3) for v in m.java_blender(m._uygula(m.el_matrisi(False), (0.5, 0.5, 0.5)))]
 okm = mutant("arac/ok_film.py", "ok_kural", [
     ("                ok = Ok(ad, a.ad, bas, oyuncu_atis_hizi(bas, hedef, g_ * OYUNCU_HIZ), o[\\"t\\"], o)",

@@ -140,6 +140,8 @@ class Dokular:
             return (self.bul(ad, "oak_leaves"), renk)
         if t in ("water", "flowing_water"):
             return ("water_still", self.renk["su"])
+        if t in ("lava", "flowing_lava"):
+            return ("lava_still", None)
         if t == "waterlily":
             return ("lily_pad", NILUFER)
         if t in ("vine",):
@@ -235,7 +237,7 @@ def sekil(t):
         return "kazan"
     if t == "ladder":
         return "merdiven"
-    if t in ("water", "flowing_water"):
+    if t in ("water", "flowing_water", "lava", "flowing_lava"):
         return "su"
     if t in ("portal",):
         return "gecit"
@@ -453,7 +455,16 @@ FENER_KARE = 3
 # paketinde olculdu: water_still 16x512, nether_portal 16x512). Butun yuze
 # serildiginde 32 kare bir bloga sikisiyor, cizgili gorunuyordu. Yalniz ilk
 # kare (seridin ustu) kullanilir.
-KARELI = {"water_still": 32, "nether_portal": 32}
+KARELI = {"water_still": 32, "nether_portal": 32, "lava_still": 20, "magma": 3}
+# Lav (2026-12-05, lav koyu sahnesi): lava_still 16x320, 20 kare; .mcmeta
+# frametime 2 tik, 0..19..1 gidip gelen sira (MCprep paketinde okundu).
+# Yuzeyi isir (oyunda isik 15, dokusu tam parlak cizilir; filmde LAV_ISIK).
+# Canlandirma blender_film.lav_canlandir: yalniz lav malzemesinin UV kaydirmasi.
+LAV_ISIK = 3.0
+LAV_KARE_TIK = 2
+LAV_SIRA = list(range(20)) + list(range(18, 0, -1))
+SIVI = {"water": ("water", "flowing_water"), "flowing_water": ("water", "flowing_water"),
+        "lava": ("lava", "flowing_lava"), "flowing_lava": ("lava", "flowing_lava")}
 FENER_BOLGE = {(0, "yan"): (0, 2, 6, 9), (0, "ust"): (0, 9, 6, 15),
                (1, "yan"): (1, 0, 5, 2), (1, "ust"): (1, 10, 5, 14)}
 
@@ -582,11 +593,12 @@ def orgu(bloklar, dokular, koken=(0, 0, 0), isikli=()):
             continue
         if sk == "su":
             ust = komsu_tip(p, "u")
-            if ust not in ("water", "flowing_water"):
+            if ust not in SIVI[t]:
                 doku, renk = dokular.yuz(t, "ust", s)
                 h = 14 * PX
                 q = [(0, h, 0), (0, h, 1), (1, h, 1), (1, h, 0)]
-                ekle((doku, renk, 0.0, True), [(p[0] + a, p[1] + c, p[2] + e) for a, c, e in q],
+                ekle((doku, renk, LAV_ISIK if t in SIVI["lava"] else 0.0, True),
+                     [(p[0] + a, p[1] + c, p[2] + e) for a, c, e in q],
                      [_uv("u", a, c, e) for a, c, e in q])
             continue
         komsu = {}

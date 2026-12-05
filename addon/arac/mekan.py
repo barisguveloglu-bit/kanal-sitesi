@@ -4,6 +4,7 @@
 Senaryoda:
     "mekan": "bataklik"      (arac/kulube.py: cadinin kulubesi ve bataklik)
     "mekan": "hanedan"       (arac/hanedan.py: hanedan ve Zisa'nin evi)
+    "mekan": "lav_koyu"      (arac/lav_koyu.py: Nether, Satanachia'nin eridigi lav koyu)
 ("mekan": "oda" eskisi gibi blender_film.oda_kur; yazilmazsa orman.)
 
 Saf Python, Blender gerekmiyor: zaman cizelgesi ve kamera denetimi de
@@ -68,7 +69,16 @@ def _hanedan():
     return b, bilgi, None, {"tur": "halka", "r": float(hanedan.SUR_YARICAP), "h": 0.90, "renk": (0.24, 0.42, 0.13)}
 
 
-MEKANLAR = {"bataklik": _bataklik, "hanedan": _hanedan}
+def _lav_koyu():
+    import lav_koyu
+    b, bilgi = lav_koyu.koy()
+    r = lav_koyu.YARICAP
+    # ufuk: netherrack'in ortalama rengi, koyu (sis zaten ustune biner)
+    return b, bilgi, None, {"tur": "kare", "a": -r, "u": r + 1, "h": -0.02,
+                            "renk": (dogrusal(0.30), dogrusal(0.12), dogrusal(0.12))}
+
+
+MEKANLAR = {"bataklik": _bataklik, "hanedan": _hanedan, "lav_koyu": _lav_koyu}
 _onbellek = {}
 _hizli = {}
 

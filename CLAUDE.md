@@ -939,6 +939,14 @@ geçidin yeri Claude'un önerisi. Önizleme `arac/kulube_onizle.py`, kilit
 - **Bilinen (2026-11-29, ölçüldü, karar kullanıcının):** film aracı kutu UV'li her küpün dokusunu kendi yerinde
   aynalı çiziyor (bütün aktörler). Ayrıntı FILM_YETENEK_HARITASI.md "Dokular küp küp aynalı".
 
+**Piglin ve lav koyu — `addon/arac/piglin_film.py`, `addon/arac/lav_koyu.py` (2026-12-05).**
+3. bölümde anlaşılacak sahne (kullanıcı: piglin çapa atıyor, "?", lava giremiyor,
+lavın altında Satanachia'nın iskeleti). `"yaratik": "piglin"` (model, kulak, savuruş
+JAR'dan; olaylar `capa`, `takil`, `cek`, `birak`, `soru`), `"mekan": "lav_koyu"` (Nether:
+gök yok, lav akar, lav altı sisi, iskelet). Sayılar REFERANS_MOJANG_KILAVUZ.md "Piglin" ve
+"Nether ve lav"; kilit `test/piglin_lav.mjs`. Sahne taslağı onay bekliyor (SERI_SEZON1.md);
+onaylanmadan `addon/film`'e girmez.
+
 **Akıcı hareket — `addon/arac/hareket.py` (v7.99.16).** Kullanıcı:
 *"robotik dövüşlerden ya da hareketlerden memnun değilim."* Senaryoda
 `"akici": true`: yaylı dönüş, ivmeli yürüme, ayak temasına inen gövde,

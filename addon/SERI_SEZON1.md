@@ -341,6 +341,39 @@ dediği). Silahı zaten kayıtlı: Ay Işığı Asası.
   - **Ölümü:** suikast anında muhafızlar yakaladı; hepsini **tek vuruşta**
     indirdi. Tam hamle yaparken bütün muhafızlar onu durdurmaya çalıştı ve
     **yanlışlıkla lava düştü**. İdam değil, kaza.
+    - **Düştüğü yer (kullanıcı, 2026-12-05):** saraydan biraz uzakta. Claude
+      sarayın önündeki lav koyunu önerdi; kullanıcı seçenekli soruda: *"Saraydan
+      birazcık daha uzak olsun. Boğuşurken Satanachia boş değil yani, en
+      acımasız, en güçlü komutanlardan biri; bir kişi gelse 'oho' nerede, alır,
+      hiçbir şey yapamazlar adama. En az 100–150 falan, boğuşurken gide gide."*
+      Yani **100–150 muhafızla boğuşma** saraydan kopup koyun kıyısı boyunca
+      uzadı ve Satanachia lava orada düştü.
+      - **Haritadaki yeri (Claude'un yerleştirmesi, kuralı kullanıcının):** Tuakann'ın
+        başkentinin (The Regal Domain) önündeki lav koyunun **batı kesimi**,
+        Piglin Kingdom sınırına yakın kıyı. Görsel depoda değil.
+    - **İskeleti (kullanıcı, 2026-12-05, seçenekli soru):** **iri insan
+      iskeleti** (oyuncu biçiminde ama daha büyük; yanık, kararmış kemik
+      Claude'un önerisiydi). 15.000 yıldır o lavın içinde.
+    - **Lav koyu sahnesi (kullanıcı, 2026-12-05):** *"3. bölümde anlaşılacak bir
+      tane sahne hazırlamanı istiyorum: piglinler, bir tane böyle çapa atıyor;
+      işte kafasının üstünde soru işareti var, neye takıldığını öğrenmeye
+      çalışıyor; ama tabii lava giremez. Lavın altını görüyoruz; lavın altında
+      da Satanachia'nın iskeletinin bazı bölgelerini görüyoruz."*
+      - **Neye takılıyor (kullanıcı, seçenekli soru):** çapası kıyıda
+        topraktan çıkan bir **kemik ucuna takılıyor**; kemik lavın içine doğru
+        uzanıyor (Claude'un önerisiydi, kullanıcı seçti).
+      - **Açık:** sahnenin yeri (3. bölümden önce, ipucu olarak mı; 3. bölümün
+        içinde mi), süresi, piglinin elindeki çapanın türü.
+      - **Taslak (2026-12-05, Claude'un önerisi, ONAYLANMADI; senaryo
+        scratchpad'de, depoda değil):** 14,3 sn, 7 çekim. Piglin kıyıda yürür
+        (arkada iki piglin daha), lavın kenarında altın çapayla toprağa vurur,
+        çapa parmak kemiğine takılır; başının üstünde "?", iki kez çekiştirir,
+        çıkaramaz, bırakır (çapa takılı kalır); lavın kenarına gidip bakar,
+        giremez. Kesme: lavın altı (ateşe dayanıklılıktaki görüş, 5 blok):
+        Satanachia kıyı duvarına sırtını vermiş oturuyor, sağ kolu kıyıya
+        uzanmış (parmak uçları toprağın 3 px üstünde, çapanın takıldığı yer);
+        kafatası kopmuş, tabanda yarı gömülü. Koyun biçimi, iskeletin duruşu ve
+        renkleri de Claude'un önerisi.
   - **Kin:** Tuakann'ın oğluna.
   - **Sonrası — batış çağı (kullanıcı, 2026-12-01, aynı gün devamı).**
     Kullanıcının sözü, olduğu gibi:
@@ -1391,6 +1424,9 @@ içinde, okunuşu yanında; doğrulanmayanlar öyle işaretli.
   - Zisa Thomas ağzıyla konuşamıyor (gözleri skinin 6. satırında), **dokuyla
     çizilen ağızla** konuşuyor.
   - Ice-man'in **insan askerleri** skinleri gelene kadar bu partta **yok**.
+  - **Pozlama (kullanıcı, 2026-12-05, seçenekli soru):** fırtınalı dış
+    çekimler **poz −0,5**. Aşırı parlaklığın sebebi göğün güneş diskiydi; fırtınada
+    kapatıldı (FILM_YETENEK_HARITASI.md "Part 2 önizlemesi").
 - **Barış'ın silahı: Karanlık Tırpan 2.0 "Hilal Ay" (kullanıcı):** 2026-11-21
   görünüş yenilensin, kapsam *"yalnız filmde"*; üç taslak (Hilal Ay, Ruh Ateşi,
   Gölge ve Kemik); 2026-11-22 *"Hilal Ay olsun"* (2. bölüm Part 1'in kapağı

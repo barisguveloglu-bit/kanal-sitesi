@@ -29,8 +29,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 # koylu (koylu_film.py, 2026-11-29): buz ordusundan degil, hanedanin koylusu
-TURLER = {"zombi": 3, "iskelet": 2, "creeper": 2, "orumcek": 2, "koylu": 1}
-INSANSI = ("zombi", "iskelet")            # aktorun kemiklerini tasiyanlar
+# piglin (piglin_film.py, 2026-12-05): lav koyu sahnesi, elinde altin capa
+TURLER = {"zombi": 3, "iskelet": 2, "creeper": 2, "orumcek": 2, "koylu": 1, "piglin": 1}
+INSANSI = ("zombi", "iskelet", "piglin")  # aktorun kemiklerini tasiyanlar
 TIK = 20.0
 VARSAYILAN_SILAH = {"iskelet": "buz_yay"}
 URETECLI_SILAH = ("karanlik_tirpan_hilal", "buz_yay", "ay_isigi_asasi")   # asa: arac/asa_ayisigi.py
@@ -91,6 +92,9 @@ def yaratik_varliklari(tur, asama, klasor, ayar=None):
     if tur == "koylu":
         import koylu_film
         return koylu_film.varliklar(ayar["koylu"], klasor)
+    if tur == "piglin":
+        import piglin_film
+        return piglin_film.varliklar(klasor)
     import buz_ordu
     os.makedirs(klasor, exist_ok=True)
     kok = os.path.join(klasor, "buz_%s_%d" % (tur, asama))
@@ -179,10 +183,15 @@ def kol_ezmesi(ayar, t, olaylar, ad, bas=(0.0, 0.0)):
     """insansi yaratigin o andaki kol durusu (tum kanallari ezer) ya da {}.
     Zombi: kollar hep kalkik; 'saldirgan' olayindan sonra daha yuksek,
     'saldir' olayinda kol savrulur (0.3 sn). Iskelet: 'nisan' suresince yay
-    durusu; kollar basin baktigi yere doner (bas: [yaw, pitch] derece)."""
+    durusu; kollar basin baktigi yere doner (bas: [yaw, pitch] derece).
+    Piglin: piglin_film.kol_durusu (capa savurusu, takilma, cekistirme,
+    birakma; yoksa ITEM kolu; birakinca {})."""
     if not ayar or not ayar["insansi"]:
         return {}
     kendi = [o for o in olaylar if o.get("aktor") == ad and o.get("t", 0) <= t]
+    if ayar["tur"] == "piglin":
+        import piglin_film
+        return piglin_film.kol_durusu(t, olaylar, ad, math.radians(bas[1]))
     if ayar["tur"] == "zombi":
         saldirgan = any(o.get("saldirgan") for o in kendi)
         vurus = 0.0

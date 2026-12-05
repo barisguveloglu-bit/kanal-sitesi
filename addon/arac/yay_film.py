@@ -92,16 +92,18 @@ def _don(eksen, derece):
     return [[c, -s, 0, 0], [s, c, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
 
 
-def el_matrisi(ince=False):
+def el_matrisi(ince=False, gorunum=None):
     """esya modeli (blok, 0..1) -> Java model uzayi (blok, y asagi), sag el,
-    kol dinlenmede (donus yok)"""
+    kol dinlenmede (donus yok). gorunum: modelin thirdperson_righthand'i
+    (varsayilan yayinki; piglinin capasi handheld.json, piglin_film.py)"""
+    gorunum = gorunum or GORUNUM
     px = -4.5 if ince else -5.0              # translateToHand: ince kolda x + 0,5
     py = 2.5 if ince else 2.0
     m = _otele(px / 16.0, py / 16.0, 0.0)
     for ad_ in (_don("x", -90.0), _don("y", 180.0), _otele(*[v / 16.0 for v in EL_OTELEME]),
-                _otele(*[v / 16.0 for v in GORUNUM["oteleme"]]),
-                _don("x", GORUNUM["donus"][0]), _don("y", GORUNUM["donus"][1]), _don("z", GORUNUM["donus"][2]),
-                _olcek(GORUNUM["olcek"]), _otele(-0.5, -0.5, -0.5)):
+                _otele(*[v / 16.0 for v in gorunum["oteleme"]]),
+                _don("x", gorunum["donus"][0]), _don("y", gorunum["donus"][1]), _don("z", gorunum["donus"][2]),
+                _olcek(gorunum["olcek"]), _otele(-0.5, -0.5, -0.5)):
         m = _carp(m, ad_)
     return m
 
@@ -125,10 +127,10 @@ _YUZ = (((0, 0, 1), ((0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1))),
         ((0, -1, 0), ((0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1))))
 
 
-def kupler(alfa, en=16, ince=False):
+def kupler(alfa, en=16, ince=False, gorunum=None):
     """alfa: satir satir (ustten) opaklik; her opak piksel 1 px kalin kup.
     -> [(4 kose Blender'da, 4 uv)]; her yuz kendi pikselinin rengini alir."""
-    m = el_matrisi(ince)
+    m = el_matrisi(ince, gorunum)
     out = []
     pay = 0.1 / en                           # uv pikselin icinde (komsu sizmasin)
     for v in range(len(alfa)):
