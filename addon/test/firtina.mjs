@@ -24,7 +24,13 @@
       EN USTU alinmazsa (en alttaki blok) oda acik cikar. Silme secimi tasinmis
       noktalarda: konum orada yeniden okunur (Blender'da olculdu: son_ yeniden
       kullanilinca 4000 tanenin 3439'unda cati yanlis, kameranin dibindeki
-      tane gizlenmiyor; duzeltmeden sonra cati alti 0, 3 bloktan yakin 0) */
+      tane gizlenmiyor; duzeltmeden sonra cati alti 0, 3 bloktan yakin 0)
+   8. gogun gunes diski firtinada kapali (2026-12-05): Blender 5.2'nin
+      varsayilan gogu kendi gunes diskini tasiyor; firtinali karli cekimde
+      sahnenin asil isigi oydu (gunes lambasi 0,9 -> 0,25: kare %1,5 karardi;
+      -2 pozlamada zeminin %32'si doymus, disk kapaninca %0). Kaynakta
+      firtina_gok_kur diski kapatiyor; firtinasiz senaryoya dokunulmuyor
+      (1. bolumun gorunusu). */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
@@ -204,6 +210,14 @@ kontrol("silme secimi tasinmis noktada, konum yeniden okunuyor (son_ ikinci kez 
         ["uzak", "uv0", "ayir_"].every((d) => govde.includes(`L.new(yer_.outputs[0], ${d}.inputs[0])`)) &&
         !/L\.new\(son_\.outputs\[0\], (uzak|uv0|ayir_)\./.test(govde));
 kontrol("mutasyon: sutunun en alttaki blogu alininca oda acik cikiyor (kontrol dusuyor)", r.mut.cati < 8, String(r.mut.cati));
+
+console.log("8. firtinada gogun gunes diski kapali");
+const gok_ = bf.slice(bf.indexOf("def firtina_gok_kur("), bf.indexOf("\ndef ", bf.indexOf("def firtina_gok_kur(") + 10));
+const disk = gok_.indexOf("gok.sun_disc = False"), erken = gok_.indexOf("if not f:");
+kontrol("firtina_gok_kur gogun gunes diskini kapatiyor, firtina yoksa donduktan SONRA (firtinasiz senaryo bire bir)",
+        disk > 0 && erken > 0 && disk > erken, JSON.stringify([erken, disk]));
+const disari = bf.replace(gok_, "");
+kontrol("disk baska hicbir yerde degismiyor (1. bolumun gogu ayni)", !/sun_disc/.test(disari));
 
 console.log(hata ? "\n>>> SORUN VAR" : "\n>>> Firtina: yildirim oyunun bicim ve zamanlamasiyla, gok gurultusu uzaklikla gecikiyor");
 process.exit(hata ? 1 : 0);

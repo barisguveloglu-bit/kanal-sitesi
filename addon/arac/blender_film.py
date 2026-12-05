@@ -3854,6 +3854,13 @@ def firtina_gok_kur(bpy, senaryo, harita, fps, nt, gok, gunes):
     son = len(harita) - 1
     adim_ = max(1, int(fps / 6))
     kareler = list(range(0, len(harita), adim_)) + [son]
+    # ---- gogun gunes diski: firtinada kapali (2026-12-05, olculdu) ----
+    # Blender 5.2'nin varsayilan gogu (MULTIPLE_SCATTERING) kendi gunes
+    # diskini tasiyor ve sahnenin asil isigi o oluyordu: senaryodaki gunes
+    # lambasi 0,9'dan 0,25'e inince kare yalniz %1,5 karardi, karli zeminin
+    # %32'si -2 pozlamada bile doymustu. Disk kapaninca doyma %0. Firtinada
+    # gunesi yalniz lamba temsil eder ("isik" ya da asagidaki sonme).
+    gok.sun_disc = False
     # ---- gok: firtinanin geldigi yon kararir; cakista parlar ----
     bg = nt.nodes["Background"]
     tc = nt.nodes.new("ShaderNodeTexCoord")
