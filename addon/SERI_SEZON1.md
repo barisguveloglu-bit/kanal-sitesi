@@ -362,8 +362,15 @@ dediği). Silahı zaten kayıtlı: Ay Işığı Asası.
       - **Neye takılıyor (kullanıcı, seçenekli soru):** çapası kıyıda
         topraktan çıkan bir **kemik ucuna takılıyor**; kemik lavın içine doğru
         uzanıyor (Claude'un önerisiydi, kullanıcı seçti).
+      - **Çapa (kullanıcı, 2026-12-06, örnek görselle):** **gemi çapası**
+        (zincire bağlı, gövdesi dik, üstte çapraz çubuk, altta iki kıvrık kol);
+        bahçe çapası değil. "Çapa atmak" gemi çapasını atmak demekti. Taslakta
+        ve görseldeki altın çapa (Minecraft'ın bahçe aleti) yanlış anlamaydı;
+        kullanıcı şimdilik düzeltilmesini istemedi (*"neyse uğraşma"*).
+        Sahneye dönülürse çapa bu biçimde yeniden kurulur (oyunda böyle bir
+        eşya yok, model bizim çizimimiz olur).
       - **Açık:** sahnenin yeri (3. bölümden önce, ipucu olarak mı; 3. bölümün
-        içinde mi), süresi, piglinin elindeki çapanın türü.
+        içinde mi), süresi.
       - **Taslak (2026-12-05, Claude'un önerisi, ONAYLANMADI; senaryo
         scratchpad'de, depoda değil):** 14,3 sn, 7 çekim. Piglin kıyıda yürür
         (arkada iki piglin daha), lavın kenarında altın çapayla toprağa vurur,
