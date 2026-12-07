@@ -60,9 +60,9 @@ const SORULAR = [
     ozet: "6451a0acb2b816f1dbcba9e23ca23949cdbfb8923e6617b7ea8907b8bf8292ef",
   },
   {
-    soru: "Yoğurt Yiyen Adam kaç tır kaldırdı?",
+    soru: "Yoğurt Yiyen Adam kaç ton kaldırdı?",
     ipucu: "İcraatler sayfasında yazıyor.",
-    ozet: "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+    ozet: "ad57366865126e55649ecb23ae1d48887544976efea46a48eb5d85a6eeb4d306",
   },
 ];
 
