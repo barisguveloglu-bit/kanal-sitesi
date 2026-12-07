@@ -56,7 +56,7 @@ cümleyi canon diye sunma.**
 `data.js`'teki `KARAKTERLER` şemasına uy:
 
 ```
-id · ad · unvan · taraf (iyi/kotu) · oynanan · tir · gucEtiketi
+id · ad · unvan · taraf (iyi/kotu) · oynanan · ton · gucEtiketi
 ozet · ozellikler[] · detay
 ```
 

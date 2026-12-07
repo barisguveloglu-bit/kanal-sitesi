@@ -311,7 +311,7 @@ section + section { border-top: 1px solid var(--line-soft); }
   align-items: baseline;
   gap: 10px;
 }
-.form-kutu .tir-sayi { color: var(--kan-parlak); font-size: 0.85rem; font-family: var(--font-metin); }
+.form-kutu .ton-sayi { color: var(--kan-parlak); font-size: 0.85rem; font-family: var(--font-metin); }
 .form-kutu .aciklama { font-size: 0.84rem; color: var(--text-3); margin-top: 2px; }
 
 /* --- İrade merdiveni --- */

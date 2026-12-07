@@ -344,7 +344,7 @@ function karakterKarti(k) {
           .map(
             (f) => `
           <div class="form-kutu">
-            <div class="ad">${kacir(f.ad)} <span class="tir-sayi">${f.tir} tır</span></div>
+            <div class="ad">${kacir(f.ad)} <span class="ton-sayi">${f.ton} ton</span></div>
             <div class="aciklama">${kacir(f.aciklama)}</div>
           </div>`
           )
@@ -475,7 +475,7 @@ function mafyayiKur() {
           : ""}
         ${k.gucAdi
           ? `<div class="komutan-guc">
-               <div class="guc-adi">${kacir(k.gucAdi)} <span>${k.tir} tır</span></div>
+               <div class="guc-adi">${kacir(k.gucAdi)} <span>${k.ton} ton</span></div>
                <p class="guc-aciklama">${kacir(k.gucAciklama)}</p>
                <ul class="ozellik-listesi">
                  ${(k.ozellikler || []).map((o) => `<li>${kacir(o)}</li>`).join("")}

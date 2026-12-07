@@ -35,7 +35,7 @@ bilinçli bir yedek olabilir.
 2. **Ölü veri alanı.** `data.js`'te var ama `app.js`'in hiç okumadığı
    nesne alanı. `dogrula.py`'nin ölü veri denetimi **sadece `const`
    adlarına** bakıyor, nesne alanlarına bakmıyor — o boşluk senin.
-   (Bilinen örnek: `KARAKTERLER[].tir` ve `iradeKademe`.)
+   (Bilinen örnek: `KARAKTERLER[].ton` ve `iradeKademe`.)
 
 3. **Ölü betik yüklemesi.** Bir `.js` dosyası bir sayfada yükleniyor
    ama o sayfada çalışacağı hedef yok. (Bilinen örnek: `goz.js` yedi

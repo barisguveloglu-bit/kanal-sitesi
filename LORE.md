@@ -126,8 +126,9 @@ Yani kötüler, kırılması imkânsıza en yakın olan şeyi kırmak zorunda.
 - **Taraf:** İyi
 - **Esin:** Hulk
 - **Mekanik:** Her cips yediğinde güçlenir.
-- **Form 1 — Cips Yiyen Adam:** 2 tır kaldırır.
-- **Form 2 — Yoğurt Yiyen Adam:** Ciddi savaş modu. 5 tır kaldırır.
+- **Form 1 — Cips Yiyen Adam:** 40 ton kaldırır.
+- **Form 2 — Yoğurt Yiyen Adam:** Ciddi savaş modu. 100 ton kaldırır.
+- **Form 3 — Gizli Form:** Yoğurt Yiyen Adam formundayken bütün enerjisini bir anda ısı olarak dışarı salması. Enerjinin hepsini dışa saldığı için daha da güçlenir: **150 ton** kaldırır. **Kısa sürer** — enerji bitince Cips Yiyen Adam formuna düşer (bayılmaz).
 - İnsanüstü hız, insanüstü çeviklik, insanüstü dayanıklılık.
 - Samara Kadın'ın yüzünü gördü. İradesi güçlü olduğu için **aşık ama emir almıyor.** (İrade: Kademe 4)
 
@@ -147,7 +148,7 @@ Yani kötüler, kırılması imkânsıza en yakın olan şeyi kırmak zorunda.
 ### Gizemli Çocuk — *oynanan karakter*
 - **Taraf:** Kötü
 - Savaşsız dünya fikri abisinindi; **o da bu fikre katıldı.**
-- 4 tır kaldırır.
+- 80 ton kaldırır.
 - İnsanüstü hız, insanüstü çeviklik, insanüstü dayanıklılık.
 - **Elektriği manipüle edebilir** — ama hâlâ temel seviyede.
 
@@ -193,8 +194,8 @@ adaleti anlatan komutan. Kendi ölçüsünü kendi koyuyor.
 **Ahriman** — adı doğrudan yıkımı anlatıyor. Üçünün en acımasızı.
 
 ### Komutanların güçleri
-Üçü de **3 tır** — kardeşlerin (4 tır) altında, Cips Yiyen Adam'ın normal
-formunun (2 tır) üstünde, Yoğurt formunun (5 tır) altında.
+Üçü de **60 ton** — kardeşlerin (80 ton) altında, Cips Yiyen Adam'ın normal
+formunun (40 ton) üstünde, Yoğurt formunun (100 ton) altında.
 
 Her biri **iyilerin bir kozunu** etkisiz bırakacak şekilde kurgulandı:
 
@@ -342,26 +343,27 @@ Bu, iyilere zaman kazandıran tek şey.
 
 ---
 
-## 6. Tır Değerleri (iç referans)
+## 6. Ton Değerleri (iç referans)
 
 > **Sitede sıralı güç tablosu YOK.** Sıralı tablo "en üstteki yenilmez" sözü
 > verir; video ile çakışınca site yalancı çıkar. Site bunun yerine
 > **icraat listesi** gösteriyor: kim ne yaptı, sıralama yok.
 >
-> Aşağıdaki tablo sadece yazarken tutarlı kalmak için, iç referans.
+> Aşağıdaki tablo sadece yazarken tutarlı kalmak için, iç referans. Birim ton (eski birim tırdı: 1 tır = 20 ton).
 
 | Karakter | Kaldırma | Not |
 |---|---|---|
 | Kameracı Barış | — | Gücü yok |
 | Sarı Gülücük | — | Zekâ ve icat |
 | Samara Kadın | — | Zihin kontrolü |
-| Cips Yiyen Adam | 2 tır | Normal form |
-| Nemesis | 3 tır | Batı Cephesi Komutanı |
-| Teşup | 3 tır | Orta Cephe Komutanı |
-| Ahriman | 3 tır | Doğu Cephesi Komutanı |
-| Gizemli Çocuk | 4 tır | + temel elektrik |
-| Gizemli Çocuğun Abisi | 4 tır | + tam elektrik kontrolü |
-| Yoğurt Yiyen Adam | 5 tır | Cips Yiyen Adam'ın savaş modu |
+| Cips Yiyen Adam | 40 ton | Normal form |
+| Nemesis | 60 ton | Batı Cephesi Komutanı |
+| Teşup | 60 ton | Orta Cephe Komutanı |
+| Ahriman | 60 ton | Doğu Cephesi Komutanı |
+| Gizemli Çocuk | 80 ton | + temel elektrik |
+| Gizemli Çocuğun Abisi | 80 ton | + tam elektrik kontrolü |
+| Yoğurt Yiyen Adam | 100 ton | Cips Yiyen Adam'ın savaş modu |
+| Gizli Form | 150 ton | Yoğurt formunda bütün enerjiyi ısı olarak salar; kısa sürer, sonra Cips formuna düşer |
 
 ---
 
@@ -440,7 +442,7 @@ Barış'ın kaçırıldığını biliyorlar. **Neden önemli olduğunu bilmiyorl
 Arkadaşlarını arıyorlar, dünyanın anahtarını değil.
 
 ### Cips Yiyen Adam
-İki formu var: cips ve yoğurt. Başka form tanımlı değil.
+Üç formu var: cips, yoğurt ve Gizli Form. Başka form tanımlı değil.
 
 ---
 

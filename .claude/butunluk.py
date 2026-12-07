@@ -228,10 +228,10 @@ def b03_taraf_degerleri_tanimli():
     return None if not kotu else f"tanımsız taraf: {kotu}"
 
 
-def b04_tir_ya_sayi_ya_bos():
+def b04_ton_ya_sayi_ya_bos():
     kotu = [k["id"] for k in K.d["KARAKTERLER"]
-            if k["tir"] is not None and not isinstance(k["tir"], (int, float))]
-    return None if not kotu else f"tır değeri sayı değil: {kotu}"
+            if k["ton"] is not None and not isinstance(k["ton"], (int, float))]
+    return None if not kotu else f"ton değeri sayı değil: {kotu}"
 
 
 
@@ -327,10 +327,10 @@ def d01_komutan_id_tekrarsiz():
     return None if len(set(idler)) == len(idler) else f"tekrarlanan komutan id: {idler}"
 
 
-def d02_komutan_tir_sayisal():
+def d02_komutan_ton_sayisal():
     kotu = [k["id"] for k in K.d["KOMUTANLAR"]
-            if not isinstance(k.get("tir"), (int, float))]
-    return None if not kotu else f"tır değeri sayı değil: {kotu}"
+            if not isinstance(k.get("ton"), (int, float))]
+    return None if not kotu else f"ton değeri sayı değil: {kotu}"
 
 
 def d03_komutan_zaafi_tanimli():
@@ -363,14 +363,14 @@ def d07_mafya_tepesi_dolu():
     return None if not eksik else f"eksik alan: {eksik}"
 
 
-def d08_tir_degerleri_canonla_ayni():
-    """`data.js`'teki tır sayısı canon'daki tabloda da aynı olmalı."""
+def d08_ton_degerleri_canonla_ayni():
+    """`data.js`'teki ton değeri canon'daki tabloda da aynı olmalı."""
     kotu = []
     for k in K.d["KOMUTANLAR"]:
-        e = re.search(rf"{re.escape(k['ad'])}[^\n]*?(\d+)\s*tır", K.lore, re.I)
-        if e and int(e.group(1)) != k["tir"]:
-            kotu.append(f"{k['ad']}: data {k['tir']}, canon {e.group(1)}")
-    return None if not kotu else "tır değeri canon'la çelişiyor: " + "; ".join(kotu)
+        e = re.search(rf"{re.escape(k['ad'])}[^\n]*?(\d+)\s*ton\b", K.lore, re.I)
+        if e and int(e.group(1)) != k["ton"]:
+            kotu.append(f"{k['ad']}: data {k['ton']}, canon {e.group(1)}")
+    return None if not kotu else "ton değeri canon'la çelişiyor: " + "; ".join(kotu)
 
 
 
@@ -688,13 +688,13 @@ def h02_siralama_yasagi_canonda_yaziyor():
     return None
 
 
-def h03_tir_tablosu_komutanlari_kapsiyor():
-    e = re.search(r"##\s*\d*\.?\s*Tır Değerleri.*?(?=\n## |\Z)", K.lore, re.S)
+def h03_ton_tablosu_komutanlari_kapsiyor():
+    e = re.search(r"##\s*\d*\.?\s*Ton Değerleri.*?(?=\n## |\Z)", K.lore, re.S)
     if not e:
-        return "canon'da tır değerleri bölümü yok"
+        return "canon'da ton değerleri bölümü yok"
     bolum = e.group(0)
     yok = [k["ad"] for k in K.d["KOMUTANLAR"] if k["ad"] not in bolum]
-    return None if not yok else f"tır tablosunda eksik komutan: {yok}"
+    return None if not yok else f"ton tablosunda eksik komutan: {yok}"
 
 
 def h04_video_bos_ve_bolumler_gizli():
@@ -970,7 +970,7 @@ VAKALAR = [
     ("veri", "karakter: id tekrarsız", b01_karakter_id_tekrarsiz),
     ("veri", "karakter: zorunlu alanlar dolu", b02_karakter_zorunlu_alanlar),
     ("veri", "karakter: taraf değerleri tanımlı", b03_taraf_degerleri_tanimli),
-    ("veri", "karakter: tır ya sayı ya boş", b04_tir_ya_sayi_ya_bos),
+    ("veri", "karakter: ton ya sayı ya boş", b04_ton_ya_sayi_ya_bos),
     ("veri", "karakter: en az bir oynanan var", b06_en_az_bir_oynanan_karakter),
     ("veri", "karakter: canon'da geçiyor", b07_karakterler_canonda_gecer),
     ("veri", "karakter: yer tutucu metin yok", b08_ozetler_bos_yer_tutucu_degil),
@@ -985,13 +985,13 @@ VAKALAR = [
     ("veri", "irade: referanslar geçerli", c06_kademe_referanslari_gecerli),
 
     ("veri", "komutan: id tekrarsız", d01_komutan_id_tekrarsiz),
-    ("veri", "komutan: tır sayısal", d02_komutan_tir_sayisal),
+    ("veri", "komutan: ton sayısal", d02_komutan_ton_sayisal),
     ("veri", "komutan: zaafı tanımlı", d03_komutan_zaafi_tanimli),
     ("veri", "komutan: güç alanları dolu", d04_komutan_gucu_tanimli),
     ("veri", "komutan: canon'da geçiyor", d05_komutanlar_canonda_gecer),
     ("veri", "komutan: bölgeler tekrarsız", d06_bolge_adlari_tekrarsiz),
     ("veri", "mafya: tepe kayıtları dolu", d07_mafya_tepesi_dolu),
-    ("veri", "komutan: tır canon'la aynı", d08_tir_degerleri_canonla_ayni),
+    ("veri", "komutan: ton canon'la aynı", d08_ton_degerleri_canonla_ayni),
 
     ("site", "html: lang='tr'", e01_her_sayfada_lang_tr),
     ("site", "html: charset utf-8", e02_her_sayfada_charset),
@@ -1022,7 +1022,7 @@ VAKALAR = [
 
     ("canon", "canon: ana karakterler sitede", h01_canon_ana_karakterleri_sitede),
     ("canon", "canon: sıralama yasağı duruyor", h02_siralama_yasagi_canonda_yaziyor),
-    ("canon", "canon: tır tablosu kapsıyor", h03_tir_tablosu_komutanlari_kapsiyor),
+    ("canon", "canon: ton tablosu kapsıyor", h03_ton_tablosu_komutanlari_kapsiyor),
     ("canon", "canon: video boşken bölüm gizli", h04_video_bos_ve_bolumler_gizli),
     ("canon", "canon: uydurma video kimliği yok", h05_uydurma_video_kimligi_yok),
     ("canon", "canon: kanal adresi tutarlı", h06_kanal_adresi_tutarli),

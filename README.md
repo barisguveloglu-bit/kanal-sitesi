@@ -85,8 +85,8 @@ onlar hâlâ sadece `data.js`.)
   unvan: "Ünvanı",
   taraf: "iyi",          // "iyi" | "kotu" | "belirsiz"
   oynanan: false,         // senin oynadığın karakter mi?
-  tir: 3,                 // kaç tır kaldırıyor (gücü yoksa null)
-  gucEtiketi: "3 tır",
+  ton: 60,                // kaç ton kaldırıyor (gücü yoksa null)
+  gucEtiketi: "60 ton",
   ozet: "Kısa tanıtım.",
   ozellikler: ["Özellik 1", "Özellik 2"],
   detay: "Ek bilgi.",

@@ -1211,11 +1211,11 @@ def t_belge_altin_set_kaymasini_yakaliyor(kok):
     yol = os.path.join(kok, "LORE.md")
     with open(yol, encoding="utf-8") as f:
         lore = f.read()
-    imza = "| Cips Yiyen Adam | 2 tır | Normal form |"
+    imza = "| Cips Yiyen Adam | 40 ton | Normal form |"
     if imza not in lore:
-        return "canon'da beklenen tır satırı yok — vaka bayatlamış"
+        return "canon'da beklenen ton satırı yok — vaka bayatlamış"
     with open(yol, "w", encoding="utf-8") as f:
-        f.write(lore.replace(imza, imza + "\n| Deneme | 1 tır | sınav |", 1))
+        f.write(lore.replace(imza, imza + "\n| Deneme | 20 ton | sınav |", 1))
     s = kos(kok, "dogrula.py", "belge")
     if s.returncode != 1 or "altın set kaymış" not in s.stdout:
         return f"altın set kayması yakalanmadı (çıkış {s.returncode})"
@@ -1840,13 +1840,13 @@ def t_disajan_uygula_belirsiz_konumu_reddediyor(kok):
     yol = os.path.join(kok, "yanit.txt")
     # Dosyada birden çok kez geçen bir kalıp: tek başına konum belirlemez.
     open(yol, "w", encoding="utf-8").write(
-        '<<<ESKI "3 tır kaldırma gücü",\n'
-        '<<<YENI "3 tır",\n'
+        '<<<ESKI "60 ton kaldırma gücü",\n'
+        '<<<YENI "60 ton",\n'
         'GEREKÇE: kısaltma (LORE.md:193)\n')
     s = kos(kok, "disajan.py", "uygula", "--yanit", yol, "--dosya", "assets/js/data.js")
     if s.returncode == 0:
         with open(os.path.join(kok, "assets/js/data.js"), encoding="utf-8") as f:
-            n = f.read().count('"3 tır kaldırma gücü"')
+            n = f.read().count('"60 ton kaldırma gücü"')
         if n > 0:
             return "birden çok yerde geçen kalıp uygulandı ama hepsi değişmedi"
     return None

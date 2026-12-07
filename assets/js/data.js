@@ -6,7 +6,7 @@
  * kendiliğinden güncellenir. HTML'e dokunmana gerek yok.
  *
  * taraf: "iyi" | "kotu" | "belirsiz"
- * tir:   kaldırabildiği tır sayısı (gücü yoksa null)
+ * ton:   kaldırabildiği ağırlık, ton cinsinden (gücü yoksa null)
  */
 
 /* Kanalın adresi — hem alt bilgide hem gizli sayfada kullanılıyor */
@@ -130,7 +130,7 @@ const KARAKTERLER = [
     taraf: "iyi",
     oynanan: true,
     esir: true,
-    tir: null,
+    ton: null,
     gucEtiketi: "Güç yok",
     ozet:
       "Ailesiz bir gazeteci. Zengin ama herkese fakir gibi görünüyor. " +
@@ -159,8 +159,8 @@ const KARAKTERLER = [
     unvan: "Öfkeli Dost",
     taraf: "iyi",
     oynanan: false,
-    tir: 2,
-    gucEtiketi: "2 tır",
+    ton: 40,
+    gucEtiketi: "40 ton",
     ozet:
       "Her cips yediğinde güçleniyor. Ciddi bir savaşa girdiğinde yoğurda " +
       "geçiyor ve çok daha tehlikeli bir forma bürünüyor.",
@@ -172,11 +172,18 @@ const KARAKTERLER = [
       "Cips yedikçe güçlenir",
     ],
     formlar: [
-      { ad: "Cips Yiyen Adam", tir: 2, aciklama: "Normal form. İki tır kaldırır." },
+      { ad: "Cips Yiyen Adam", ton: 40, aciklama: "Normal form. 40 ton kaldırır." },
       {
         ad: "Yoğurt Yiyen Adam",
-        tir: 5,
-        aciklama: "Ciddi savaş modu. Beş tır kaldırır.",
+        ton: 100,
+        aciklama: "Ciddi savaş modu. 100 ton kaldırır.",
+      },
+      {
+        ad: "Gizli Form",
+        ton: 150,
+        aciklama:
+          "Yoğurt formundayken bütün enerjisini bir anda ısı olarak dışarı salar. " +
+          "150 ton kaldırır. Kısa sürer; enerji bitince Cips Yiyen Adam formuna düşer.",
       },
     ],
     iradeKademe: 4,
@@ -191,7 +198,7 @@ const KARAKTERLER = [
     unvan: "Mucit",
     taraf: "iyi",
     oynanan: false,
-    tir: null,
+    ton: null,
     gucEtiketi: "Zekâ",
     ozet:
       "Aşırı zeki bir mucit. İcatlar ve tuzaklar kuruyor. Kendi şirketi var — " +
@@ -213,7 +220,7 @@ const KARAKTERLER = [
     unvan: "Dönek",
     taraf: "belirsiz",
     oynanan: false,
-    tir: null,
+    ton: null,
     gucEtiketi: "Zihin kontrolü",
     ozet:
       "Yüzünü gören herkesi aşık eder ve iradesiz varlıklara dönüştürür. Ne " +
@@ -239,13 +246,13 @@ const KARAKTERLER = [
     unvan: "Şimşek",
     taraf: "kotu",
     oynanan: true,
-    tir: 4,
-    gucEtiketi: "4 tır",
+    ton: 80,
+    gucEtiketi: "80 ton",
     ozet:
-      "Dört tır kaldırabilen, elektriği manipüle edebilen genç bir savaşçı. " +
+      "80 ton kaldırabilen, elektriği manipüle edebilen genç bir savaşçı. " +
       "Elektrik kontrolü hâlâ temel seviyede — ama fiziksel olarak zaten çok güçlü.",
     ozellikler: [
-      "4 tır kaldırma gücü",
+      "80 ton kaldırma gücü",
       "İnsanüstü hız",
       "İnsanüstü çeviklik",
       "İnsanüstü dayanıklılık",
@@ -262,14 +269,14 @@ const KARAKTERLER = [
     unvan: "Asıl Patron",
     taraf: "kotu",
     oynanan: false,
-    tir: 4,
-    gucEtiketi: "4 tır + tam elektrik",
+    ton: 80,
+    gucEtiketi: "80 ton + tam elektrik",
     ozet:
       "Savaşsız dünya fikri onun. 81 ilin tamamında adamı var; üç cephe " +
       "komutanı doğrudan ona rapor veriyor. Elektriği tam anlamıyla kontrol " +
       "ediyor ve aşırı kurnaz.",
     ozellikler: [
-      "4 tır kaldırma gücü",
+      "80 ton kaldırma gücü",
       "İnsanüstü hız",
       "İnsanüstü çeviklik",
       "İnsanüstü dayanıklılık",
@@ -305,8 +312,8 @@ const ICRAATLER = [
     karakter: "Cips Yiyen Adam",
     taraf: "iyi",
     liste: [
-      { ne: "İki tır kaldırdı." },
-      { ne: "Yoğurda geçip beş tır kaldırdı." },
+      { ne: "40 ton kaldırdı." },
+      { ne: "Yoğurda geçip 100 ton kaldırdı." },
       { ne: "Samara Kadın'ın yüzünü gördü ve emirlerinin hiçbirine uymadı." },
     ],
   },
@@ -338,7 +345,7 @@ const ICRAATLER = [
     karakter: "Gizemli Çocuk",
     taraf: "kotu",
     liste: [
-      { ne: "Dört tır kaldırdı." },
+      { ne: "80 ton kaldırdı." },
       { ne: "Elektriği manipüle etti." },
     ],
   },
@@ -346,7 +353,7 @@ const ICRAATLER = [
     karakter: "Gizemli Çocuğun Abisi",
     taraf: "kotu",
     liste: [
-      { ne: "Dört tır kaldırdı." },
+      { ne: "80 ton kaldırdı." },
       { ne: "Elektriği tam anlamıyla kontrol etti." },
       { ne: "81 ilin tamamına yayılan bir ağ kurdu." },
       { ne: "Üç komutana sonsuz para vaat edip hepsini bağladı." },
@@ -357,7 +364,7 @@ const ICRAATLER = [
     karakter: "Nemesis",
     taraf: "kotu",
     liste: [
-      { ne: "Üç tır kaldırdı." },
+      { ne: "60 ton kaldırdı." },
       { ne: "Yediği darbeyi katlayarak geri verdi." },
     ],
   },
@@ -365,7 +372,7 @@ const ICRAATLER = [
     karakter: "Teşup",
     taraf: "kotu",
     liste: [
-      { ne: "Üç tır kaldırdı." },
+      { ne: "60 ton kaldırdı." },
       { ne: "Hava basıncını kontrol edip kasırga çıkardı." },
       { ne: "Barış'ı kendi cephesinde tuttu." },
     ],
@@ -374,7 +381,7 @@ const ICRAATLER = [
     karakter: "Ahriman",
     taraf: "kotu",
     liste: [
-      { ne: "Üç tır kaldırdı." },
+      { ne: "60 ton kaldırdı." },
       { ne: "Dokunduğu makineleri ve tuzakları çürüttü." },
     ],
   },
@@ -444,8 +451,8 @@ const MAFYA_TEPE = [
  *   Nemesis  -> ham gücü (Cips Yiyen Adam)
  *   Teşup    -> alan ve hareket kabiliyetini
  *   Ahriman  -> icat ve tuzakları (Sarı Gülücük)
- * Üçü de 3 tır: kardeşlerin (4 tır) altında, Cips Yiyen Adam'ın normal
- * formunun (2 tır) üstünde, Yoğurt formunun (5 tır) altında.
+ * Üçü de 60 ton: kardeşlerin (80 ton) altında, Cips Yiyen Adam'ın normal
+ * formunun (40 ton) üstünde, Yoğurt formunun (100 ton) altında.
  */
 const KOMUTANLAR = [
   {
@@ -455,19 +462,19 @@ const KOMUTANLAR = [
     unvan: "Batı Cephesi Komutanı",
     mitoloji: "Yunan mitolojisi",
     kaynak: "İntikam ve ilahi adalet tanrıçası. Haddini aşanı cezalandırır.",
-    tir: 3,
+    ton: 60,
     gucAdi: "Misilleme",
     gucAciklama:
       "Yediği darbeyi soğurup katlayarak geri veriyor. Ona ne kadar sert " +
       "vurursan o kadar sert geri alıyorsun.",
     ozellikler: [
-      "3 tır kaldırma gücü",
+      "60 ton kaldırma gücü",
       "Aldığı hasarı biriktirir",
       "Biriken hasarı katlayarak iade eder",
       "Sert vuran düşmana karşı en güçlü",
     ],
     zaaf:
-      "Vurulmazsa hiçbir şey yapamaz — sadece 3 tırlık sıradan bir savaşçı. " +
+      "Vurulmazsa hiçbir şey yapamaz — sadece 60 tonluk sıradan bir savaşçı. " +
       "Ayrıca biriktirdiği hasarın bir sınırı var; taşarsa kendisi çöküyor.",
     iradeKademe: 4,
     not:
@@ -481,13 +488,13 @@ const KOMUTANLAR = [
     unvan: "Orta Cephe Komutanı",
     mitoloji: "Hitit mitolojisi",
     kaynak: "Fırtına tanrısı. Elinde yıldırımla betimlenir.",
-    tir: 3,
+    ton: 60,
     gucAdi: "Basınç ve Fırtına",
     gucAciklama:
       "Hava basıncını kontrol ediyor. Kasırga çıkarıyor, şok dalgasıyla " +
       "insanı yere çiviliyor. Ama yıldırım atamıyor — yıldırım kontrolü Gizemli Çocuğun Abisi'nde.",
     ozellikler: [
-      "3 tır kaldırma gücü",
+      "60 ton kaldırma gücü",
       "Hava basıncı kontrolü",
       "Kasırga ve şok dalgası",
       "Geniş alanda, kalabalığa karşı çok güçlü",
@@ -512,13 +519,13 @@ const KOMUTANLAR = [
     unvan: "Doğu Cephesi Komutanı",
     mitoloji: "Pers mitolojisi",
     kaynak: "Yıkımın ruhu. İyilik tanrısının tam karşıtı.",
-    tir: 3,
+    ton: 60,
     gucAdi: "Çürütme",
     gucAciklama:
       "Dokunduğu şeyin yapısını bozuyor. Metal çürüyor, makine duruyor, " +
       "mekanizma dağılıyor.",
     ozellikler: [
-      "3 tır kaldırma gücü",
+      "60 ton kaldırma gücü",
       "Dokunduğu maddeyi çürütür",
       "Makine ve mekanizmaları öldürür",
       "Tuzakları işlemez hâle getirir",
