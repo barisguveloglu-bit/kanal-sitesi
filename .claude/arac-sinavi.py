@@ -647,9 +647,17 @@ def t_gorev_uydurma_atifi_yakaliyor(kok):
 
 
 def t_gorev_kusuru_deftere_yaziyor(kok):
+    """Satır numarası gömülmüyor: ilk hâli `LORE.md:142` yazıyordu; canon
+    kayınca o satıra Samara'yı anan bir satır geldi, uydurma iddia kelime
+    örtüşmesinden geçti ve vaka yanlış sebeple kırıldı. Atıf, iddiayla
+    alakasız olduğu kesin bir satıra (Kilis derebeyi) aranarak veriliyor."""
+    satirlar = open(os.path.join(kok, "LORE.md"), encoding="utf-8").read().splitlines()
+    no = next((i + 1 for i, x in enumerate(satirlar) if "| Kilis |" in x), None)
+    if no is None:
+        return "canon'da Kilis satırı yok — vaka bayatlamış"
     yol = os.path.join(kok, "rapor-kotu2.md")
     open(yol, "w", encoding="utf-8").write(
-        "Samara Kadın otuz yaşında ve Ankara doğumlu. LORE.md:142\n")
+        f"Samara Kadın otuz yaşında ve Ankara doğumlu. LORE.md:{no}\n")
     kos(kok, "gorev.py", "dogrula", "--rapor", yol, "--deftere-yaz")
     defter = os.path.join(kok, ".claude", "geri-bildirim.jsonl")
     if not os.path.exists(defter):
