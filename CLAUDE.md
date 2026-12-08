@@ -113,7 +113,7 @@ göremez — içerik değişikliğinde `LORE.md`'yi yine de okumak gerekiyor.
 ## Bekleyen işler
 
 `LORE.md` dosyasının sonundaki "Açık Uçlar" bölümüne bak. Şu an açık olanlar:
-irade kademelerinin son hâli ve video bağlantıları.
+irade kademelerinin son hâli, video bağlantıları, Kanlı Göz formu.
 
 **Zaman çizelgesi kapandı — 1731** (Barış'ın kararı: ölümden 3 yıl sonra).
 

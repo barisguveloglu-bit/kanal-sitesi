@@ -65,11 +65,11 @@ const YAPIMCI = {
  * Durum değişince sadece burayı güncelle.
  */
 const DURUM = {
-  baslik: "Kameracı Barış ele geçirildi",
+  baslik: "Kameracı Barış kaçtı",
   ozet:
-    "Barış şu anda kötülerin elinde. Ama beynini nasıl yıkayacaklarını bilmiyorlar — " +
-    "dilek hakkı hâlâ kilitli. İyiler kaçırıldığını biliyor, neden önemli " +
-    "olduğunu bilmiyor.",
+    "Barış Teşup'un elinden kaçtı. Beynini yıkayamadılar — iradesi sağlam, " +
+    "dilek hakkı hâlâ kilitli. Kaçtıktan sonra kameraya bakarak Kanlı Göz " +
+    "formunu açtı; taşıyıcı olduğunu hâlâ bilmiyor.",
   sizanCumle: "O GERÇEK BARIŞ'I BULACAK",
 };
 
@@ -129,7 +129,7 @@ const KARAKTERLER = [
     unvan: "Kanlı Göz'ün Taşıyıcısı",
     taraf: "iyi",
     oynanan: true,
-    esir: true,
+    esir: false,
     ton: null,
     gucEtiketi: "Güç yok",
     ozet:
@@ -149,9 +149,11 @@ const KARAKTERLER = [
       "Ailesi bir kazada öldü — öyle sanıyor. Bütün servet ona kaldı ama tek " +
       "kuruşuna dokunmuyor; o parayı harcamak, onların gidişini kabul etmek " +
       "gibi geliyor. Fakir gibi yaşamasının sebebi bu.\n\n" +
-      "Şu anda kötülerin elinde. Beynini nasıl yıkayacaklarını bilmiyorlar, " +
-      "yani dilek hakkı hâlâ kilitli. Hiçbir yeteneği yoktu — ama hikayenin " +
-      "tek anahtarı oydu.",
+      "Teşup'un elindeydi; Samsun'un çıkış bölgesinde, Samsun ile Amasya " +
+      "arasında bir yerde tutuluyordu. Beynini yıkayamadan, yorgun düşmüş " +
+      "hâlde ve güç kullanmadan kaçtı. Kaçtıktan sonra kameraya bakarak " +
+      "Kanlı Göz formunu açtı — ama taşıyıcı olduğunu hâlâ bilmiyor. Formun " +
+      "ne yaptığı henüz bilinmiyor.",
   },
   {
     id: "cips-yiyen-adam",
@@ -331,6 +333,16 @@ const ICRAATLER = [
     liste: [
       { ne: "Ailesinden kalan servete bugüne kadar hiç dokunmadı." },
       { ne: "Hiçbir gücü olmadan Kanlı Göz'ü taşıdı." },
+      {
+        ne: "Teşup'un elinden, güç kullanmadan kaçtı.",
+        video: "fragman part 1",
+        baglanti: "https://www.youtube.com/shorts/vtn9ql0EXAQ",
+      },
+      {
+        ne: "Kaçtıktan sonra kameraya bakarak Kanlı Göz formunu açtı.",
+        video: "fragman part 1",
+        baglanti: "https://www.youtube.com/shorts/vtn9ql0EXAQ",
+      },
     ],
   },
   {
@@ -508,9 +520,9 @@ const KOMUTANLAR = [
       "İç Anadolu, Orta Karadeniz ve Çukurova — başkenti kapsayan 27 il. " +
       "Fırtına tanrısının adını taşıyor ama gerçek yıldırım abinin elinde. " +
       "Üçü arasında iradesi en zayıf olan da o.\n\n" +
-      "Barış şu anda onun cephesinde tutuluyor. Elindeki en değerli şeyi " +
-      "kaybetmekten korkuyor — ve korkan bir komutan, kırılabilecek bir " +
-      "komutandır.",
+      "Barış onun cephesinde, Samsun'da tutuluyordu ve elinden kaçtı. " +
+      "Elindeki en değerli şeyi kaybetmekten korkuyordu — ve korkan bir " +
+      "komutan, kırılabilecek bir komutandır.",
   },
   {
     id: "dogu",

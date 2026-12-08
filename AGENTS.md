@@ -130,6 +130,7 @@ kararı bekliyor** — kapatmaya kalkma, dokunursan raporunda söyle:
 
 - İrade kademelerinin son hâli (`LORE.md:93` — DURUM: TASLAK)
 - Video bağlantıları (gerçek kimlikler girilmedi, o yüzden bölümler gizli)
+- Kanlı Göz formunun ne yaptığı (Barış *fragman part 1*'de açtı; tanımı yok)
 
 **Zaman çizelgesi kapandı — 1731** (Barış'ın kararı: ölümden 3 yıl sonra).
 Kapanmış bir kararı değiştirmek de insan kararıdır.

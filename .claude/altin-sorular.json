@@ -10,21 +10,21 @@
   "sorular": [
     {
       "soru": "Cips Yiyen Adam kaç ton kaldırır",
-      "satir": 129,
+      "satir": 132,
       "gercekler": [
         "40 ton"
       ]
     },
     {
       "soru": "Yoğurt Yiyen Adam ne kadar güçlü",
-      "satir": 130,
+      "satir": 133,
       "gercekler": [
         "100 ton"
       ]
     },
     {
       "soru": "Gizli Form nedir",
-      "satir": 131,
+      "satir": 134,
       "gercekler": [
         "150 ton"
       ],
@@ -32,112 +32,112 @@
     },
     {
       "soru": "Teşup'un zaafı nedir",
-      "satir": 205,
+      "satir": 208,
       "gercekler": [
         "Kapalı ve dar alanda"
       ]
     },
     {
       "soru": "Ahriman'ın gücü ne yapar",
-      "satir": 206,
+      "satir": 209,
       "gercekler": [
         "Çürütme"
       ]
     },
     {
       "soru": "Barış nerede tutuluyor",
-      "satir": 436,
+      "satir": 441,
       "gercekler": [
         "Teşup'un elinde"
       ]
     },
     {
       "soru": "ağaç hangi yıl kurudu",
-      "satir": 71,
+      "satir": 74,
       "gercekler": [
         "1735"
       ]
     },
     {
       "soru": "Konya'nın derebeyi kim",
-      "satir": 290,
+      "satir": 293,
       "gercekler": [
         "Telipinu"
       ]
     },
     {
       "soru": "Van ilinin derebeyi kim",
-      "satir": 331,
+      "satir": 334,
       "gercekler": [
         "Anahita"
       ]
     },
     {
       "soru": "dördüncü irade kademesinde ne olur",
-      "satir": 100,
+      "satir": 103,
       "gercekler": [
         "emirler hiç işlemez"
       ]
     },
     {
       "soru": "güçler nereden geliyor kaynağı ne",
-      "satir": 374,
+      "satir": 377,
       "gercekler": [
         "ağacın özünden"
       ]
     },
     {
       "soru": "Samara Kadın neden ihanet etti",
-      "satir": 432,
+      "satir": 437,
       "gercekler": [
         "iradesi olmayan"
       ]
     },
     {
       "soru": "Yılmaz kim ve ne zaman öldü",
-      "satir": 57,
+      "satir": 60,
       "gercekler": [
         "1728"
       ]
     },
     {
       "soru": "mafya yapısı kaç kademeli",
-      "satir": 171,
+      "satir": 174,
       "gercekler": [
         "dört kademeli"
       ]
     },
     {
       "soru": "Kanlı Göz paradoksu nedir",
-      "satir": 108,
+      "satir": 111,
       "gercekler": [
         "kırılırsa"
       ]
     },
     {
       "soru": "Barış'ın ailesine ne oldu",
-      "satir": 419,
+      "satir": 424,
       "gercekler": [
         "kaza gibi göründü"
       ]
     },
     {
       "soru": "beyin yıkama yöntemi nereye yazılmıştı",
-      "satir": 403,
+      "satir": 408,
       "gercekler": [
         "gövde"
       ]
     },
     {
       "soru": "mafya sloganındaki o kim",
-      "satir": 36,
+      "satir": 39,
       "gercekler": [
         "Gizemli Çocuğun Abisi"
       ]
     },
     {
       "soru": "Sarı Gülücük'ün şirketi ne satıyor",
-      "satir": 138,
+      "satir": 141,
       "gercekler": [
         "ayı kapanı"
       ]
@@ -145,8 +145,8 @@
     {
       "soru": "komutanlar kaç ton kaldırıyor",
       "satir": [
-        197,
-        360
+        200,
+        363
       ],
       "gercekler": [
         "60 ton"
@@ -156,7 +156,7 @@
     },
     {
       "soru": "Ahriman kimi kilitliyor",
-      "satir": 210,
+      "satir": 213,
       "gercekler": [
         "Sarı Gülücük"
       ],
@@ -164,15 +164,31 @@
     },
     {
       "soru": "barışı nerde saklıyolar",
-      "satir": 436,
+      "satir": 441,
       "gercekler": [
         "Teşup"
       ],
       "_kaynak": "geri bildirim 2026-09-22"
     },
     {
+      "soru": "Barış kaçtı mı",
+      "satir": [
+        19,
+        21,
+        126,
+        345,
+        416,
+        444
+      ],
+      "gercekler": [
+        "kaçtı"
+      ],
+      "_kaynak": "Barış'ın anlatımı 2026-12-08 (fragman part 1)",
+      "_not": "canon kaçışı dört yerde söylüyor: şu anki durum, karakter, mafyanın hâli, tutulduğu yer. Hepsi doğru adres."
+    },
+    {
       "soru": "Ağaçtan akan tatlı sıvıyı kimler içti",
-      "satir": 70,
+      "satir": 73,
       "gercekler": [
         "cariyeler"
       ],
@@ -180,7 +196,7 @@
     },
     {
       "soru": "Cips Yiyen Adam'ı kim kilitliyor",
-      "satir": 209,
+      "satir": 212,
       "gercekler": [
         "Nemesis"
       ],
@@ -188,7 +204,7 @@
     },
     {
       "soru": "Elektrik kullanan kardeşlerden hangisi daha güçlü",
-      "satir": 364,
+      "satir": 367,
       "gercekler": [
         "Abisi"
       ],
@@ -197,14 +213,14 @@
     },
     {
       "soru": "Ağacın imar işlerinde kullanılmasına hangi yıl karar verildi",
-      "satir": 68,
+      "satir": 71,
       "gercekler": [
         "1731"
       ]
     },
     {
       "soru": "Kanlı Göz taşıyıcısı Samara Kadın'ın yüzünü görürse ne olur",
-      "satir": 101,
+      "satir": 104,
       "gercekler": [
         "koruyamaz"
       ]

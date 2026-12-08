@@ -16,13 +16,16 @@ Kanlı Göz'ün taşıyıcısının beyni yeterince yıkanırsa, onu yıkayan ki
 Bu neslin taşıyıcısı: **Kameracı Barış**.
 
 > ### ŞU ANKİ DURUM
-> **Barış kötülerin elinde.** Ele geçirildi.
+> **Barış kaçtı.** Kötülerin elindeydi; Teşup onu Samsun'un çıkış bölgesinde,
+> Samsun ile Amasya arasında bir yerde tutuyordu. Yorgun düşmüş hâlde,
+> güç kullanmadan elinden kaçtı (*fragman part 1*).
 >
-> Ama **beynini nasıl yıkayacaklarını bilmiyorlar.** Dilek hakkı ancak beyni
-> yeterince yıkanırsa doğuyor; elde tuttukları şeyin kilidini açamıyorlar.
+> **Beynini yıkayamadılar.** Dilek hakkı ancak beyni yeterince yıkanırsa
+> doğuyor; elde tuttukları şeyin kilidini açamadılar. İradesi sağlam,
+> dilek hakkı hâlâ kilitli.
 >
-> İyiler bu yüzden **en büyük gücünü kaybetmiş** durumda. Barış'ın hiçbir
-> yeteneği yoktu — ama hikayenin tek anahtarı oydu.
+> Kaçtıktan sonra kameraya bakarak **Kanlı Göz formunu açtı.** Taşıyıcı
+> olduğunu hâlâ bilmiyor. Formun ne yaptığı henüz tanımlı değil.
 
 Kötüler bu dileği "kavgasız, savaşsız, haksızlığın olmadığı bir dünya" için kullanmak istiyor.
 Ama bunu konuşarak değil, **güç kullanarak** yapıyorlar.
@@ -119,8 +122,8 @@ Yani kötüler, kırılması imkânsıza en yakın olan şeyi kırmak zorunda.
 - Zengin, ama **fakir gibi davranıyor**. Kimse gerçek durumunu bilmiyor.
 - Azimli, kararlı. **Verdiği hiçbir karardan vazgeçmez.**
 - **Hiçbir gücü yok.** Tek sahip olduğu şey iradesi.
-- Kanlı Göz'ün bu neslin taşıyıcısı — ama bundan haberi yok.
-- **DURUM: ESİR.** Şu anda kötülerin elinde. Beynini yıkamayı beceremiyorlar.
+- Kanlı Göz'ün bu neslin taşıyıcısı — ama bundan haberi yok; Kanlı Göz formunu açtıktan sonra bile.
+- **DURUM: KAÇTI.** Teşup'un elinden, beyni yıkanamadan kaçtı (*fragman part 1*). Kaçarken güç kullanmadı; sonra kameraya bakarak **Kanlı Göz formunu** açtı. İradesi sağlam, dilek hakkı kilitli.
 
 ### Cips Yiyen Adam
 - **Taraf:** İyi
@@ -337,9 +340,9 @@ Her cephenin derebeyleri, o cephenin mitolojisinden isim taşıyor.
 | 79 | Kilis | **Div-e Sepid** | Ak Dev |
 
 ### Mafyanın şu anki hâli
-Barış'ı yakaladılar ama **kilidi açamıyorlar.** Beyin yıkama yöntemini
-bilmedikleri için elde tuttukları güç şu an işe yaramıyor.
-Bu, iyilere zaman kazandıran tek şey.
+Barış'ı yakaladılar ama **kilidi açamadılar.** Beyin yıkama yöntemini
+bilmedikleri için elde tuttukları güç işe yaramadı — ve **Barış elinden
+kaçtı** (*fragman part 1*).
 
 ---
 
@@ -391,7 +394,9 @@ Bu üç şeyi aynı anda açıklıyor:
 > olan aynı yıkımdan geliyor.
 
 **Kanlı Göz taşıyıcısı asla güç kazanmaz.** O başka bir çizgiden geliyor.
-Barış güçsüz kalacak — hikayenin şartı bu.
+Barış güçsüz kalacak — hikayenin şartı bu. *Fragman part 1*'deki Kanlı Göz
+formu bu şartı bozmuyor: Barış kaçarken güç kullanmadı, formu kaçtıktan sonra
+kameraya bakarak açtı. Formun ne yaptığı henüz tanımlı değil.
 
 > **Okura söylenmiyor.** Site bu bağlantıyı açıkça yazmıyor; vakayinamedeki
 > tarihleri okuyan kendi bağlıyor. Evren içinde de bunu bilen kimse yok.
@@ -408,7 +413,7 @@ kapılarına, sandıklarına gitti. **Bir kısmı hâlâ duruyor olabilir.**
 
 - Kötüler bunu biliyor; bu yüzden hayatta kalan kerestenin peşindeler.
 - İyilerin işi: o parçayı önce bulmak ve yok etmek.
-- Barış ellerinde ama kilidi açan şey ellerinde değil. Yarış bunun üstüne kurulu.
+- Barış ellerindeydi ama kilidi açan şey ellerinde değildi; Barış kaçtı. Yarış hâlâ bunun üstüne kurulu.
 
 ---
 
@@ -432,10 +437,11 @@ Kötülerin dileğini duyduğunda ne anlama geldiğini herkesten önce anladı:
 *kimsenin itiraz etmediği bir dünya, kimsenin iradesi olmayan bir dünyadır.*
 Reddetti. Ağır yaralanmasının sebebi bu.
 
-### Barış nerede tutuluyor
-**Teşup'un elinde**, Orta Cephe'de. Üç komutan arasında iradesi en zayıf olan
-o (Kademe 3) ve elindeki en değerli şeyi kaybetmekten korkuyor.
-Korkan bir komutan, kırılabilecek bir komutandır — iyilerin en olası kapısı.
+### Barış nerede tutuluyordu
+**Teşup'un elindeydi**, Orta Cephe'de: Samsun'un çıkış bölgesinde, Samsun ile Amasya arasında bir yerde.
+Üç komutan arasında iradesi en zayıf olan o (Kademe 3) ve elindeki en değerli
+şeyi kaybetmekten korkuyordu. Korkan bir komutan, kırılabilecek bir komutandır —
+ve **Barış oradan kaçtı** (*fragman part 1*).
 
 ### İyiler ne biliyor
 Barış'ın kaçırıldığını biliyorlar. **Neden önemli olduğunu bilmiyorlar.**
@@ -469,6 +475,16 @@ irade sütunu, `irade.html`.
 bölüm siteye hiç basılmıyor, ziyaretçi sahte kart görmüyor. Gerçek video
 kimliklerini yalnızca Barış verebilir; denetleyici uydurma kimliği
 insan onayına takar.
+
+### Açık — Kanlı Göz formu
+`LORE.md:28` Barış *fragman part 1*'de, kaçtıktan sonra kameraya bakarak
+Kanlı Göz formunu açtı. **Formun ne yaptığı henüz tanımlı değil.** Karara
+bağlanan kısım (Barış, 8 Aralık 2026): kaçarken güç kullanmadı, bu yüzden
+"taşıyıcı asla güç kazanmaz" şartı (`LORE.md:396`) bozulmuyor; taşıyıcı
+olduğunu hâlâ bilmiyor; iradesi sağlam, dilek hakkı kilitli.
+
+Bağlı olduğu yerler: Barış'ın `data.js` kaydı ve icraatları, `DURUM` şeridi,
+`efsane.html` "Hikaye şu an nerede?" bölümü.
 
 ### Kapandı — Yılmaz'ın ölümü sonrası zaman çizelgesi
 Barış'ın kararı (25 Ekim 2026): **1731.** Ağacın kullanılmasına Yılmaz'ın
