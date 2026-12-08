@@ -163,7 +163,7 @@ Yani kötüler, kırılması imkânsıza en yakın olan şeyi kırmak zorunda.
 - **Zaafı: kibir.** Gücünün sınırı yok, ama kendine olan güveninin de yok.
   Küçük gördüğünü hesaba katmaz; yenilirse gücü yetmediği için değil,
   gerekmez sandığı için yenilir.
-- **Savaşsız dünya fikri onun.** Kardeşi sonradan katıldı.
+- **Savaşsız dünya fikri onun.** Kardeşi sonradan katıldı. Kökü çocukluğunda (bölüm 9, *Kardeşlerin çocukluğu*).
 - **Üç komutan derebeyi** doğrudan ona rapor verir; onların altında 81 il derebeyi var.
 - Mafya sloganı **"O gerçek barışı bulacak"** cümlesindeki "o" kendisi.
 
@@ -235,7 +235,7 @@ veriyorlar, aynı ödülü bekliyorlar, gerektiğinde çatışıyorlar.
 ve o an ağ kendi içine döner.
 
 **Neden her ilde bir adam vardı:** Barış'ın nerede olduğu bilinmiyordu.
-(Artık yakalandı; ağın bu amacı tamamlandı.)
+(Barış yakalandı, sonra kaçtı: bkz. ŞU ANKİ DURUM.)
 
 
 ### 81 il derebeyi
@@ -449,6 +449,34 @@ Arkadaşlarını arıyorlar, dünyanın anahtarını değil.
 
 ### Cips Yiyen Adam
 Üç formu var: cips, yoğurt ve Gizli Form. Başka form tanımlı değil.
+
+### Kardeşlerin çocukluğu — savaşsız dünya fikrinin kökü
+
+> **Sitede yok.** Hiçbir videoda anlatılmadı; sıradaki bölümde Gizemli Çocuk'un
+> iç sesi yalnızca "abime yapılan haksızlıklar" diye ima ediyor. Bir videoda
+> anlatılınca `data.js`'e eklenir (Barış'ın kararı, 8 Aralık 2026).
+
+İki kardeş **yetim ve öksüz** büyüdü. Mahalledeki abiler onlardan sürekli para
+istiyordu: toplayıp vermezlerse döveceklerdi.
+
+Abi **8**, Gizemli Çocuk **4** yaşındayken, yine haraç kesildiği bir gün abi
+karşı çıktı. Kardeşinin önüne geçip durdu:
+
+> "Bizden bir şey alamazsınız. Yeter artık! Ne koruyorsunuz ne kolluyorsunuz."
+
+Haraççılar durdu, sonra gülmeye başladı; kendi aralarında konuştukça daha çok
+güldüler. Abi ağlayarak yumruk atmaya başladı. O an elektriği **istemeden**
+açığa çıktı; kontrol edemedi.
+
+O günden sonra abinin **namı duyuldu** ve **ordusu yavaş yavaş büyümeye
+başladı.**
+
+İkisinin de gücü vardı ama kullanmıyorlardı: diğer çocuklar onları garip bulup
+uzaklaşsın istemiyorlardı. O yaşta bu kadar gücü kullanmayı öğrenmeleri de
+mümkün değildi; abinin elektriği o zaman temel seviyedeydi (bugün tam kontrol).
+
+Kötülerin istediği **haksızlığın olmadığı dünya** (bölüm 1) bu çocukluğun
+cevabı.
 
 ---
 
